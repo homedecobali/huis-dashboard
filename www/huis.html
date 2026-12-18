@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 12:45</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 13:05</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -623,7 +623,7 @@ const CONFIG = {
   cameras: 'auto',                       // 'auto' = alle camera.* van UniFi Protect
   // Scènes, zelfde namen als in Google Home. In HA: scripts uit packages/scenes.yaml
   scenes: [
-    {id:'goedemorgen', name:'Goedemorgen', sub:'3 lampen, koffie, airco en TV (NLZiet)', icon:'sun',  col:'#f08a3c', script:'script.goedemorgen'},
+    {id:'goedemorgen', name:'Goedemorgen', sub:'3 lampen, koffie, airco en TV (SBS6)', icon:'sun',  col:'#f08a3c', script:'script.goedemorgen'},
     {id:'welterusten', name:'Welterusten', sub:'alles uit wat aan staat', icon:'moon', col:'#4b5d72', script:'script.welterusten'}
   ],
   // TV-startscherm woonkamer (packages/tv.yaml → script.tv_woonkamer_start).
@@ -907,9 +907,10 @@ function act(r,a){
 }
 const allLamps=()=>CONFIG.rooms.flatMap(r=>(r.lamps||[]).map(l=>l.id));
 const TVS=['media_player.tv_woonkamer','media_player.tv_slaapkamer'], AIRCO='climate.daikinap74904';
-// TV woonkamer aan = via script.tv_woonkamer_start met de standaard-app (zet de TV aan en start NLZiet)
+// TV woonkamer aan = script.tv_woonkamer_sbs6 (TV aan, NLZiet, naar SBS6)
 function tvAanStart(){ const T=CONFIG.tvStart, e=st(T.tv), bron=T.standaard;
-  call('script','turn_on',{entity_id:T.script,variables:{bron}},()=>{ if(e){ e.state='on'; e.attributes.source=bron; } }); }
+  // TV aan = NLZiet op SBS6 (packages/tv_sbs6.yaml)
+  call('script','turn_on',{entity_id:'script.tv_woonkamer_sbs6'},()=>{ if(e){ e.state='on'; e.attributes.source=bron; } }); }
 function loadsNow(){ const L=CONFIG.load, loads=[], OX=330, OY=12, K=0.95;
   CONFIG.rooms.forEach(r=>(r.lamps||[]).forEach(l=>{ if(st(l.id)?.state==='on') loads.push({x:OX+l.at[0]*K,y:OY+l.at[1]*K,w:L.lamp,n:l.name}); }));
   CONFIG.devices.forEach(d=>{ const e=d.entity&&st(d.entity); let w=0;

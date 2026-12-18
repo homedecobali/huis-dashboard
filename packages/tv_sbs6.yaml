@@ -1,0 +1,40 @@
+# =====================================================================
+#  TV woonkamer · aan met NLZiet op SBS6 (18 dec)
+#  Zet de TV aan (via script.tv_woonkamer_start, Wake-on-LAN in tv.yaml),
+#  start NLZiet en drukt dan dezelfde knoppen als Rick met de afstandsbediening:
+#    links, omlaag, OK, (4 s), omlaag, rechts, OK, omlaag, rechts, rechts, OK, (1 s), OK
+#  Gebruikt door Goedemorgen (scenes.yaml) en de knoppen "TV woonkamer aan"
+#  in het dashboard. Komt hij niet op SBS6 uit: wachttijd na het starten van
+#  NLZiet (laden) of tussen de knoppen aanpassen.
+# =====================================================================
+
+script:
+  tv_woonkamer_sbs6:
+    alias: "TV woonkamer · NLZiet op SBS6"
+    icon: mdi:television-classic
+    mode: restart
+    sequence:
+      - action: script.tv_woonkamer_start          # wacht tot TV aan is en NLZiet gekozen is
+        data:
+          bron: NLZIET
+      - delay: "00:00:10"                           # NLZiet laten laden
+      - repeat:
+          for_each:
+            - { knop: LEFT,  wacht: 0.8 }
+            - { knop: DOWN,  wacht: 0.8 }
+            - { knop: ENTER, wacht: 4 }
+            - { knop: DOWN,  wacht: 0.8 }
+            - { knop: RIGHT, wacht: 0.8 }
+            - { knop: ENTER, wacht: 0.8 }
+            - { knop: DOWN,  wacht: 0.8 }
+            - { knop: RIGHT, wacht: 0.8 }
+            - { knop: RIGHT, wacht: 0.8 }
+            - { knop: ENTER, wacht: 1 }
+            - { knop: ENTER, wacht: 0 }
+          sequence:
+            - action: webostv.button
+              data:
+                entity_id: media_player.tv_woonkamer
+                button: "{{ repeat.item.knop }}"
+            - delay:
+                seconds: "{{ repeat.item.wacht }}"

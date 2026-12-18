@@ -8,7 +8,7 @@
 #  (anders schakelt bijv. de Sonos-route de TV juist aan).
 #  Goedemorgen (18 dec): lamp woonkamer linksonder, eetkamer rechtsonder en
 #  woonkamer rechtsonder aan, koffiemachine aan, airco aan, en de TV woonkamer
-#  aan met NLZiet (alleen als de TV nog uit staat; staat hij al aan, dan
+#  aan met NLZiet op SBS6 (alleen als de TV nog uit staat; staat hij al aan, dan
 #  blijft hij op wat er speelt).
 #  Elk apparaat alleen als het nog uit staat: de koffiemachine gaat om 06:00
 #  al vanzelf aan (keuken_koffie.yaml) en wordt dan niet nog eens aangezet.
@@ -69,17 +69,14 @@ script:
               then:
                 - action: homeassistant.turn_on
                   target: { entity_id: "{{ repeat.item }}" }
-      # TV woonkamer aan met NLZiet, alleen als hij nog niet aan staat.
+      # TV woonkamer aan met NLZiet op SBS6, alleen als hij nog niet aan staat.
       # script.turn_on wacht niet, dus de rest van Goedemorgen loopt meteen door.
       - if:
           - condition: template
             value_template: "{{ not is_state('media_player.tv_woonkamer', 'on') }}"
         then:
           - action: script.turn_on
-            target: { entity_id: script.tv_woonkamer_start }
-            data:
-              variables:
-                bron: NLZIET
+            target: { entity_id: script.tv_woonkamer_sbs6 }   # tv_sbs6.yaml
 
   licht_aan:
     alias: Licht aan
