@@ -248,7 +248,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 20:40</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 21:10</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst en vertrek</h2></div>
@@ -601,6 +601,8 @@ const ICONS={
  fridge:'M6 2h12v20H6zM6 10h12M9 5v2M9 13v3',
  coffee:'M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2',
  drop:'M12 2.7l5.7 5.7a8 8 0 1 1-11.3 0z',
+ wash:'M4 2h16v20H4zM4 6h16M7.5 4h.01M12 9a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM9.5 14.5c1.2-1 3.8 1 5 0',
+ dryer:'M4 2h16v20H4zM4 6h16M7.5 4h.01M12 9a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM10 12.5c1 1 1 2 0 3M14 12.5c1 1 1 2 0 3',
  garden:'M12 10v12M8.5 22h7M8 6h8l-1.5 4h-5zM12 2v4',
  moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
  sun:'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8',
@@ -627,7 +629,7 @@ const CONFIG = {
     {id:'keuk', name:'Keuken',       rect:[178,25,152,185], door:'binary_sensor.koelkast_deur', doorName:'Koelkast', fridge:'sensor.koelkast_koelkast_temperatuur', freezer:'sensor.koelkast_vriezer_temperatuur', coffee:'switch.espresso_volautomaat_power'},   // koelkast: SmartThings ⏸
     {id:'hal',  name:'Hal',          rect:[330,25,75,130], climate:'climate.heating_circuit_hc1_hc1', note:'CV'},
     {id:'eet',  name:'Eetkamer',     rect:[405,10,160,192], lamps:[{id:'switch.lamp_eetkamer_rechtsonder_socket', name:'Lamp eetkamer rechtsonder', at:[544,184]}, {id:'switch.lamp_eetkamer_rechtsboven_socket', name:'Lamp eetkamer rechtsboven', at:[548,27]}]},
-    {id:'toil', name:'Waskamer',       rect:[22,155,103,50]},
+    {id:'toil', name:'Waskamer',       rect:[22,155,156,50]},   // 18 dec: langgerekt, zelfde breedte als de kleedkamer
     {id:'woon', name:'Woonkamer', rect:[22,208,353,210], poly:[[22,208],[375,208],[375,395],[178,395],[178,418],[22,418]], climate:'climate.daikinap74904', tempVan:'climate.heating_circuit_hc1_hc1', note:'Daikin', media:'media_player.woonkamer_woonkamer', tv:'media_player.tv_woonkamer',
       lamps:[{id:'switch.lamp_woonkamer_linksonder_socket', name:'Lamp woonkamer linksonder', at:[39,392]}, {id:'switch.lamp_woonkamer_linksboven_socket', name:'Lamp woonkamer linksboven', at:[39,228]}, {id:'switch.lamp_woonkamer_rechtsonder_socket', name:'Lamp woonkamer rechtsonder', at:[358,371]}, {id:'switch.lamp_woonkamer_rechtsboven_socket', name:'Lamp woonkamer rechtsboven', at:[358,233]}]},
     {id:'kast', name:'Badkamer',     rect:[375,208,190,87]},
@@ -644,6 +646,9 @@ const CONFIG = {
     {name:'TV woonkamer', icon:'tv', at:[39,297],  entity:'media_player.tv_woonkamer'},
     {name:'Sonos',    icon:'speaker',at:[39,333],  entity:'media_player.woonkamer_woonkamer'},
     {name:'TV master bedroom', icon:'tv', at:[392,360], entity:'media_player.tv_slaapkamer'},   // LG 55NANO966PA
+    // LG ThinQ (gekoppeld 18 dec). zoek = entiteit live automatisch vinden (sensor.<zoek>…status); alleen tonen, niet schakelen
+    {name:'Wasmachine', icon:'wash',  at:[39,168], entity:'sensor.wasmachine_current_status', zoek:'wasmachine', info:true},
+    {name:'Wasdroger',  icon:'dryer', at:[39,192], entity:'sensor.wasdroger_current_status',  zoek:'wasdroger',  info:true},
     {name:'Pomp',     icon:'drop',   at:[628,450], pool:true},
     {name:'Buitenlicht', icon:'garden', at:[632,50], entity:'switch.buitenlicht', garden:true}   // Shelly Pro 1PM
   ],
@@ -669,7 +674,7 @@ const CONFIG = {
     ingangen:['Chromecast','HDMI 3'],   // live: alleen de ingangen die ook in source_list staan
     logoMap:'tv/' },   // logo's naast huis.html in map tv/ (in HA: /config/www/tv/). Ontbreekt een bestand, dan blijft de kleur   // live: alle bronnen uit source_list die met 'HDMI' beginnen
   // geschat vermogen per apparaat voor de energiestroom (W), tot er per-apparaat-meting is
-  load: { lamp:10, tv:95, speaker:30, snow:900, coffee:60, fridge:70, garden:750 },
+  load: { lamp:10, tv:95, speaker:30, snow:900, coffee:60, fridge:70, garden:750, wash:500, dryer:1500 },
   // Wie is er thuis (personen in HA, telefoon via UniFi + HA-app voor locatie op reis)
   people: [
     {id:'person.rick',   name:'Rick',   col:'#f08a3c', icon:'man', geo:'sensor.telefoon_rick_geocoded_location'},     // >>> controleren op de 17e
@@ -764,6 +769,7 @@ function demo(){
   const oud=((mKwh*.159+kw*dagen*.197206+.024688*dagen)*1.0511269632+.02663*dagen)*1.21;
   const set=(id,state,attributes={})=>S.ents[id]={state:String(state),attributes};
   const setD=(id,state,attributes={})=>{ if(!S.ents[id]) set(id,state,attributes); };
+  if(!S.live){ setD('sensor.wasmachine_current_status','power_off',{friendly_name:'Wasmachine Current status'}); setD('sensor.wasdroger_current_status','power_off',{friendly_name:'Wasdroger Current status'}); }
   set(CONFIG.power, Math.round(650+900*Math.abs(Math.sin(Date.now()/9e4))));
   set(CONFIG.periode, periodOf(h,wd));
   for(const p in by){ set(CONFIG.dag[p], by[p].toFixed(2)); set(CONFIG.maand[p], mBy[p].toFixed(1)); }
@@ -882,8 +888,8 @@ function drawHouse(){
       <circle cx="${lx}" cy="${ly}" r="9" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${lx}" y="${ly+4}" text-anchor="middle" style="font:700 11px Inter;fill:#fff;pointer-events:none">${r.nr}</text></g>`; });
   // apparaten
   CONFIG.devices.forEach(d=>{ const dx=OX+d.at[0]*K, dy=OY+d.at[1]*K, e=d.pool?pool:(d.entity&&st(d.entity));
-    const on=e&&!['off','unavailable','idle','standby','paused'].includes(e.state), dcol=!e||e.state==='unavailable'?'#9aa5b1':on?'#2e9e4f':'#d9443a';   // groen = aan, rood = uit, grijs = niet gekoppeld
-    s+=`<g class="${d.entity&&!d.pool&&d.icon!=='thermo'?'dev':''}" data-ent="${esc(d.entity||'')}" style="${d.entity&&!d.pool&&d.icon!=='thermo'?'cursor:pointer':''}"><title>${esc(d.name)}${e?' · '+esc(e.state):''}${d.entity&&!d.pool&&d.icon!=='thermo'?' (tik om te schakelen)':''}</title><circle cx="${dx}" cy="${dy}" r="11" fill="${dcol}" stroke="#fff" stroke-width="2"/>`+icon(d.icon,dx,dy,'#ffffff')+`</g>`;
+    const on=e&&!['off','unavailable','idle','standby','paused','power_off','sleep','unknown'].includes(e.state), dcol=!e||e.state==='unavailable'?'#9aa5b1':on?'#2e9e4f':'#d9443a';   // groen = aan, rood = uit, grijs = niet gekoppeld
+    s+=`<g class="${d.entity&&!d.pool&&d.icon!=='thermo'&&!d.info?'dev':''}" data-ent="${esc(d.entity||'')}" style="${d.entity&&!d.pool&&d.icon!=='thermo'&&!d.info?'cursor:pointer':''}"><title>${esc(d.name)}${e?' · '+esc(e.state):''}${d.entity&&!d.pool&&d.icon!=='thermo'&&!d.info?' (tik om te schakelen)':''}</title><circle cx="${dx}" cy="${dy}" r="11" fill="${dcol}" stroke="#fff" stroke-width="2"/>`+icon(d.icon,dx,dy,'#ffffff')+`</g>`;
   });
   ppl();
   // meterkast + stroomlijn
@@ -980,8 +986,8 @@ function draw3D(){
       +`<path d="${ICONS[ic]}" transform="translate(${(c[0]-12*sc).toFixed(1)},${(c[1]-12*sc).toFixed(1)}) scale(${sc.toFixed(3)})" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/></g>`}); };
   lamps.forEach(l=>{ const le=st(l.id), on=le?.state==='on';
     mark(l.at, !le||le.state==='unavailable'?'#9aa5b1':on?'#2e9e4f':'#d9443a', 'lamp', `data-lamp="${esc(l.id)}"`, `${l.name}${le?' · '+(on?'aan':'uit')+' (tik om te schakelen)':' · niet gekoppeld'}`, 'lamp'); });
-  CONFIG.devices.forEach(d=>{ const e=d.pool?(CONFIG.pool&&st(CONFIG.pool)):(d.entity&&st(d.entity)), tap=d.entity&&!d.pool&&d.icon!=='thermo';
-    const on=e&&!['off','unavailable','idle','standby','paused'].includes(e.state);
+  CONFIG.devices.forEach(d=>{ const e=d.pool?(CONFIG.pool&&st(CONFIG.pool)):(d.entity&&st(d.entity)), tap=d.entity&&!d.pool&&d.icon!=='thermo'&&!d.info;
+    const on=e&&!['off','unavailable','idle','standby','paused','power_off','sleep','unknown'].includes(e.state);
     mark(d.at, !e||e.state==='unavailable'?'#9aa5b1':on?'#2e9e4f':'#d9443a', tap?'dev':'', `data-ent="${esc(tap?d.entity:'')}"`, `${d.name}${e?' · '+e.state:''}${tap?' (tik om te schakelen)':''}`, d.icon); });
   s+=marks.sort((a,b)=>a.k-b.k).map(m=>m.h).join('');
   el3.innerHTML=s;
@@ -1057,7 +1063,7 @@ function loadsNow(){ const L=CONFIG.load, loads=[], OX=330, OY=12, K=0.95;
   CONFIG.rooms.forEach(r=>(r.lamps||[]).forEach(l=>{ if(st(l.id)?.state==='on') loads.push({x:OX+l.at[0]*K,y:OY+l.at[1]*K,w:L.lamp,n:l.name}); }));
   CONFIG.devices.forEach(d=>{ const e=d.entity&&st(d.entity); let w=0;
     if(d.icon==='fridge') w=L.fridge;
-    else if(e&&!['off','unavailable','idle','standby','paused'].includes(e.state)) w=L[d.icon]||0;
+    else if(e&&!['off','unavailable','idle','standby','paused','power_off','sleep','unknown'].includes(e.state)) w=L[d.icon]||0;
     if(w) loads.push({x:OX+d.at[0]*K,y:OY+d.at[1]*K,w,n:d.name}); });
   return loads; }
 const TZ={ES:'Europe/Madrid',NL:'Europe/Amsterdam',BE:'Europe/Brussels',TW:'Asia/Taipei',ID:'Asia/Makassar',DE:'Europe/Berlin',GB:'Europe/London'};
@@ -1194,7 +1200,7 @@ function runScene(id,btn){ const c=CONFIG.scenes.find(x=>x.id===id); if(!c) retu
   if(id==='welterusten'){ set(allLamps(),'off'); set([TVS[0]],'off'); { const t2=st(TVS[1]); if(t2&&t2.state!=='on'){ t2.state='on'; t2.attributes.source='NLZIET'; } } set([AIRCO],'off'); set(['switch.espresso_volautomaat_power'],'off'); }
   if(id==='goedemorgen'){ set(['switch.lamp_woonkamer_linksonder_socket','switch.lamp_eetkamer_rechtsonder_socket','switch.lamp_woonkamer_rechtsonder_socket','switch.espresso_volautomaat_power'],'on'); set([AIRCO],'heat'); const tv=st(TVS[0]); if(tv&&tv.state!=='on'){ tv.state='on'; tv.attributes.source='NLZIET'; } }
   demo(); render(); if(selRoom) openRoom(selRoom); }
-function toggleDev(id){ const e=st(id); if(!e) return; const dom=id.split('.')[0], on=!['off','unavailable','idle','standby','paused'].includes(e.state);
+function toggleDev(id){ const e=st(id); if(!e) return; const dom=id.split('.')[0], on=!['off','unavailable','idle','standby','paused','power_off','sleep','unknown'].includes(e.state);
   if(id===CONFIG.rooms.find(r=>r.media)?.media) return call('media_player','media_play_pause',{entity_id:id},()=>{e.state=e.state==='playing'?'paused':'playing'});
   if(id===CONFIG.tvStart.tv&&!on) return tvAanStart();
   if(dom==='media_player') return call('media_player', on?'turn_off':'turn_on', {entity_id:id}, ()=>{e.state=on?'off':'on'});
@@ -1441,6 +1447,7 @@ function connect(base,tok){
     else if(m.type==='auth_invalid'){ if(S.auto){ try{localStorage.removeItem('hassTokens')}catch(e){} if(haNaarLogin()) return; } fail('Token geweigerd'); }
     else if(m.type==='auth_ok'){ S.live=true; S.ents={}; $('ldot').classList.add('live'); $('lstat').textContent='Live'; setConn(true);
       const r=await send({type:'get_states'}); (r.result||[]).forEach(e=>S.ents[e.entity_id]=e);
+      CONFIG.devices.forEach(d=>{ if(!d.zoek||S.ents[d.entity]) return; const k=Object.keys(S.ents).find(id=>id.startsWith('sensor.'+d.zoek)&&/status/i.test(id+' '+(S.ents[id].attributes?.friendly_name||''))); if(k) d.entity=k; });   // LG ThinQ-statussensor
       send({type:'subscribe_events',event_type:'state_changed'}); await hourly(); render(); cams(); net(); thuiskomst(); gallery(); }
     else if(m.type==='event'&&m.event?.data?.new_state){ const ns=m.event.data.new_state; S.ents[ns.entity_id]=ns; sched(); }
     else if(m.type==='result'&&pend[m.id]){ pend[m.id](m); delete pend[m.id]; } };
