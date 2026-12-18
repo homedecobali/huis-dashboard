@@ -25,13 +25,13 @@ script:
             - { knop: LEFT,  wacht: 1.2 }
             - { knop: DOWN,  wacht: 1.2 }
             - { knop: ENTER, wacht: 4 }
-            - { knop: DOWN,  wacht: 1.2 }
-            - { knop: RIGHT, wacht: 1.2 }
-            - { knop: ENTER, wacht: 1.2 }
-            - { knop: DOWN,  wacht: 1.2 }
-            - { knop: RIGHT, wacht: 1.2 }
-            - { knop: RIGHT, wacht: 1.2 }
-            - { knop: ENTER, wacht: 1 }
+            - { knop: DOWN,  wacht: 1.5 }
+            - { knop: RIGHT, wacht: 1.5 }
+            - { knop: ENTER, wacht: 4 }     # 18 dec: na deze OK laadt een nieuw scherm, langer wachten
+            - { knop: DOWN,  wacht: 2 }
+            - { knop: RIGHT, wacht: 1.5 }
+            - { knop: RIGHT, wacht: 1.5 }
+            - { knop: ENTER, wacht: 2 }
             - { knop: ENTER, wacht: 0 }
           sequence:
             - action: webostv.button
