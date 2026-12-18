@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f08a3c'/%3E%3Cpath d='M13 32L32 15l19 17M19 28v21h26V28' fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='28' y='37' width='8' height='12' rx='1.5' fill='white'/%3E%3C/svg%3E">
+<meta name="theme-color" id="themeColor" content="#fff3d6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mijn huis">
+<title>Huis-dashboard</title>
+<script>try{if(localStorage.getItem("huis_modus")==="nacht")document.documentElement.classList.add("dark")}catch(e){}</script>
+<meta name="claude:search" content="Een huis-dashboard voor Home Assistant met een plattegrond van een villa waarin elke kamer live zijn temperatuur, airco, lampen, tv en muziek toont. Daaronder het stroomverbruik nu, de kosten per tariefperiode punta (piek), llano (middel) en valle (dal), een jaaroverzicht uit de facturen en tips. Op de telefoon een thuisvenster met tegels om alles te schakelen. Donkere nachtkleuren met warm licht in de kamers, vergelijkbaar met een energie- of smart-home-paneel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fdf7ec;--bg2:#fff8ee;--card:#ffffff;--line:#ecdcc2;--ink:#1f3447;--mute:#6b7c8f;--warm:#f08a3c;--teal:#16a394;--punta:#e5533d;--llano:#ffb020;--valle:#16a394;--cold:#1d9bd1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,#fff3d6 0,#fdf7ec 320px);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Dag/nacht ===== */
+.dn{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.dn button{all:unset;cursor:pointer;width:40px;height:44px;display:grid;place-items:center;color:var(--mute)}
+.dn button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dn button.on{background:var(--ink);color:var(--card)}
+.dn button:focus-visible{outline:2px solid var(--warm);outline-offset:-2px}
+html.dark{color-scheme:dark;--bg:#121820;--bg2:#161e29;--card:#1f2935;--line:#334155;--ink:#e6edf5;--mute:#9aaabb}
+html.dark body{background:linear-gradient(180deg,#1b2431 0,#121820 320px)}
+html.dark header h1{color:#f39a52}
+html.dark .pnl{background:color-mix(in srgb,var(--pc) 13%,#121820)!important;border-color:color-mix(in srgb,var(--pc) 40%,#121820)!important}
+html.dark .pnl .pt h2{color:color-mix(in srgb,var(--pc) 75%,#fff)}
+html.dark .p-sys{--pc:#8fa3ba}
+html.dark .vnav a.on{background:var(--ink);color:#121820;border-color:var(--ink)}
+html.dark .tip{background:var(--card);border-color:var(--line);color:var(--ink)} html.dark .tip span{color:var(--mute)}
+html.dark .thsum{background:#2a241b}
+html.dark .tg:not(.on){background:#3a2020;color:#ff9a90;border-color:#6b2c2c}
+html.dark .cam .ph,html.dark .cam img,html.dark .gal img,html.dark .gal .ph2{background:#2a3442}
+html.dark select{color:var(--ink)}
+html.dark .sc{box-shadow:none}
+html.dark .bars .b.fut{background:#2a3442!important;opacity:1}
+html.dark .house svg{filter:brightness(.9)}
+html.dark .panel{background:#1f2935f2;box-shadow:0 6px 24px #0008}
+html.dark .tuin .seg button,html.dark .thq .seg button{color:var(--mute)}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:18px 0 6px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px);font-weight:800;color:#b4471d}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.dot.live{background:#3ddc84;box-shadow:0 0 0 4px #3ddc8433}
+.ppl{display:flex;gap:14px}
+.ppl .p{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;line-height:1.2;text-align:center;min-width:52px}
+.ppl .p.away svg{opacity:.4}
+.ppl .p b{font-weight:600}
+.ppl .p small{color:var(--mute)}
+.ppl .p.demo{cursor:pointer}
+.hbtn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px}
+#setBtn{font-weight:600;color:#fff}
+#setBtn.conn-off{background:#d9443a;border-color:#d9443a}
+#setBtn.conn-on{background:#2e9e4f;border-color:#2e9e4f}
+</style>
+<header><div class="wrap">
+  <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap"><div><h1>Mijn huis</h1><div class="mute" id="sub">Benimar II · Rojales</div></div><div class="ppl" id="ppl"></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto">
+    <span class="pill"><span class="dot" id="ldot"></span><span id="lstat">Demo</span></span>
+    <span class="dn" role="group" aria-label="Dag- of nachtscherm"><button data-dn="dag" title="Dagscherm" aria-label="Dagscherm"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button><button data-dn="nacht" title="Nachtscherm" aria-label="Nachtscherm"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></span>
+    <nav class="vnav"><a href="#" data-v="bediening" title="Bediening" aria-label="Bediening"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></a><a href="#advies" data-v="advies" title="Aanbevelingen" aria-label="Aanbevelingen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></a><a href="#config" data-v="config" title="Configuratie" aria-label="Configuratie"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></nav>
+  </div>
+</div></header>
+<style>
+.view{display:none} .view.on{display:block}
+.vnav{display:flex;gap:6px}
+.vnav a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.vnav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vt{padding-top:14px} .vt h2{font-size:clamp(26px,3.4vw,36px)} .vt p{margin:2px 0 0;font-size:14px}
+.pnl{border-radius:20px;padding:14px 16px 16px;margin:14px auto;border:1px solid transparent}
+/* Paneelkoppen: één vaste opmaak, kleur per functie via --pc (accent) en --pc2 (titel) */
+.pnl .pt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:44px;margin:0 0 14px;padding:0 0 10px;border-bottom:2px solid var(--pc)}
+.pnl .pt .ti{flex:none;width:36px;height:36px;border-radius:11px;background:var(--pc);display:grid;place-items:center}
+.pnl .pt .ti svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pnl .pt h2{font:700 clamp(19px,2.2vw,22px)/1.1 Outfit,Inter,sans-serif;color:var(--pc2);margin:0}
+.pnl .pt .sub{font:500 14px Inter;color:var(--mute)}
+.pnl .pt .act{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pnl .pt .hbtn{font:500 14px Inter;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.p-scn{background:#fff1dc;border-color:#f6d9ad;--pc:#f08a3c;--pc2:#b4471d}
+.p-ene{background:#fff8d6;border-color:#f1e19a;--pc:#d9a400;--pc2:#8a6d00} .p-ene .kpis{margin:0}
+.p-tuin{background:#e7f5ea;border-color:#bfe3c8;--pc:#2e9e4f;--pc2:#21703a} .p-tuin .tuin{margin-top:0}
+.p-veil{background:#e7f0fb;border-color:#bcd3f0;--pc:#2f7fd6;--pc2:#1d5fa8} .p-veil .cams{margin-top:0}
+.p-tv{background:#f1eafb;border-color:#d9c8f2;--pc:#7c4dcc;--pc2:#5b2fa8}
+.p-rol{background:#e2f3f7;border-color:#b3dde8;--pc:#0b8aa6;--pc2:#086a80}
+.rgrp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:820px){.rgrp{grid-template-columns:1fr}}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh-card)}
+.rc.big{display:flex;flex-direction:column;gap:10px}
+.rc .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rc .rh b{font:800 20px Outfit} .rc .rh small{color:var(--mute);font-size:13px;text-align:right}
+.rbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.rbar i{display:block;height:100%;background:var(--pc);border-radius:99px;transition:width .4s}
+.rbtn{display:grid;grid-template-columns:1fr .8fr 1fr;gap:8px}
+.rbtn button{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);background-image:var(--gl-btn);box-shadow:var(--sh-btn);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.rbtn button svg{width:24px;height:24px;fill:none;stroke:var(--pc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rbtn button:disabled{opacity:.45;cursor:default}
+.rbtn button:not(:disabled):is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 0 0 3px var(--ring);outline:none}
+.rbtn button:not(:disabled):active{transform:translateY(1px) scale(.98)}
+.rdet{margin-top:12px} .rdet summary{cursor:pointer;font:600 15px Inter;color:var(--pc2);padding:6px 2px;list-style:none;display:flex;align-items:center;gap:6px}
+.rdet summary::-webkit-details-marker{display:none} .rdet summary::before{content:'▸';transition:transform .2s} .rdet[open] summary::before{transform:rotate(90deg)}
+html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
+.rlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+@media(max-width:820px){.rlist{grid-template-columns:1fr}}
+.rlist .rc{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px}
+.rlist .rn{flex:1;min-width:0} .rlist .rn b{display:block;font:700 15px Inter} .rlist .rn small{color:var(--mute);font-size:13px}
+.rlist .rbtn{grid-template-columns:repeat(3,48px);gap:6px} .rlist .rbtn button{min-height:44px}
+.p-plan{background:#f6eee4;border-color:#e3d2bd;--pc:#9a6b43;--pc2:#6e4626} .p-plan .house{margin:0}
+.p-tip{background:#fdeee8;border-color:#f5cdbd;--pc:#e0663f;--pc2:#a8401f}
+.p-thk{background:#e3f5f3;border-color:#b5e2dc;--pc:#16a394;--pc2:#0d6f64}
+.p-sys{background:#eef1f5;border-color:#d3dae3;--pc:#5f7085;--pc2:#3a4a5e}
+.pnl .tips{margin-top:0} .pnl .yr,.pnl .grid2{margin-top:12px} .pnl .thk p:first-child{margin-top:0!important}
+.pnl .pt .tg{min-width:78px;min-height:44px;font:600 15px Inter}
+.apps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+@media(max-width:1000px){.apps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.apps{gap:8px}}
+.app{position:relative;aspect-ratio:16/10;border:0;border-radius:16px;color:#fff;display:flex;align-items:flex-end;justify-content:flex-start;padding:12px 14px;text-align:left;box-shadow:0 2px 10px #6a3fb522;transition:transform .15s}
+
+.app b{font:800 clamp(16px,2vw,22px) Outfit;line-height:1.1;text-shadow:0 1px 3px #0005;overflow-wrap:anywhere}
+.app.logo b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.app.on{outline:4px solid #2e9e4f;outline-offset:2px}
+.app .nu{position:absolute;top:8px;right:8px;background:#2e9e4f;color:#fff;font:600 12px Inter;padding:2px 8px;border-radius:99px}
+.ins{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.in{min-height:48px;min-width:92px;padding:8px 16px;border-radius:12px;border:1px solid #d9c8f2;background:var(--card);font:600 15px Inter}
+.in.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+@media(max-width:420px){.app{padding:7px 8px;border-radius:12px}.app b{font-size:13px}.app .nu{top:5px;right:5px;font-size:11px;padding:1px 6px}.in{min-width:0;flex:1 1 30%}}
+.sh{font:700 16px Outfit;margin:16px 0 0}
+.cfgrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;max-width:520px}
+</style>
+
+<div class="view" id="v-bediening">
+<!-- ===== Mobiel thuisvenster (alleen op de telefoon, ≤ 700 px) ===== -->
+<section class="wrap mh" id="mh" aria-label="Thuis in één oogopslag">
+  <div class="mh-hero" id="mhHero"></div>
+  <div class="scenes mh-scn" id="mhScn"></div>
+  <div class="mh-tiles" id="mhTiles"></div>
+  <div class="mh-gol">Meer bediening</div>
+  <nav class="mh-go" id="mhGo" aria-label="Naar een paneel"></nav>
+</section>
+<section class="wrap pnl p-scn"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8-4.2-4.1 5.8-.8z"/></svg></span><h2>Scènes</h2></div>
+  <div class="scenes" id="scenes"></div>
+  <div class="snel" id="snel"></div>
+</section>
+<section id="s-veil" class="wrap pnl p-veil"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg></span><h2>Beveiliging</h2><span class="sub" id="alSub"></span></div>
+  <div class="alarm" id="alarm"></div>
+  <div class="cams thumbs" id="cams"></div>
+</section>
+<section id="s-tv" class="wrap pnl p-tv"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg></span><h2>TV woonkamer</h2><span class="sub" id="tvNow"></span><span class="act"><button class="tg" id="tvPw">Uit</button></span></div>
+  <div class="apps" id="tvApps"></div>
+  <div class="ins" id="tvIns"></div>
+</section>
+<section id="s-rol" class="wrap pnl p-rol"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM4 7h16M4 11h16M4 15h16"/></svg></span><h2>Rolluiken</h2><span class="sub" id="rolSub"></span></div>
+  <div id="rol"></div>
+</section>
+<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen</span></div>
+  <div class="house">
+    <svg id="hs" viewBox="0 0 1000 600" role="img" aria-label="Plattegrond van het huis met kamers"></svg>
+    <div class="panel" id="rp" aria-live="polite"></div>
+  </div>
+</section>
+<section id="s-ene" class="wrap pnl p-ene"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></span><h2>Energie nu</h2></div>
+<div class="kpis" aria-label="Kerncijfers">
+  <div class="kpi acc"><div class="l">Nu van het net</div><div class="big" id="kNow">–</div><div class="s" id="kNowS">–</div></div>
+  <div class="kpi"><div class="l">Vandaag</div><div class="big" id="kDay">–</div><div class="s" id="kDayS">–</div></div>
+  <div class="kpi"><div class="l">Deze maand</div><div class="big" id="kMon">–</div><div class="s" id="kMonS">–</div></div>
+  <div class="kpi"><div class="l">Bespaard t.o.v. oud contract</div><div class="big" id="kSav">–</div><div class="s">deze maand, incl. belastingen</div></div>
+</div>
+</section>
+<section id="s-tuin" class="wrap pnl p-tuin"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 10v12M8.5 22h7M8 6h8l-1.5 4h-5zM12 2v4"/></svg></span><h2>Tuinverlichting</h2></div>
+  <div id="tuin"></div>
+</section>
+<section id="s-deur" class="wrap pnl p-veil"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5zM1 5h15v14H1z"/></svg></span><h2>Voordeur</h2><span class="sub">aanbellen</span><span class="act"><a class="hbtn" id="buitenLink" href="https://claude.ai/artifact/GgwxNjzJr1szSTukKaBf8e" target="_blank" rel="noopener">Camera's bekijken</a></span></div>
+  <div class="gal" id="gal"></div>
+</section>
+</div>
+<div class="view" id="v-advies">
+<section class="wrap vt"><h2>Aanbevelingen</h2><p class=mute>Analyse van je stroom en tips om te besparen.</p></section>
+<section class="wrap pnl p-ene">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></span><h2>Stroom vandaag</h2><span class="sub" id="hNow"></span><span class="act"><span class="pill" id="perPill">Periode: –</span></span></div>
+  <div class="mute" id="hNowS" style="font-size:15px">Wanneer is stroom goedkoop, en wanneer gebruik je hem?</div>
+  <div class="grid2">
+    <div class="card">
+      <div class="mute" style="font-size:14px">Tariefperioden vandaag (2.0TD)</div>
+      <div class="tl" id="tl"></div>
+      <div class="hrs"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="bars" id="hb" aria-label="Verbruik per uur vandaag"></div>
+      <div class="leg"><span><i style="background:var(--punta)"></i><b>punta</b> (piek) · duurst · €0,209</span><span><i style="background:var(--llano)"></i><b>llano</b> (middel) · €0,154</span><span><i style="background:var(--valle)"></i><b>valle</b> (dal) · goedkoopst · €0,121</span><span>per kWh excl. belastingen</span></div>
+    </div>
+    <div class="card">
+      <div class="mute" style="font-size:14px">Verdeling vandaag</div>
+      <div class="split" id="sp"></div>
+      <div id="spRows"></div>
+      <div class="row"><span>Volgende wissel</span><b id="nxt">–</b></div>
+      <p class="mute" style="font-size:12.5px;line-height:1.45;margin:10px 0 0">Prijzen: Iberdrola Plan Online 3 Periodos, excl. belastingen; kosten op het dashboard zijn incl. impuesto eléctrico en 21% IVA. In demo-stand zijn alle live waarden voorbeeldwaarden.</p>
+    </div>
+  </div>
+</section>
+<section class="wrap pnl p-ene">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h2>Jaaroverzicht</h2><span class="sub">de zomer kost bijna het dubbele</span></div>
+  <div class="mute" style="font-size:15px">Verbruik per factuurperiode, dec 2025 – nov 2026 · bron: Iberdrola-facturen (okt ontbreekt)</div>
+  <div class="yr">
+    <div class="card"><div class="mb" id="mb"></div><div class="leg" style="margin-top:8px"><span><i style="background:var(--punta)"></i>punta (piek)</span><span><i style="background:var(--llano)"></i>llano (middel)</span><span><i style="background:var(--valle)"></i>valle (dal)</span></div></div>
+    <div class="card">
+      <div class="mute" style="font-size:14px">Per jaar (11 facturen + geschatte oktober)</div>
+      <div class="yrbig">11.243 kWh</div>
+      <div class="split"><div style="width:31.5%;background:var(--punta)"></div><div style="width:27.7%;background:var(--llano)"></div><div style="width:40.8%;background:var(--valle)"></div></div>
+      <div class="row"><span>Oud contract (€0,159)</span><b>€3.103</b></div>
+      <div class="row"><span>Online 3 Periodos</span><b style="color:var(--teal)">€2.773</b></div>
+      <div class="row"><span>+ vermogen 7,4 kW</span><b>€2.694</b></div>
+      <div class="row"><span>+ 15% van punta (piek) naar valle (dal)</span><b>€2.635</b></div>
+    </div>
+  </div>
+</section>
+<section class="wrap pnl p-tip">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span><h2>Tips uit je eigen cijfers</h2></div>
+  <div class="tips" id="tips"></div>
+</section>
+<section class="wrap pnl p-tuin">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 10v12M8.5 22h7M8 6h8l-1.5 4h-5zM12 2v4"/></svg></span><h2>Verbruik buitenlicht</h2></div>
+  <div id="tuinVb"></div>
+</section>
+</div>
+<div class="view" id="v-config">
+<section class="wrap vt"><h2>Configuratie</h2><p class=mute>Instellingen en de staat van het systeem.</p></section>
+<section class="wrap pnl p-sys">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
+  <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
+</section>
+<section class="wrap pnl p-thk">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
+  <div id="thk"></div>
+</section>
+<section class="wrap pnl p-tuin">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 10v12M8.5 22h7M8 6h8l-1.5 4h-5zM12 2v4"/></svg></span><h2>Tuinverlichting</h2></div>
+  <div id="tuinCfg"></div>
+</section>
+<section class="wrap pnl p-veil">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 20h.01"/></svg></span><h2>Thuis en netwerk</h2></div>
+  <div class="net" id="net" style="margin-top:0"></div>
+</section>
+<section class="wrap pnl p-sys">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 5h18v6H3zM3 13h18v6H3zM7 8h.01M7 16h.01"/></svg></span><h2>Opslag</h2></div>
+  <div class="net" id="opslag" style="margin-top:0"></div>
+</section>
+</div>
+
+
+<style>
+.house{position:relative;margin:10px 0 0}
+.house svg{width:100%;height:auto;display:block;border-radius:18px;background:#cfe3b0}
+.room{cursor:pointer}
+.lamp{cursor:pointer}
+.room rect.fill{transition:fill .6s}
+.room:hover .edge,.room.sel .edge{stroke:var(--warm);stroke-width:3}
+.rname{font:700 12.5px Inter;fill:#b4471d;letter-spacing:.3px;paint-order:stroke;stroke:#fffaf0;stroke-width:4px}
+.rtemp{font:800 22px Outfit;fill:#1f3447;paint-order:stroke;stroke:#fffaf0;stroke-width:3px}
+.rsub{font:500 12px Inter;fill:#4b5d72;paint-order:stroke;stroke:#fffaf0;stroke-width:3px}
+.panel{position:absolute;right:12px;top:12px;width:min(320px,calc(100% - 24px));background:#fffffff2;border:1px solid var(--line);border-radius:14px;padding:16px;display:none;backdrop-filter:blur(6px);box-shadow:0 6px 24px #b4471d22}
+.panel.on{display:block}
+.panel h3{font-size:22px;margin-bottom:4px}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ctl .v{font:800 24px Outfit}
+.stp{display:flex;gap:6px}
+.stp button,.tg{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.tg{background:#fdecea;color:#c0392b;border-color:#f3b8b0;font-weight:600}
+.tg.on{background:#2e9e4f;color:#fff;border-color:#2e9e4f}
+.x{position:absolute;right:8px;top:8px;background:none;border:0;font-size:22px;min-width:44px;min-height:44px}
+.scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.scenes .sc{min-height:76px}
+.snel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:820px){.snel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:12px;border:1px solid;font:600 14px Inter;padding:6px 8px;line-height:1.2;text-align:center;overflow-wrap:anywhere;transition:transform .15s ease,box-shadow .15s ease}
+.sn svg{width:18px;height:18px;flex:none}
+.sn.aan{background:#e3f4e8;color:#1f7a3c;border-color:#a9dbb7}
+.sn.uit{background:#fdecea;color:#c0392b;border-color:#f3b8b0}
+html.dark .sn.aan{background:#1d3a26;color:#7fdc9a;border-color:#2e6b40}
+html.dark .sn.uit{background:#3a2020;color:#ff9a90;border-color:#6b2c2c}
+.sn:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 0 0 3px var(--ring);outline:none}
+.sn:active{transform:translateY(1px) scale(.98)}
+.sc{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px;box-shadow:0 1px 6px #c9a46a1f;transition:transform .15s,border-color .15s,box-shadow .15s}
+
+.sc .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.sc>span:last-child{min-width:0}
+.sc b{display:block;font-weight:700;font-size:clamp(14px,1.6vw,16px);overflow-wrap:anywhere} .sc small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+@media(max-width:420px){.sc{gap:7px;padding:10px 8px}.sc .ic{width:28px;height:28px;border-radius:9px}.sc .ic svg{width:18px;height:18px}.sc b{font-size:13.5px;overflow-wrap:normal}.sc small{font-size:12px}}
+.sc.done{border-color:var(--teal)}
+.flow{fill:none;stroke-linecap:round;stroke-dasharray:2 10;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+@media(min-width:900px){.panel{left:30px;right:auto;top:clamp(84px,9vw,130px);width:min(300px,27%);max-height:calc(100% - clamp(84px,9vw,130px) - 40px);overflow:auto}}
+@media(max-width:700px){.panel{position:static;width:auto;margin-top:10px}}
+</style>
+
+
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px auto}
+.kpi{background:var(--card);border-radius:16px;padding:16px}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi .big{font-size:clamp(28px,4vw,42px);font-weight:800;margin:6px 0 2px}
+.kpi .s{font-size:14px;color:var(--mute)}
+.kpi.acc{background:var(--warm);color:#fff}.kpi.acc .l,.kpi.acc .s{color:#fff3e6}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+
+<style>
+.band{background:var(--bg2);padding:26px 0;margin-top:6px}
+.band h2{font-size:clamp(24px,3vw,32px);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.tl{display:flex;height:34px;border-radius:8px;overflow:hidden;position:relative;margin:8px 0 4px}
+.tl div{flex:1}
+.tl .now{position:absolute;top:-4px;bottom:-4px;width:3px;background:#1f3447;border-radius:2px;flex:none}
+.hrs{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:12px}
+.bars .b{flex:1;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden;position:relative}
+.bars .b.fut{opacity:.25}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.row b{font-family:Outfit;font-size:18px}
+</style>
+
+
+<style>
+.yr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:16px}
+@media(max-width:860px){.yr{grid-template-columns:minmax(0,1fr)}}
+.mb{display:flex;align-items:flex-end;gap:6px;height:220px}
+.mb .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.mb .st{width:100%;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden}
+.mb .lb{font-size:12px;color:var(--mute)}
+.mb .tot{font-size:11px;color:var(--mute)}
+.yrbig{font:800 clamp(34px,5vw,52px) Outfit}
+@media(max-width:560px){.mb .tot{display:none}}
+</style>
+
+
+<style>
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:860px){.tips{grid-template-columns:minmax(0,1fr)}}
+.tip{background:#fff;border:1px solid var(--line);color:#14203a;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.tip .ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--warm);display:grid;place-items:center;font:800 18px Outfit}
+.tip b{display:block;font-size:16px;line-height:1.3}
+.tip span{font-size:14px;color:#46557a}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.cams.thumbs{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+@media(max-width:600px){.cams.thumbs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.cams.thumbs .cam div.n{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:6px 10px;font-size:13px;font-weight:600}
+.cams.thumbs .cam div.n a{color:#1d5fa8;text-decoration:none;font-weight:600}
+.cams.thumbs .cam .cap{flex:none;min-height:32px;padding:4px 10px;border-radius:99px;border:1px solid #bcd3f0;background:#e7f0fb;color:#1d5fa8;font:600 12.5px Inter;cursor:pointer}
+.cams.thumbs .cam .cap:disabled{opacity:.6;cursor:default}
+html.dark .cams.thumbs .cam .cap{background:#1c2c42;border-color:#2f4a6e;color:#8fbaf0}
+html.dark .cams.thumbs .cam div.n a{color:#8fbaf0}
+.alarm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.alarm{gap:8px}}
+.al{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:14px;border:1px solid;font:700 16px Inter;padding:8px;text-align:center;line-height:1.2}
+.al svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.al.aan{background:#e3f4e8;color:#1f7a3c;border-color:#a9dbb7} .al.uit{background:#fdecea;color:#c0392b;border-color:#f3b8b0}
+.al.aan.on{background:#2e9e4f;color:#fff;border-color:#2e9e4f} .al.uit.on{background:#d9443a;color:#fff;border-color:#d9443a}
+html.dark .al.aan:not(.on){background:#1d3a26;color:#7fdc9a;border-color:#2e6b40} html.dark .al.uit:not(.on){background:#3a2020;color:#ff9a90;border-color:#6b2c2c}
+.al:disabled{cursor:default} .al:disabled:not(.on){opacity:.45;cursor:not-allowed}
+.cams.thumbs .cam .ph{text-align:center;padding:8px;font-size:13px}
+.al:not(:disabled):is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 0 0 3px var(--ring);outline:none}
+.al:not(:disabled):active{transform:translateY(1px) scale(.98)}
+.alst{grid-column:1/-1;font-size:14px;color:var(--mute);margin-top:2px}
+.alst b{color:var(--ink)} .alst.alarm-af b{color:#d9443a}
+#pinDlg .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#pinDlg .pad button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:700 22px Outfit}
+#pinDlg .pin{font:800 28px Outfit;letter-spacing:10px;text-align:center;min-height:40px;margin-top:8px}
+#pinDlg .err{color:#d9443a;font-size:14px;min-height:20px;text-align:center}
+.cam{background:var(--card);border-radius:14px;overflow:hidden}
+.cam img,.cam .ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#e9e2d4}
+.cam .ph{display:grid;place-items:center;color:var(--mute);font-size:14px}
+.cam div.n{padding:8px 12px;font-size:14px}
+.net{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.nc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.nc .l{font-size:13px;color:var(--mute)} .nc .v{font:800 24px Outfit;margin-top:2px} .nc .s{font-size:13px;color:var(--mute)}
+.nc.warn{border-color:var(--punta)} .nc.warn .v{color:var(--punta)}
+
+.thq{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0;font-size:15px}
+.thq .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+.thq .seg button{all:unset;cursor:pointer;padding:6px 14px;font-size:14px}
+.thq .seg button{color:var(--mute)}
+.thq .seg button.on[data-c="off"]{background:#2e9e4f;color:#fff;font-weight:600}
+.thq .seg button.on[data-c="on"]{background:#d9443a;color:#fff;font-weight:600}
+.thk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.thk .row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.thk .row.off>span{opacity:.6}
+.thk b{display:block;font-weight:600} .thk small{color:var(--mute);font-size:13px}
+.tuin{display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:820px){.tuin{grid-template-columns:1fr}}
+.tuin .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tuin .big{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tuin .big b{display:block;font:800 22px Outfit} .tuin small,.tuin .l{color:var(--mute);font-size:13px}
+.tuin .big .tg{min-width:78px;min-height:52px;font-size:16px}
+.tuin .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.tuin .r:first-child{border-top:0;padding-top:0}
+.tuin select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.tuin .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+.tuin .seg button{all:unset;cursor:pointer;padding:6px 14px;font-size:14px;color:var(--mute)}
+.tuin .seg button.on.ja{background:#2e9e4f;color:#fff;font-weight:600}
+.tuin .seg button.on.nee{background:#d9443a;color:#fff;font-weight:600}
+.tuin .v{font:800 20px Outfit}
+.thsum{margin-top:10px;padding:10px 14px;border-radius:12px;background:#fdf1e2;font-size:14px}
+.gal{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;margin-top:14px;scroll-snap-type:x mandatory}
+.gal figure{flex:none;width:200px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-snap-align:start}
+.gal img,.gal .ph2{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#e9e2d4}
+.gal figcaption{padding:8px 12px;font-size:13px}
+.gal figcaption b{display:block;font-size:14px}
+footer{padding:20px 0 40px;font-size:13px;color:var(--mute)}
+</style>
+
+
+<style>
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(520px,94vw)}
+dialog::backdrop{background:#000a}
+dialog label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+dialog input{width:100%;font:16px Inter;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.dl{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.pri{background:var(--warm);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+</style>
+
+<style>
+/* ===== Mobiel thuisvenster ===== */
+.mh{display:none}
+@media(max-width:700px){
+  .mh{display:block;padding-top:8px}
+  #v-bediening .p-scn{display:none}
+  .wrap{padding:0 12px}
+  .pnl{padding:12px 12px 14px;margin:12px auto;border-radius:18px}
+  header{padding:12px 0 2px} header h1{font-size:30px} #sub{font-size:13px}
+  .ppl{gap:8px} .ppl .p{min-width:44px;font-size:11.5px}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  [id^="s-"]{scroll-margin-top:10px}
+}
+.mh-hero{border-radius:20px;padding:16px 16px 14px;color:#fff;background:linear-gradient(150deg,#f6a04f,#f08a3c 45%,#d9692a);box-shadow:inset 0 1px 0 #ffffff60,0 2px 4px #b4471d30,0 12px 24px -10px #f08a3caa}
+.mh-hero .hg b{display:block;font:800 26px/1.1 Outfit,Inter,sans-serif;text-shadow:0 1px 2px #0003}
+.mh-hero .hg span{font-size:14px;color:#fff3e6}
+.mh-hero .hs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.mh-hero .hs div{background:#ffffff26;border:1px solid #ffffff40;border-radius:14px;padding:8px 10px;box-shadow:inset 0 1px 0 #ffffff40}
+.mh-hero .hs small{display:block;font-size:12px;color:#fff3e6}
+.mh-hero .hs b{display:block;font:800 22px/1.15 Outfit,Inter,sans-serif;white-space:nowrap}
+.mh-hero .hs em{display:flex;align-items:center;gap:5px;font:600 11.5px Inter;font-style:normal;margin-top:2px;white-space:nowrap}
+.mh-hero .hs em i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff}
+.mh-scn{margin-top:12px}
+.mh-scn .sc{min-height:64px}
+.mh-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:104px;padding:12px;border-radius:18px;
+  border:1px solid color-mix(in srgb,var(--pc) 32%,#fff);background:color-mix(in srgb,var(--pc) 11%,#fff);background-image:linear-gradient(180deg,#ffffff70,#ffffff00 70%);
+  color:var(--ink);box-shadow:var(--sh-card);--ring:var(--pc);transition:transform .15s ease,box-shadow .15s ease}
+button.mt{font:inherit;cursor:pointer}
+.mt .mi{width:38px;height:38px;border-radius:12px;background:var(--pc);display:grid;place-items:center;background-image:linear-gradient(160deg,#ffffff5a,#ffffff00 50%,#00000026);box-shadow:inset 0 1px 0 #ffffff90,inset 0 -2px 0 #00000030,0 3px 8px -2px var(--pc)}
+.mt .mi svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mt .mn{display:block;min-width:0;width:100%}
+.mt .mn b{display:block;font:700 15.5px/1.2 Inter;color:color-mix(in srgb,var(--pc) 70%,#1f3447)}
+.mt .mn small{display:block;font-size:13px;line-height:1.3;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.mt .bd{position:absolute;top:12px;right:12px;min-width:48px;padding:5px 10px;border-radius:99px;font:700 13px Inter;text-align:center;border:1px solid}
+.mt .bd.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff;box-shadow:inset 0 1px 0 #ffffff55,0 2px 5px -2px #2e9e4f}
+.mt .bd.off{background:#fdecea;border-color:#f3b8b0;color:#c0392b}
+.mt .bd.alm{background:#d9443a;border-color:#d9443a;color:#fff;animation:mhpuls 1s ease-in-out infinite}
+.mt .bd.go{min-width:0;border:0;background:none;color:var(--pc);font:800 22px/1 Outfit;padding:0 2px;top:16px}
+@keyframes mhpuls{50%{opacity:.55}}
+.mt.t-lamp{--pc:#f08a3c}.mt.t-air{--pc:#1d9bd1}.mt.t-tv{--pc:#7c4dcc}.mt.t-kof{--pc:#9a6b43}
+.mt.t-tuin{--pc:#2e9e4f}.mt.t-rol{--pc:#0b8aa6}.mt.t-alm{--pc:#2f7fd6}.mt.t-ene{--pc:#d9a400}
+.mt .mr{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:auto}
+.mt .mr button{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);background-image:var(--gl-btn);box-shadow:var(--sh-btn);display:grid;place-items:center;--ring:var(--pc);transition:transform .15s ease,box-shadow .15s ease}
+.mt .mr button svg{width:22px;height:22px;fill:none;stroke:var(--pc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+:is(button.mt,.mt .mr button):not(:disabled):is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 0 0 3px var(--ring),0 8px 16px -6px color-mix(in srgb,var(--ring) 55%,transparent);outline:none}
+:is(button.mt,.mt .mr button):not(:disabled):active{transform:translateY(1px) scale(.98);box-shadow:0 0 0 3px var(--ring),inset 0 3px 6px #00000045;transition-duration:.05s}
+:is(button.mt,.mt .mr button):disabled{cursor:not-allowed;opacity:.55}
+.mh-gol{font:700 15px Outfit,Inter,sans-serif;color:var(--mute);margin:16px 2px 6px}
+.mh-go{display:flex;flex-wrap:wrap;gap:8px}
+.mh-go button{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--pc) 35%,#fff);background:color-mix(in srgb,var(--pc) 12%,#fff);color:color-mix(in srgb,var(--pc) 70%,#1f3447);font:600 14px Inter;display:inline-flex;align-items:center;gap:6px;box-shadow:var(--sh-btn);--ring:var(--pc);transition:transform .15s ease,box-shadow .15s ease}
+.mh-go button i{width:8px;height:8px;border-radius:50%;background:var(--pc)}
+.mh-go button:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 0 0 3px var(--ring);outline:none}
+/* nachtstand */
+html.dark .mh-hero{background:linear-gradient(150deg,#7a4520,#5e3418 55%,#3f2412);box-shadow:inset 0 1px 0 #ffffff1c,0 12px 26px -12px #000}
+html.dark .mh-hero .hg span,html.dark .mh-hero .hs small{color:#f3c9a1}
+html.dark .mh-hero .hs div{background:#00000030;border-color:#ffffff1c}
+html.dark .mt{background:color-mix(in srgb,var(--pc) 15%,#121820);border-color:color-mix(in srgb,var(--pc) 42%,#121820);background-image:linear-gradient(180deg,#ffffff0c,#ffffff00 70%)}
+html.dark .mt .mn b{color:color-mix(in srgb,var(--pc) 70%,#fff)}
+html.dark .mt .bd.off{background:#3a2020;border-color:#6b2c2c;color:#ff9a90}
+html.dark .mt .bd.go{color:color-mix(in srgb,var(--pc) 75%,#fff)}
+html.dark .mh-go button{background:color-mix(in srgb,var(--pc) 15%,#121820);border-color:color-mix(in srgb,var(--pc) 42%,#121820);color:color-mix(in srgb,var(--pc) 70%,#fff)}
+</style>
+<dialog id="pinDlg">
+  <h3 style="font-size:22px" id="pinTitel">Pincode</h3>
+  <p class="mute" style="font-size:14px;margin:4px 0 0">De pincode van het alarm in Home Assistant. Wordt nergens bewaard.</p>
+  <div class="pin" id="pinShow" aria-live="polite"></div>
+  <div class="err" id="pinErr"></div>
+  <div class="pad" id="pinPad"></div>
+  <div class="dl"><button class="hbtn" id="pinX">Annuleren</button><button class="pri" id="pinOk">Bevestigen</button></div>
+</dialog>
+<dialog id="dlg">
+  <h3 style="font-size:24px">Verbinden met Home Assistant</h3>
+  <p class="mute" style="font-size:14px;margin:6px 0 0">Maak in HA een token: Profiel → Beveiliging → Langlevende toegangstokens. Token en adres blijven alleen in deze browser.</p>
+  <label for="iUrl">Adres van Home Assistant</label>
+  <input id="iUrl" placeholder="http://homeassistant.local:8123" autocomplete="off">
+  <label for="iTok">Toegangstoken</label>
+  <input id="iTok" type="password" autocomplete="off">
+  <div class="dl"><button class="hbtn" id="dDemo">Demo</button><button class="pri" id="dOk">Verbinden</button></div>
+</dialog>
+
+<style>
+/* ===== Diepte: reliëf, schaduw en glans ===== */
+:root{--sh-card:inset 0 1px 0 #ffffffd0,0 1px 2px #3a2a1a14,0 6px 16px -6px #3a2a1a33;--sh-btn:inset 0 1px 0 #ffffffb0,inset 0 -1px 0 #00000014,0 1px 2px #0000001c,0 3px 8px -3px #0000002e;--gl-btn:linear-gradient(180deg,#ffffff40,#ffffff00 55%,#0000000d);--sh-pnl:inset 0 1px 0 #ffffffc0,0 1px 2px #6b4a2a14,0 10px 28px -10px #6b4a2a40}
+html.dark{--sh-card:inset 0 1px 0 #ffffff10,0 1px 2px #00000070,0 8px 18px -8px #000000b0;--sh-btn:inset 0 1px 0 #ffffff1c,inset 0 -1px 0 #00000040,0 1px 2px #00000080,0 3px 8px -3px #000000a0;--gl-btn:linear-gradient(180deg,#ffffff12,#ffffff00 55%,#00000020);--sh-pnl:inset 0 1px 0 #ffffff14,0 1px 2px #00000080,0 12px 30px -12px #000000d0}
+header h1{text-shadow:0 1px 0 #fff,0 3px 8px #b4471d33}
+html.dark header h1{text-shadow:0 2px 6px #000a}
+.pnl{box-shadow:var(--sh-pnl);background-image:linear-gradient(180deg,#ffffff66,#ffffff00 140px)}
+.pnl .pt{box-shadow:0 1px 0 #ffffffb0}
+html.dark .pnl .pt{box-shadow:0 1px 0 #ffffff10}
+.pnl .pt h2{text-shadow:0 1px 0 #ffffffc0}
+html.dark .pnl .pt h2{text-shadow:0 1px 0 #000c}
+.pnl .pt .ti{background-image:linear-gradient(160deg,#ffffff5a,#ffffff00 50%,#00000026);box-shadow:inset 0 1px 0 #ffffff90,inset 0 -2px 0 #00000030,0 3px 8px -2px var(--pc)}
+.card,.kpi,.nc,.cam,.tip,.cfgrow,.thk .row,.tuin .c,.sc,.gal figure,.panel{box-shadow:var(--sh-card)}
+.sc .ic,.tip .ic{box-shadow:inset 0 1px 0 #ffffff80,inset 0 -1px 0 #0000001a,0 2px 5px -2px #0000003a}
+.kpi.acc{background-image:linear-gradient(160deg,#ffffff30,#ffffff00 50%,#0000001a);box-shadow:inset 0 1px 0 #ffffff60,0 2px 4px #b4471d30,0 10px 22px -8px #f08a3c90}
+.kpi .big,.yrbig,.nc .v{text-shadow:0 1px 0 #ffffffa0}
+html.dark .kpi .big,html.dark .yrbig,html.dark .nc .v{text-shadow:0 1px 2px #0009}
+.kpi.acc .big{text-shadow:0 1px 2px #0003}
+.tg,.hbtn,.in,.stp button,.vnav a,.pill,.dn,.thq .seg,.tuin .seg,.pri,.tuin select{background-image:var(--gl-btn);box-shadow:var(--sh-btn)}
+.dn button,.thq .seg button,.tuin .seg button{text-shadow:none}
+.tg.on,.in.on,.dn button.on,.vnav a.on,.thq .seg button.on,.tuin .seg button.on{background-image:linear-gradient(180deg,#ffffff30,#ffffff00 55%,#00000020);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -2px 0 #00000030,0 2px 6px -2px #0000004d}
+
+.app{box-shadow:inset 0 1px 0 #ffffff40,0 2px 4px #00000030,0 12px 22px -10px #00000070}
+.app::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#ffffff2e,#ffffff00 45%);pointer-events:none}
+.app .nu{z-index:1;box-shadow:0 1px 3px #0004}
+.p-plan .house{border-radius:18px;box-shadow:inset 0 0 0 1px #00000010,0 1px 2px #0000001c,0 10px 24px -10px #6b4a2a55}
+.room .edge{filter:drop-shadow(0 2px 2px #6b4a2a50)}
+.lamp,.dev circle,#hs rect[rx="5"]{filter:drop-shadow(0 1.5px 1.5px #00000055)}
+.tl,.split{box-shadow:inset 0 1px 3px #00000033}
+.bars .b,.mb .st{box-shadow:inset 0 1px 0 #ffffff55,0 1px 2px #0000001f}
+.thsum{box-shadow:inset 0 1px 3px #0000001a}
+
+/* ===== Eén reactie voor alle knoppen =====
+   hover/focus: iets omhoog + ring in de kleur van het paneel; indrukken: zakt in */
+:root{--ring:var(--warm)}
+.pnl{--ring:var(--pc)}
+.sc,.app,.tg,.hbtn,.in,.stp button,.vnav a,.pri,.tuin select,.dn button,.seg button{transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
+:is(.sc,.app,.tg,.hbtn,.in,.stp button,.vnav a,.pri,.tuin select):not(:disabled):is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:0 0 0 3px var(--ring),0 8px 16px -6px color-mix(in srgb,var(--ring) 55%,transparent);outline:none}
+:is(.sc,.app,.tg,.hbtn,.in,.stp button,.vnav a,.pri,.tuin select):not(:disabled):active{transform:translateY(1px) scale(.98);box-shadow:0 0 0 3px var(--ring),inset 0 3px 6px #00000045;transition-duration:.05s}
+:is(.dn,.thq .seg,.tuin .seg) button:not(:disabled):is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px var(--ring);outline:none}
+:is(.dn,.thq .seg,.tuin .seg) button:not(:disabled):active{box-shadow:inset 0 0 0 3px var(--ring),inset 0 3px 6px #00000045}
+:is(.tg,.hbtn,.in,.app,.sc):disabled{cursor:not-allowed;opacity:.55}
+</style>
+
+<script>
+{
+/* ===================== CONFIG — na installatie aanpassen ===================== */
+const ICONS={
+ lamp:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z',
+ tv:'M3 5h18v12H3zM8 21h8M12 17v4', speaker:'M2 9h20v6H2zM6 12h.01M10 12h.01M14 12h.01M18 12h.01',
+ snow:'M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2',
+ thermo:'M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0zM11.5 9v6', zap:'M13 2L3 14h9l-1 8 10-12h-9z',
+ fridge:'M6 2h12v20H6zM6 10h12M9 5v2M9 13v3',
+ coffee:'M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2',
+ drop:'M12 2.7l5.7 5.7a8 8 0 1 1-11.3 0z',
+ garden:'M12 10v12M8.5 22h7M8 6h8l-1.5 4h-5zM12 2v4',
+ moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+ sun:'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8',
+ rol:'M4 3h16v18H4zM4 7h16M4 11h16M4 15h16', shield:'M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z', cam:'M23 7l-7 5 7 5zM1 5h15v14H1z', plan:'M3 11l9-8 9 8M5 10v10h14V10',
+ lampoff:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3zM3 3l18 18'};
+const icon=(k,cx,cy,col)=>`<path d="${ICONS[k]}" transform="translate(${cx-6.5},${cy-6.5}) scale(.54)" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+const CONFIG = {
+  power: 'sensor.net_vermogen_nu',
+  periode: 'sensor.stroomperiode',
+  dag: {punta:'sensor.stroom_dag_punta', llano:'sensor.stroom_dag_llano', valle:'sensor.stroom_dag_valle'},
+  maand: {punta:'sensor.stroom_maand_punta', llano:'sensor.stroom_maand_llano', valle:'sensor.stroom_maand_valle'},
+  kostDag: 'sensor.stroomkosten_vandaag',
+  kostMaand: 'sensor.stroomkosten_deze_maand',
+  besparing: 'sensor.besparing_deze_maand',
+  energie: 'sensor.net_energie_totaal',
+  contractKw: 8.8,
+  buiten: 'climate.heating_circuit_hc1_hc1',   // Junkers CT100 (Bosch thermostat, gekoppeld 18 dec)
+  buitenSensor: 'sensor.daikinap74904_outside_temperature',   // buitenunit Daikin
+  // Bovenaanzicht naar plano 3.2 (planta vivienda, estado reformado). rect = [x, y, b, h] in tekeningeenheden.
+  // Badkamer en slaapkamer 2 zijn bij de woonkamer getrokken (poly = de samengevoegde vorm).
+  // climate/sensor: welke entiteit de temperatuur van die kamer geeft. >>> AANPASSEN waar airco en thermostaat echt hangen <<<
+  rooms: [
+    {id:'slp1', name:'Kleedkamer',   rect:[22,10,156,143]},
+    {id:'keuk', name:'Keuken',       rect:[178,25,152,185], door:'binary_sensor.koelkast_deur', doorName:'Koelkast', fridge:'sensor.koelkast_koelkast_temperatuur', freezer:'sensor.koelkast_vriezer_temperatuur', coffee:'switch.espresso_volautomaat_power'},   // koelkast: SmartThings ⏸
+    {id:'hal',  name:'Hal',          rect:[330,25,75,130], climate:'climate.heating_circuit_hc1_hc1', note:'CV'},
+    {id:'eet',  name:'Eetkamer',     rect:[405,10,160,192], lamps:[{id:'switch.lamp_eetkamer_rechtsonder_socket', name:'Lamp eetkamer rechtsonder', at:[544,184]}, {id:'switch.lamp_eetkamer_rechtsboven_socket', name:'Lamp eetkamer rechtsboven', at:[548,27]}]},
+    {id:'toil', name:'Waskamer',       rect:[22,155,103,50]},
+    {id:'woon', name:'Woonkamer', rect:[22,208,353,210], poly:[[22,208],[375,208],[375,395],[178,395],[178,418],[22,418]], climate:'climate.daikinap74904', note:'Daikin', media:'media_player.woonkamer_woonkamer', tv:'media_player.tv_woonkamer',
+      lamps:[{id:'switch.lamp_woonkamer_linksonder_socket', name:'Lamp woonkamer linksonder', at:[39,392]}, {id:'switch.lamp_woonkamer_linksboven_socket', name:'Lamp woonkamer linksboven', at:[39,228]}, {id:'switch.lamp_woonkamer_rechtsonder_socket', name:'Lamp woonkamer rechtsonder', at:[358,371]}, {id:'switch.lamp_woonkamer_rechtsboven_socket', name:'Lamp woonkamer rechtsboven', at:[358,233]}]},
+    {id:'kast', name:'Badkamer',     rect:[375,208,190,87]},
+    {id:'kant', name:'Master bedroom', rect:[375,298,190,120], tv:'media_player.tv_slaapkamer'}
+  ],
+  pool: '',                              // later: 'switch.poolpomp'
+  // plekken uit "Apparaten plaatsen" (planeenheden)
+  devices: [
+    {name:'Koffie',   icon:'coffee', at:[191,51],  entity:'switch.espresso_volautomaat_power'},
+    {name:'Koelkast', icon:'fridge', at:[316,83]},
+    {name:'Airco',    icon:'snow',   at:[191,172], entity:'climate.daikinap74904'},
+    {name:'Shelly',   icon:'zap',    at:[396,45]},
+    {name:'Thermo',   icon:'thermo', at:[396,117], entity:'climate.heating_circuit_hc1_hc1'},
+    {name:'TV woonkamer', icon:'tv', at:[39,297],  entity:'media_player.tv_woonkamer'},
+    {name:'Sonos',    icon:'speaker',at:[39,333],  entity:'media_player.woonkamer_woonkamer'},
+    {name:'TV master bedroom', icon:'tv', at:[392,360], entity:'media_player.tv_slaapkamer'},   // LG 55NANO966PA
+    {name:'Pomp',     icon:'drop',   at:[628,450], pool:true},
+    {name:'Buitenlicht', icon:'garden', at:[632,50], entity:'switch.buitenlicht', garden:true}   // Shelly Pro 1PM
+  ],
+  cameras: 'auto',                       // 'auto' = alle camera.* van UniFi Protect
+  // Scènes, zelfde namen als in Google Home. In HA: scripts uit packages/scenes.yaml
+  scenes: [
+    {id:'goedemorgen', name:'Goedemorgen', sub:'3 lampen, koffie en airco aan', icon:'sun',  col:'#f08a3c', script:'script.goedemorgen'},
+    {id:'welterusten', name:'Welterusten', sub:'alles uit wat aan staat', icon:'moon', col:'#4b5d72', script:'script.welterusten'}
+  ],
+  // TV-startscherm woonkamer (packages/tv.yaml → script.tv_woonkamer_start).
+  // bron = exacte naam uit source_list van de TV (gecontroleerd 17 dec).
+  tvStart: { tv:'media_player.tv_woonkamer', script:'script.tv_woonkamer_start',
+    apps:[
+      {name:'NLZiet',      bron:'NLZIET',      img:'nlziet.png', col:'#ff6a00,#c2410c'},
+      {name:'STB+',        bron:'Smart STB+',  img:'stbplus.png', col:'#1d9bd1,#0b5a80'},
+      {name:'Netflix',     bron:'Netflix',     img:'netflix.png', col:'#e50914,#7a0309'},
+      {name:'Videoland',   bron:'Videoland',   img:'videoland.png', col:'#e6007e,#7d0045'},
+      {name:'Prime Video', bron:'Prime Video', img:'primevideo.png', col:'#00a8e1,#1a3a5c'},
+      {name:'HBO Max',     bron:'HBO Max',     img:'hbomax.png', col:'#5822b4,#1c0b45'},
+      {name:'YouTube',     bron:'YouTube',     img:'youtube.png', col:'#ff0000,#8a0000'}
+    ],
+    standaard:'NLZIET',               // TV woonkamer aanzetten start altijd deze app (alle aan-knoppen)
+    ingangen:['Chromecast','HDMI 3'],   // live: alleen de ingangen die ook in source_list staan
+    logoMap:'tv/' },   // logo's naast huis.html in map tv/ (in HA: /config/www/tv/). Ontbreekt een bestand, dan blijft de kleur   // live: alle bronnen uit source_list die met 'HDMI' beginnen
+  // geschat vermogen per apparaat voor de energiestroom (W), tot er per-apparaat-meting is
+  load: { lamp:10, tv:95, speaker:30, snow:900, coffee:60, fridge:70, garden:750 },
+  // Wie is er thuis (personen in HA, telefoon via UniFi + HA-app voor locatie op reis)
+  people: [
+    {id:'person.rick',   name:'Rick',   col:'#f08a3c', icon:'man', geo:'sensor.telefoon_rick_geocoded_location'},     // >>> controleren op de 17e
+    {id:'person.ingrid', name:'Ingrid', col:'#16a394', icon:'vrouw', geo:'sensor.telefoon_ingrid_geocoded_location'}
+  ],
+  // Thuiskomst: wat er gebeurt als een telefoon thuis herkend wordt (packages/aanwezigheid.yaml)
+  thuiskomst: [
+    {id:'input_boolean.thuiskomst_alleen_leeg', name:'Alleen als het huis leeg was', sub:'niet als de ander al thuis is'},
+    {id:'input_boolean.thuiskomst_tv',     name:'TV woonkamer aan',  sub:'Sonos gaat mee via HDMI'},
+    {id:'input_boolean.thuiskomst_koffie', name:'Koffiemachine aan', sub:'warm en klaar voor gebruik'},
+    {id:'input_boolean.thuiskomst_licht',  name:'Lampen woonkamer aan', sub:'alleen als het donker is'},
+    {id:'input_boolean.thuiskomst_airco',  name:'Airco aan',         sub:'op de laatste stand'}
+  ],
+  aanbellen: { map:'aanbellen' },   // media_dirs-naam uit packages/voordeur.yaml
+  lat: 38.08, lon: -0.73,           // Rojales, voor de zonnestand
+  netwerk: { thuis:'binary_sensor.iemand_thuis', camOnline:'sensor.camera_s_online',
+    qStatus:'sensor.qnap_status', qTemp:'sensor.qnap_system_temperature', qVol:'sensor.qnap_volume_used_volume_1',
+    backup:'sensor.backup_last_successful_automatic_backup' },   // gecontroleerd 17 dec
+  // Tuinverlichting via Shelly Pro 1PM (packages/buitenlicht.yaml)
+  buitenlicht: { sw:'switch.buitenlicht', power:'sensor.buitenlicht_power', auto:'input_boolean.buitenlicht_automatisch',
+    uit:'input_datetime.buitenlicht_uit', vandaag:'sensor.buitenlicht_vandaag', maand:'sensor.buitenlicht_deze_maand',
+    kosten:'sensor.buitenlicht_kosten_deze_maand', graden:-2, tijden:['22:00','23:00','00:00','01:00'] },   // >>> controleren op de 17e
+  // Rolluiken via 6× Shelly 2PM Gen3 (packages/rolluiken.yaml). Positie: 0 = dicht, 100 = open.
+  rolluiken: {
+    groepen: [ {id:'cover.alle_rolluiken', name:'Alle rolluiken'}, {id:'cover.rolluiken_woonkamer', name:'Woonkamer'}, {id:'cover.rolluiken_eetkamer', name:'Eetkamer'} ],
+    items: [ {id:'cover.rolluik_1', nr:1, name:'Woonkamer links', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_2', nr:2, name:'Woonkamer smal links', g:'cover.rolluiken_woonkamer'},
+             {id:'cover.rolluik_3', nr:3, name:'Woonkamer breed', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_4', nr:4, name:'Woonkamer smal rechts', g:'cover.rolluiken_woonkamer'},
+             {id:'cover.rolluik_5', nr:5, name:'Eetkamer rechts', g:'cover.rolluiken_eetkamer'}, {id:'cover.rolluik_6', nr:6, name:'Eetkamer boven', g:'cover.rolluiken_eetkamer'} ] },   // >>> controleren na montage
+  opslag: { fotos:'sensor.aanbelfotos_aantal', oudste:'sensor.aanbelfoto_oudste', db:'sensor.database_grootte',
+    fotoDagen:90, historieDagen:30, backups:14 },   // packages/opslag.yaml
+  camNames: ['Voordeur','Straat','Terras voorzijde','Parkeerplek','Tuin terras','Tuin zwembad','Entree'],   // volgorde en namen uit het buitenplan
+  // UniFi Protect-naam → naam in het buitenplan (17 dec). Alleen "… High resolution channel", dus geen Verisure-camera's.
+  unifi: {'frontdoor':'Voordeur','street':'Straat','parking':'Parkeerplek','bbq terrace':'Terras voorzijde','garden wooden terrace':'Tuin terras','garden left back':'Tuin zwembad','entrance':'Entree'},
+  // Camera's in het paneel Beveiliging: de Verisure-camera's (integratie Verisure OWA).
+  // Live: alle camera.* behalve UniFi ("… High resolution channel") en de "_full_image"-variant.
+  // Tik op een beeld = volledige foto; knop "Nieuwe foto" = verisure_owa.capture_image (duurt tot ± 30 s).
+  verisureCams: ['Salon','Comedor','Olivo','Plaza de garaje','Piscina Terraza Cubierta','Piscina','Palmera entrada','Terraza barbacoa'],   // namen in de demo-stand (17 dec gezien in HA)
+  // Alarm Verisure (integratie Verisure OWA). entity 'auto' = de eerste alarm_control_panel in HA.
+  // >>> CONTROLEREN <<< welke HA-stand bij welke Verisure-stand hoort (Instellingen → Integraties → Verisure OWA → Configureren).
+  alarm: { entity:'auto', modi:[
+    {naam:'Buiten aan',   dienst:'alarm_arm_night', staat:'armed_night', bit:4, icoon:'M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6'},
+    {naam:'Binnen aan',   dienst:'alarm_arm_away',  staat:'armed_away',  bit:2, icoon:'M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z'} ] },
+};
+/* ============================================================================ */
+
+const P = {punta:.208952, llano:.153952, valle:.120952};
+const COL = {punta:'var(--punta)', llano:'var(--llano)', valle:'var(--valle)'};
+const NL = {punta:'piek', llano:'middel', valle:'dal'};
+const TAX = 1.0511269632*1.21;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = v => '€' + Number(v).toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const num = (v, d=1) => Number(v).toLocaleString('nl-NL', {minimumFractionDigits:d, maximumFractionDigits:d});
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- 2.0TD-periode ---------- */
+function periodOf(h, wd){ if(!wd || h<8) return 'valle'; if([10,11,12,13,18,19,20,21].includes(h)) return 'punta'; return 'llano'; }
+const isWd = d => d.getDay()>0 && d.getDay()<6;   // feestdagen komen live uit sensor.stroomperiode
+function nextSwitch(d){
+  const wd=isWd(d), cur=periodOf(d.getHours(),wd);
+  for(let i=1;i<=72;i++){ const t=new Date(d); t.setMinutes(0,0,0); t.setHours(d.getHours()+i);
+    if(periodOf(t.getHours(),isWd(t))!==cur) return {t, p:periodOf(t.getHours(),isWd(t))}; }
+  return null;
+}
+
+/* ---------- toestand: demo of live ---------- */
+const S = {live:false, ents:{}, hourly:new Array(24).fill(0)};
+const st = id => S.ents[id];
+const val = id => { const e=st(id); const n=parseFloat(e?.state); return isNaN(n)?null:n; };
+
+function demo(){
+  const d=new Date(), h=d.getHours(), wd=isWd(d);
+  const prof=[.35,.3,.3,.3,.3,.35,.45,.7,.9,.8,.7,.75,1.1,1.0,.9,.8,.9,1.3,1.6,1.5,1.2,1.0,.7,.5];
+  S.hourly=prof.map((v,i)=> i<h ? v*(1+.15*Math.sin(i*1.7)) : i===h ? v*d.getMinutes()/60 : 0);
+  const by={punta:0,llano:0,valle:0}; S.hourly.forEach((v,i)=>by[periodOf(i,wd)]+=v);
+  const kw=CONFIG.contractKw, potDag=kw*(.090411+.030137)+.024688;
+  const eDag=by.punta*P.punta+by.llano*P.llano+by.valle*P.valle;
+  const dagen=d.getDate(), mKwh=dagen*26;
+  const mBy={punta:mKwh*.315,llano:mKwh*.277,valle:mKwh*.408};
+  const eM=mBy.punta*P.punta+mBy.llano*P.llano+mBy.valle*P.valle;
+  const kM=((eM+potDag*dagen)*1.0511269632+.02663*dagen)*1.21;
+  const oud=((mKwh*.159+kw*dagen*.197206+.024688*dagen)*1.0511269632+.02663*dagen)*1.21;
+  const set=(id,state,attributes={})=>S.ents[id]={state:String(state),attributes};
+  const setD=(id,state,attributes={})=>{ if(!S.ents[id]) set(id,state,attributes); };
+  set(CONFIG.power, Math.round(650+900*Math.abs(Math.sin(Date.now()/9e4))));
+  set(CONFIG.periode, periodOf(h,wd));
+  for(const p in by){ set(CONFIG.dag[p], by[p].toFixed(2)); set(CONFIG.maand[p], mBy[p].toFixed(1)); }
+  set(CONFIG.kostDag, (((eDag+potDag)*1.0511269632+.02663)*1.21).toFixed(2));
+  set(CONFIG.kostMaand, kM.toFixed(2)); set(CONFIG.besparing, (oud-kM).toFixed(2));
+  setD('climate.daikinap74904','heat',{current_temperature:21.5,temperature:22,hvac_action:'heating',friendly_name:'Daikin woonkamer'});
+  setD('media_player.woonkamer_woonkamer','paused',{friendly_name:'Sonos woonkamer',volume_level:.2,media_title:'Sky Radio',media_artist:'Livestation'});
+  setD('media_player.tv_woonkamer','on',{friendly_name:'LG TV woonkamer',source:'NLZIET',volume_level:.15});
+  setD('media_player.tv_slaapkamer','off',{friendly_name:'LG TV master bedroom',source:'HDMI 1',volume_level:.1});
+  setD('switch.espresso_volautomaat_power','off',{friendly_name:'Espresso (Siemens EQ.9)'});
+  setD('switch.lamp_woonkamer_linksonder_socket','on',{friendly_name:'Lamp woonkamer linksonder'}); setD('switch.lamp_eetkamer_rechtsonder_socket','off',{friendly_name:'Lamp eetkamer rechtsonder'}); setD('switch.lamp_woonkamer_rechtsonder_socket','on',{friendly_name:'Lamp woonkamer rechtsonder'}); setD('switch.lamp_woonkamer_linksboven_socket','off',{friendly_name:'Lamp woonkamer linksboven'}); setD('switch.lamp_woonkamer_rechtsboven_socket','off',{friendly_name:'Lamp woonkamer rechtsboven'}); setD('switch.lamp_eetkamer_rechtsboven_socket','off',{friendly_name:'Lamp eetkamer rechtsboven'});
+  setD('binary_sensor.koelkast_deur','off',{friendly_name:'Koelkast deur'});
+  set('binary_sensor.iemand_thuis','on');
+  if(!S.ents['person.rick']){ set('person.rick','home',{friendly_name:'Rick'}); set('person.ingrid','home',{friendly_name:'Ingrid'});
+    set('sensor.telefoon_rick_geocoded_location','Rojales',{Locality:'Rojales','ISO Country Code':'ES'});
+    set('sensor.telefoon_ingrid_geocoded_location','Rojales',{Locality:'Rojales','ISO Country Code':'ES'});
+    CONFIG.thuiskomst.forEach((t,i)=>set(t.id, i<=2?'on':'off',{friendly_name:t.name})); }
+  { const B=CONFIG.buitenlicht; setD(B.auto,'on',{friendly_name:'Buitenlicht automatisch'}); setD(B.uit,'00:00:00',{friendly_name:'Buitenlicht uit om'});
+    if(!S.ents[B.sw]){ const n=new Date(), e=sunCalc(n), u=+S.ents[B.uit].state.slice(0,2), aan=(e<B.graden&&n.getHours()>=12)||n.getHours()<u; set(B.sw,aan?'on':'off',{friendly_name:'Buitenlicht'}); }
+    const o=S.ents[B.sw].state==='on'; set(B.power,o?748:0); set(B.vandaag,(o?2.9:0).toFixed(2)); set(B.maand,(dagen*4.4).toFixed(1)); set(B.kosten,(dagen*4.4*.17*TAX).toFixed(2)); }
+  { const R=CONFIG.rolluiken; R.items.forEach((r,i)=>setD(r.id,'open',{friendly_name:r.name,current_position:i===5?0:100}));
+    R.items.forEach(r=>{ const p=+S.ents[r.id].attributes.current_position; S.ents[r.id].state=p===0?'closed':'open'; });
+    R.groepen.forEach(g=>{ const m=R.items.filter(r=>g.id==='cover.alle_rolluiken'||r.g===g.id).map(r=>+S.ents[r.id].attributes.current_position);
+      const p=Math.round(m.reduce((a,b)=>a+b,0)/m.length); set(g.id,p===0?'closed':'open',{friendly_name:g.name,current_position:p}); }); }
+  { const O=CONFIG.opslag, o=new Date(Date.now()-86*864e5); set(O.fotos,214); set(O.oudste,o.toISOString().slice(0,10)); set(O.db,412); }
+  { const N=CONFIG.netwerk; set(N.camOnline,6); set(N.qStatus,'good'); set(N.qTemp,41); set(N.qVol,62); }
+  { const b=new Date(); b.setHours(3,12,0,0); if(b>new Date()) b.setDate(b.getDate()-1); set('sensor.backup_last_successful_automatic_backup',b.toISOString()); }
+  set('sensor.koelkast_koelkast_temperatuur',3); set('sensor.koelkast_vriezer_temperatuur',-23);
+  setD('alarm_control_panel.verisure_demo','disarmed',{friendly_name:'Verisure (demo)',code_format:'number',code_arm_required:true,supported_features:23});
+  setD('climate.heating_circuit_hc1_hc1','heat',{current_temperature:20.5,temperature:19,outdoor_temperature:15,friendly_name:'Junkers CT100'});
+  { const ld=loadsNow(); set(CONFIG.power, Math.round(190+30*Math.sin(Date.now()/6e4)+ld.reduce((a,b)=>a+b.w,0))); }
+}
+
+/* ---------- huis tekenen ---------- */
+const svg=$('hs'); let selRoom=null;
+function tempCol(t){ if(t==null) return '#fff6e3'; const k=Math.max(0,Math.min(1,(t-16)/10)); const c1=[150,210,240],c2=[255,190,120];
+  const c=c1.map((v,i)=>Math.round(v+(c2[i]-v)*k)); return `rgb(${c})`; }
+function roomTemp(r){ const e=r.climate&&st(r.climate); return e?parseFloat(e.attributes?.current_temperature):(r.sensor?val(r.sensor):null); }
+function drawHouse(){
+  const OX=330, OY=12, K=0.95, R=r=>r.map((v,i)=>i<2?(i?OY:OX)+v*K:v*K);
+  const now=new Date(), el=sunElev(now), night=el<0;
+  const out = CONFIG.buitenSensor ? val(CONFIG.buitenSensor) : parseFloat(st(CONFIG.buiten)?.attributes?.outdoor_temperature);
+  let s=`<defs><radialGradient id="lit"><stop offset="0" stop-color="#ffcf5c" stop-opacity=".75"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></radialGradient></defs>`;
+  const garden=gardenCol(el); svg.style.background=garden;
+  s+=`<rect x="0" y="0" width="1000" height="600" fill="${garden}"/>`;
+  s+= night ? `<circle cx="60" cy="50" r="18" fill="#e8edf5"/><circle cx="68" cy="44" r="16" fill="${garden}"/>` : `<circle cx="60" cy="50" r="20" fill="#ffd45c"/>${el<8?`<circle cx="60" cy="50" r="30" fill="#ffb36b" opacity=".25"/>`:''}`;
+  s+=`<text x="92" y="44" class="rsub">Buiten</text><text x="92" y="68" class="rtemp" style="font-size:20px">${out==null||isNaN(out)?'–':num(out)+'°'}</text>`;
+  // zwembad (onder het huis, op afstand)
+  const pool=CONFIG.pool&&st(CONFIG.pool);
+  s+=`<rect x="479" y="452" width="260" height="130" rx="10" fill="#2bb8ea" stroke="#fff" stroke-width="4"/><rect x="491" y="464" width="236" height="106" rx="6" fill="#6fd3f5" opacity=".6"/>`;
+  s+=`<text x="493" y="484" class="rname">Zwembad</text>`;
+  // huis
+  const hb=R([0,0,570,420]);
+  s+=`<rect x="${hb[0]-6}" y="${hb[1]-6}" width="${hb[2]+12}" height="${hb[3]+12}" fill="#f6e7c6" rx="4"/>`;
+  CONFIG.rooms.forEach(r=>{
+    const [x,y,w,h]=R(r.rect), t=roomTemp(r), e=r.climate&&st(r.climate);
+    const act=e?.attributes?.hvac_action, on=e && e.state!=='off', big=w>120&&h>80;
+    s+=`<g class="room${selRoom===r.id?' sel':''}" data-id="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)}">`;
+    const pts=r.poly&&r.poly.map(([a,b])=>`${OX+a*K},${OY+b*K}`).join(' ');
+    const shape=(cls,fill,extra)=> pts?`<polygon class="${cls}" points="${pts}" fill="${fill}" ${extra}/>`:`<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+    s+=shape('fill', r.outside?'#cfe3b0':tempCol(t), `opacity="${r.outside?.9:.85}"`);
+
+    s+=shape('edge','none',`stroke="#d9824a" stroke-width="${r.outside?2:5}"`);
+    // ruimtenaam (+ temperatuur, klimaat) gecentreerd in de ruimte; lange namen over twee regels
+    const pts2=[...(r.lamps||[]),...CONFIG.devices].flatMap(l=>{ const a=OX+l.at[0]*K, b=OY+l.at[1]*K; return l.icon==='tv'||l.icon==='coffee'?[[a,b],[a+30,b],[a+60,b]]:[[a,b]]; });
+    const fs=(w<100||h<70)?11:12.5, maxCh=Math.max(4,Math.floor((w-12)/(fs*0.64)));
+    let nl=[r.name]; if(r.name.length>maxCh && r.name.includes(' ')){ const ws=r.name.split(' '); let best=null;
+      for(let i=1;i<ws.length;i++){ const l1=ws.slice(0,i).join(' '), l2=ws.slice(i).join(' '), m=Math.max(l1.length,l2.length); if(!best||m<best.m) best={m,l:[l1,l2]}; } nl=best.l; }
+    const stt=on?(act==='cooling'?'koelt':act==='heating'?'verwarmt':'aan'):'uit', sp=e?.attributes?.temperature!=null?' → '+num(e.attributes.temperature)+'°':'';
+    const hasT=t!=null&&!isNaN(t), subs=e?(w>=120?[`${r.note||''} · ${stt}${sp}`]:[`${r.note||''} ${stt}`, sp.trim()].filter(Boolean)):[];
+    const blockH=nl.length*(fs+3)+(hasT?24:0)+subs.length*15, bw=Math.min(w-8, Math.max(...nl.map(v=>v.length*fs*0.6), ...subs.map(v=>v.length*11*0.55), hasT?(w<90?38:46):0)+4);
+    let cx=x+w/2, top=y+h/2-blockH/2;
+    const clash=(c0,t0)=>pts2.some(([a,b])=>Math.abs(a-c0)<bw/2+11&&b>t0-11&&b<t0+blockH+11);
+    search: for(const d of [0,-28,28,-48,48]) for(const dx of [0,-8,8,-14,14,-20,20,-26,26]){ const c0=x+w/2+dx, t0=y+h/2-blockH/2+d;
+      if(t0>=y+4&&t0+blockH<=y+h-4&&c0-bw/2>=x+2&&c0+bw/2<=x+w-2&&!clash(c0,t0)){ cx=c0; top=t0; break search; } }
+    let yy=top+fs;
+    nl.forEach(v=>{ s+=`<text x="${cx}" y="${yy}" text-anchor="middle" class="rname" style="font-size:${fs}px">${esc(v)}</text>`; yy+=fs+3; });
+    if(hasT){ yy+=17; s+=`<text x="${cx}" y="${yy}" text-anchor="middle" class="rtemp" style="font-size:${w<90?16:19}px">${num(t)}°</text>`; yy+=7; }
+    subs.forEach(v=>{ yy+=13; s+=`<text x="${cx}" y="${yy}" text-anchor="middle" class="rsub" style="font-size:11px">${esc(v)}</text>`; yy+=2; });
+    (r.lamps||[]).forEach(l=>{ const le=st(l.id), lx=OX+l.at[0]*K, ly=OY+l.at[1]*K, lon=le?.state==='on';
+      if(lon) s+=`<circle cx="${lx}" cy="${ly}" r="${night?78:34}" fill="url(#lit)" style="mix-blend-mode:multiply" opacity="${night?1:.7}"/>`;
+      s+=`<circle class="lamp" data-lamp="${esc(l.id)}" cx="${lx}" cy="${ly}" r="11" fill="${lon?'#ffc23c':'#c9cfd6'}" stroke="#fff" stroke-width="2"><title>${esc(l.name)}</title></circle>`+icon('lamp',lx,ly,lon?'#5a3300':'#ffffff'); });
+    const bx=CONFIG.devices.some(d=>{const a=OX+d.at[0]*K,b=OY+d.at[1]*K; return a>=x-4&&a<=x+24&&b>=y+h-70&&b<=y+h+4;})?x+30:x+8;
+    const devAt=f=>{ const d=CONFIG.devices.find(f); return d?[OX+d.at[0]*K, OY+d.at[1]*K]:null; };
+    const cf=r.coffee&&st(r.coffee), cfp=devAt(d=>d.entity===r.coffee);
+    if(cf&&cf.state==='on') s+= cfp?`<text x="${cfp[0]+16}" y="${cfp[1]+4}" class="rsub" style="fill:var(--warm);font-weight:600">koffie aan</text>`:`<text x="${bx}" y="${y+h-48}" class="rsub" style="fill:var(--warm)">☕ koffie aan</text>`;
+    const kp=r.fridge&&devAt(d=>d.icon==='fridge'), kx=kp?kp[0]-16:bx, ka=kp?'end':'start', ky=kp?kp[1]-2:y+h-30;
+    if(r.fridge&&st(r.fridge)) s+=`<text x="${kx}" y="${ky}" text-anchor="${ka}" class="rsub">❄ ${num(val(r.fridge),0)}° / ${num(val(r.freezer),0)}°</text>`;
+    const dr=r.door&&st(r.door); if(dr) s+=`<text x="${kx}" y="${kp?ky+15:y+h-12}" text-anchor="${ka}" class="rsub" style="fill:${dr.state==='on'?'var(--punta)':'#4b5d72'}">${esc(r.doorName||'Deur')}: ${dr.state==='on'?'deur open!':'dicht'}</text>`;
+    const tv=r.tv&&st(r.tv), tvd=r.tv&&CONFIG.devices.find(d=>d.entity===r.tv);
+    if(tv&&tv.state==='on'){ const [tx2,ty2]=tvd?[OX+tvd.at[0]*K+16, OY+tvd.at[1]*K+4]:[x+w-10,y+h*0.66];
+      s+=`<text x="${tx2}" y="${ty2}" text-anchor="${tvd?'start':'end'}" class="rsub" style="fill:var(--warm);font-weight:600">TV · ${esc(tv.attributes?.source||'aan')}</text>`; }
+    const mp=r.media&&st(r.media); if(mp&&mp.state==='playing') s+=`<text x="${x+w-10}" y="${y+20}" text-anchor="end" class="rsub" style="fill:var(--warm)">♪ ${esc(mp.attributes?.media_title||'speelt')}</text>`;
+    s+=`</g>`;
+  });
+  // open ruimte: keuken, hal, eetkamer, woonkamer en het vak voor de hal zijn één geheel
+  { const P2=(a,b)=>[OX+a*K,OY+b*K]; const [qx,qy]=P2(330,155);
+    s+=`<rect x="${qx}" y="${qy}" width="${75*K}" height="${53*K}" fill="#fff6e3"/>`;
+    [[330,30,330,205],[405,30,405,199],[334,155,401,155],[182,209,371,209]].forEach(([a,b,c,d])=>{ const [x1,y1]=P2(a,b),[x2,y2]=P2(c,d);
+      s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff6e3" stroke-width="7"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d9824a" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"/>`; }); }
+  // levende energiestroom: van de meter naar elk apparaat dat nu stroom gebruikt (geschat)
+  { const mxF=hb[0]+hb[2]+40, my=282, loads=loadsNow();
+    S.flowSum=loads.reduce((a,b)=>a+b.w,0);
+    loads.forEach((f,i)=>{ const sw=(1.4+Math.sqrt(f.w)/7).toFixed(1), dur=(1.6-Math.min(1,f.w/1000)).toFixed(2);
+      s+=`<path class="flow" d="M${mxF} ${my} C ${mxF-120} ${my}, ${f.x+90} ${f.y}, ${f.x} ${f.y}" stroke="${f.w>=500?'#e5533d':'#f08a3c'}" stroke-width="${sw}" opacity=".75" style="animation-duration:${dur}s"><title>${esc(f.n)} · ± ${f.w} W (geschat)</title></path>`; }); }
+  // apparaten
+  CONFIG.devices.forEach(d=>{ const dx=OX+d.at[0]*K, dy=OY+d.at[1]*K, e=d.pool?pool:(d.entity&&st(d.entity));
+    const on=e&&!['off','unavailable','idle','standby','paused'].includes(e.state);
+    s+=`<g class="${d.entity&&!d.pool&&d.icon!=='thermo'?'dev':''}" data-ent="${esc(d.entity||'')}" style="${d.entity&&!d.pool&&d.icon!=='thermo'?'cursor:pointer':''}"><title>${esc(d.name)}${e?' · '+esc(e.state):''}${d.entity&&!d.pool&&d.icon!=='thermo'?' (tik om te schakelen)':''}</title><circle cx="${dx}" cy="${dy}" r="11" fill="${on?'#16a394':'#4b5d72'}" stroke="#fff" stroke-width="2"/>`+icon(d.icon,dx,dy,'#ffffff')+`</g>`;
+    if(d.pool) s+=`<text x="${dx-16}" y="${dy+4}" text-anchor="end" class="rsub">${pool?'pomp '+(pool.state==='on'?'aan':'uit'):'pomp nog niet gekoppeld'}</text>`;
+    if(d.garden) s+=`<text x="${dx-16}" y="${dy+4}" text-anchor="end" class="rsub">buitenlicht ${e?(e.state==='on'?'aan':'uit'):'–'}</text>`; });
+  ppl();
+  // meterkast + stroomlijn
+  const pw=val(CONFIG.power), mx=hb[0]+hb[2]+40;
+  s+=`<rect x="${mx}" y="250" width="44" height="64" rx="5" fill="#fff" stroke="#d9824a" stroke-width="2"/><text x="${mx}" y="240" class="rsub">Meter</text>`;
+  s+=`<path d="M1000 282 H${mx+44}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1s" repeatCount="indefinite"/></path>`;
+  s+=`<text x="${mx}" y="342" class="rtemp" style="font-size:20px;fill:var(--warm)">${pw==null?'–':num(pw,0)+' W'}</text>`;
+  if(pw!=null) s+=`<text x="${mx}" y="362" class="rsub">overig ± ${num(Math.max(0,pw-(S.flowSum||0)),0)} W</text>`;
+  svg.innerHTML=s;
+}
+const ICON_P={
+ man:'<circle cx="12" cy="7" r="4"/><path d="M4.5 21v-2.5a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6V21z"/>',
+ vrouw:'<circle cx="12" cy="6.5" r="4"/><path d="M9.2 11.8h5.6L19 21H5z"/>'};
+function ppl(){ const el=$('ppl'); if(!el) return;
+  el.innerHTML=CONFIG.people.map(p=>{ const e=st(p.id); if(!e) return ''; const home=e.state==='home';
+    const g=st(p.geo)?.attributes||{}, plaats=g.Locality||(e.state!=='not_home'?e.state:'onderweg'), tz=TZ[g['ISO Country Code']];
+    const tijd=tz&&!home?new Intl.DateTimeFormat('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:tz}).format(new Date()):'';
+    return `<div class="p${home?'':' away'}${S.live?'':' demo'}" data-p="${esc(p.id)}" title="${esc(p.name)} · ${home?'thuis':esc(plaats)}">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="${p.col}" stroke="${p.col}">${ICON_P[p.icon]||ICON_P.man}</svg>
+      <b>${esc(p.name)}</b><small>${home?'thuis':esc(plaats)+(tijd?' · '+tijd:'')}</small></div>`; }).join('');
+  el.querySelectorAll('.p.demo').forEach(d=>d.onclick=()=>{ const P=CONFIG.people.find(x=>x.id===d.dataset.p), p=st(P.id), g=st(P.geo), rick=P.name==='Rick';
+    if(p.state==='home'){ p.state='not_home'; g.attributes={Locality:rick?'Taipei':'Alicante','ISO Country Code':rick?'TW':'ES'}; } else { p.state='home'; g.attributes={Locality:'Rojales','ISO Country Code':'ES'}; }
+    render(); }); }
+svg.addEventListener('click',e=>{
+  const lp=e.target.closest('.lamp'); if(lp){ toggleLamp(lp.dataset.lamp); return; } const dv=e.target.closest('.dev'); if(dv&&dv.dataset.ent){ toggleDev(dv.dataset.ent); return; } const g=e.target.closest('.room'); if(g) openRoom(g.dataset.id); });
+svg.addEventListener('keydown',e=>{ const g=e.target.closest('.room'); if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRoom(g.dataset.id);} });
+
+function openRoom(id){
+  selRoom=id; const r=CONFIG.rooms.find(x=>x.id===id), e=r.climate&&st(r.climate), t=roomTemp(r);
+  let h=`<button class="x" id="rx" aria-label="Sluiten">×</button><h3>${esc(r.name)}</h3><div class="mute" style="font-size:14px">${t!=null&&!isNaN(t)?num(t)+'° nu':'Nog geen temperatuursensor'}</div>`;
+  if(e){ const on=e.state!=='off';
+    h+=`<div class="ctl"><span>${esc(e.attributes?.friendly_name||r.note)}</span><button class="tg${on?' on':''}" data-a="pw">${on?'Aan':'Uit'}</button></div>`;
+    h+=`<div class="ctl"><span>Ingesteld</span><span class="v">${e.attributes?.temperature!=null?num(e.attributes.temperature)+'°':'–'}</span><span class="stp"><button data-a="dn" aria-label="Lager">−</button><button data-a="up" aria-label="Hoger">+</button></span></div>`;
+    const pe=st(CONFIG.periode)?.state;
+    if(pe==='punta') h+=`<p class="mute" style="font-size:14px">Nu is het punta (piek). Een graad minder verwarmen of koelen scheelt het meest tot ${esc(fmtT(nextSwitch(new Date())?.t))}.</p>`;
+  }
+  (r.lamps||[]).forEach(l=>{ const le=st(l.id); if(!le) return; const lon=le.state==='on';
+    h+=`<div class="ctl"><span>${esc(l.name)}</span><button class="tg${lon?' on':''}" data-lamp="${esc(l.id)}">${lon?'Aan':'Uit'}</button></div>`; });
+  const dr=r.door&&st(r.door);
+  const cf=r.coffee&&st(r.coffee);
+  if(cf) h+=`<div class="ctl"><span>${esc(cf.attributes?.friendly_name||'Koffiemachine')}</span><button class="tg${cf.state==='on'?' on':''}" data-lamp="${esc(r.coffee)}">${cf.state==='on'?'Aan':'Uit'}</button></div>`;
+  if(r.fridge&&st(r.fridge)) h+=`<div class="ctl"><span>Koelkast / vriezer</span><span class="v">${num(val(r.fridge),0)}° / ${num(val(r.freezer),0)}°</span></div>`;
+  if(dr) h+=`<div class="ctl"><span>${esc(r.doorName||'Deur')}</span><b style="color:${dr.state==='on'?'var(--punta)':'var(--teal)'}">${dr.state==='on'?'Deur open':'Deur dicht'}</b></div>`;
+  const tv=r.tv&&st(r.tv);
+  if(tv){ const ton=tv.state==='on';
+    h+=`<div class="ctl"><span>${esc(tv.attributes?.friendly_name||'TV')}<br><span class="mute" style="font-size:13px">${ton?esc(tv.attributes?.source||'aan'):'uit'}</span></span><button class="tg${ton?' on':''}" data-a="tv">${ton?'Aan':'Uit'}</button></div>`; }
+  const mp=r.media&&st(r.media);
+  if(mp){ const pl=mp.state==='playing', vol=Math.round(100*(mp.attributes?.volume_level||0));
+    h+=`<div class="ctl"><span>${esc(mp.attributes?.friendly_name||'Sonos')}<br><span class="mute" style="font-size:13px">${esc(mp.attributes?.media_title||'Geen content')}</span></span><button class="tg${pl?' on':''}" data-a="mp">${pl?'Pauze':'Afspelen'}</button></div>`;
+    h+=`<div class="ctl"><span>Volume</span><span class="v">${vol}</span><span class="stp"><button data-a="vd" aria-label="Zachter">−</button><button data-a="vu" aria-label="Harder">+</button></span></div>`; }
+  if(!e && !mp && !dr && !tv && !cf && !(r.lamps||[]).length) h+=`<p class="mute" style="font-size:14px">Hier is nog geen apparaat gekoppeld.</p>`;
+  $('rp').innerHTML=h; $('rp').classList.add('on'); drawHouse();
+  $('rx').onclick=()=>{selRoom=null;$('rp').classList.remove('on');drawHouse();};
+  $('rp').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(r,b.dataset.a));
+  $('rp').querySelectorAll('[data-lamp]').forEach(b=>b.onclick=()=>toggleLamp(b.dataset.lamp));
+}
+function act(r,a){
+  if(a==='tv'&&r.tv===CONFIG.tvStart.tv&&st(r.tv)?.state!=='on') return tvAanStart();
+  if(a==='tv'){ const t=st(r.tv); if(!t) return; return call('media_player', t.state==='on'?'turn_off':'turn_on', {entity_id:r.tv}, ()=>{t.state=t.state==='on'?'off':'on'}); }
+  if(['mp','vu','vd'].includes(a)){ const m=st(r.media); if(!m) return;
+    if(a==='mp') return call('media_player','media_play_pause',{entity_id:r.media},()=>{m.state=m.state==='playing'?'paused':'playing'});
+    const nv=Math.max(0,Math.min(1,(m.attributes.volume_level||0)+(a==='vu'?.05:-.05)));
+    return call('media_player','volume_set',{entity_id:r.media,volume_level:+nv.toFixed(2)},()=>{m.attributes.volume_level=nv}); }
+  const e=st(r.climate); if(!e) return;
+  if(a==='pw') return call('climate', e.state==='off'?'turn_on':'turn_off', {entity_id:r.climate}, ()=>{e.state=e.state==='off'?'heat':'off'});
+  const nt=(parseFloat(e.attributes.temperature)||20)+(a==='up'?.5:-.5);
+  call('climate','set_temperature',{entity_id:r.climate,temperature:nt},()=>{e.attributes.temperature=nt});
+}
+const allLamps=()=>CONFIG.rooms.flatMap(r=>(r.lamps||[]).map(l=>l.id));
+const TVS=['media_player.tv_woonkamer','media_player.tv_slaapkamer'], AIRCO='climate.daikinap74904';
+// TV woonkamer aan = via script.tv_woonkamer_start met de standaard-app (zet de TV aan en start NLZiet)
+function tvAanStart(){ const T=CONFIG.tvStart, e=st(T.tv), bron=T.standaard;
+  call('script','turn_on',{entity_id:T.script,variables:{bron}},()=>{ if(e){ e.state='on'; e.attributes.source=bron; } }); }
+function loadsNow(){ const L=CONFIG.load, loads=[], OX=330, OY=12, K=0.95;
+  CONFIG.rooms.forEach(r=>(r.lamps||[]).forEach(l=>{ if(st(l.id)?.state==='on') loads.push({x:OX+l.at[0]*K,y:OY+l.at[1]*K,w:L.lamp,n:l.name}); }));
+  CONFIG.devices.forEach(d=>{ const e=d.entity&&st(d.entity); let w=0;
+    if(d.icon==='fridge') w=L.fridge;
+    else if(e&&!['off','unavailable','idle','standby','paused'].includes(e.state)) w=L[d.icon]||0;
+    if(w) loads.push({x:OX+d.at[0]*K,y:OY+d.at[1]*K,w,n:d.name}); });
+  return loads; }
+const TZ={ES:'Europe/Madrid',NL:'Europe/Amsterdam',BE:'Europe/Brussels',TW:'Asia/Taipei',ID:'Asia/Makassar',DE:'Europe/Berlin',GB:'Europe/London'};
+function sunElev(d){ const sun=st('sun.sun'); if(S.live&&sun?.attributes?.elevation!=null) return +sun.attributes.elevation; return sunCalc(d); }
+function sunCalc(d){
+  const rad=Math.PI/180, n=(d-Date.UTC(d.getUTCFullYear(),0,1))/864e5, g=2*Math.PI/365*(n-1+(d.getUTCHours()-12)/24);
+  const decl=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const tst=d.getUTCHours()*60+d.getUTCMinutes()+eq+4*CONFIG.lon, ha=(tst/4-180)*rad, la=CONFIG.lat*rad;
+  return Math.asin(Math.sin(la)*Math.sin(decl)+Math.cos(la)*Math.cos(decl)*Math.cos(ha))/rad; }
+function mixHex(a,b,t){ const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); const A=p(a),B=p(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+function gardenCol(e){ const day='#cfe3b0', dusk='#e6c9a0', night='#5b7364';
+  if(e>=8) return day; if(e<=-8) return night; const t=(e+8)/16; return t<.5?mixHex(night,dusk,t*2):mixHex(dusk,day,(t-.5)*2); }
+function duskTime(from,graden){ const t=new Date(from); t.setSeconds(0,0);
+  for(let i=0;i<36*60;i+=2){ const a=new Date(t.getTime()+i*6e4), b=new Date(a.getTime()+2*6e4);
+    if(sunCalc(a)>=graden && sunCalc(b)<graden) return b; } return null; }
+function tuin(){ const B=CONFIG.buitenlicht; if(!B) return;
+  const sw=st(B.sw), au=st(B.auto), ui=st(B.uit), on=sw?.state==='on', auto=au?.state==='on', pw=val(B.power);
+  const uit=(ui?.state||'00:00:00').slice(0,5), noon=new Date(); if(noon.getHours()<6) noon.setDate(noon.getDate()-1); noon.setHours(12,0,0,0); const dusk=duskTime(noon,B.graden);
+  const opts=[...new Set([...B.tijden,uit])].sort((a,b)=>((+a.slice(0,2)+12)%24)-((+b.slice(0,2)+12)%24));
+  const plan=auto?`Aan bij schemer (± ${fmtT(dusk)}), uit om ${uit}`:'Automatisch staat uit, alleen met de knop';
+  const t1=$('tuin');
+  if(t1){ t1.innerHTML=`<div class="tuin" style="grid-template-columns:1fr"><div class="c"><div class="big"><span><b>Buitenlicht ${on?'aan':'uit'}</b><small>${sw?(on&&pw!=null?num(pw,0)+' W · ':'')+esc(plan):'Shelly Pro 1PM nog niet gekoppeld'}</small></span>
+     <button class="tg${on?' on':''}" data-t="sw" ${sw?'':'disabled'}>${on?'Aan':'Uit'}</button></div></div></div>`;
+    t1.querySelector('[data-t="sw"]')?.addEventListener('click',()=>call('switch','toggle',{entity_id:B.sw},()=>{sw.state=on?'off':'on'})); }
+  const t2=$('tuinCfg');
+  if(t2){ t2.innerHTML=`<div class="tuin" style="grid-template-columns:minmax(0,520px)"><div class="c">
+     <div class="r"><span>Automatisch</span><span class="seg"><button class="ja${auto?' on':''}" data-a="on" ${au?'':'disabled'}>Ja</button><button class="nee${auto?'':' on'}" data-a="off" ${au?'':'disabled'}>Nee</button></span></div>
+     <div class="r"><span>Aan bij schemer</span><b>${dusk?'vanavond ± '+fmtT(dusk):'–'}</b></div>
+     <div class="r"><span>Uit om</span><select data-t="uit" ${ui?'':'disabled'}>${opts.map(o=>`<option${o===uit?' selected':''}>${o}</option>`).join('')}</select></div>
+   </div></div>
+   <div class="thsum" style="max-width:520px">${!auto?'Automatisch staat uit: het buitenlicht gaat alleen aan en uit met de knop.':`Het buitenlicht gaat elke avond vanzelf aan bij schemer en om ${uit} weer uit. Met de knop op het bedieningsscherm kun je het altijd zelf aan- of uitzetten.`}</div>`;
+    t2.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ if(!au||(b.dataset.a==='on')===auto) return; call('input_boolean','toggle',{entity_id:B.auto},()=>{au.state=auto?'off':'on'}); });
+    t2.querySelector('[data-t="uit"]')?.addEventListener('change',e=>{ const t=e.target.value+':00'; call('input_datetime','set_datetime',{entity_id:B.uit,time:t},()=>{ui.state=t}); }); }
+  const t3=$('tuinVb'), kosten=val(B.kosten);
+  if(t3) t3.innerHTML=`<div class="tuin" style="grid-template-columns:minmax(0,520px)"><div class="c">
+     <div class="r"><span>Vandaag</span><span class="v">${val(B.vandaag)!=null?num(val(B.vandaag),1)+' kWh':'–'}</span></div>
+     <div class="r"><span>Deze maand</span><span class="v">${val(B.maand)!=null?num(val(B.maand),0)+' kWh':'–'}</span></div>
+     <div class="r"><span>Kosten deze maand</span><span class="v">${kosten!=null?eur(kosten):'–'}</span></div></div></div>`; }
+let rolOpen=false;
+function rolluiken(){ const R=CONFIG.rolluiken, el=$('rol'); if(!R||!el) return;
+  const IC={up:'M6 15l6-6 6 6',stop:'M8 8h8v8H8z',down:'M6 9l6 6 6-6'};
+  const pos=e=>{ const p=parseFloat(e?.attributes?.current_position); return isNaN(p)?null:p; };
+  const txt=e=>{ if(!e) return 'nog niet gekoppeld'; if(e.state==='opening') return 'gaat omhoog'; if(e.state==='closing') return 'gaat omlaag';
+    if(e.state==='unavailable') return 'geen verbinding'; const p=pos(e); if(p==null) return e.state==='closed'?'dicht':e.state==='open'?'open':esc(e.state);
+    return p<=0?'dicht':p>=100?'open':Math.round(p)+'% open'; };
+  const btns=(id,e)=>`<div class="rbtn">${[['up','open_cover','omhoog'],['stop','stop_cover','stoppen'],['down','close_cover','omlaag']].map(([k,sv,l])=>
+    `<button data-rid="${esc(id)}" data-rs="${sv}" aria-label="${esc(l)}" title="${l.charAt(0).toUpperCase()+l.slice(1)}" ${e&&e.state!=='unavailable'?'':'disabled'}><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg></button>`).join('')}</div>`;
+  const bar=e=>{ const p=pos(e); return `<div class="rbar"><i style="width:${p==null?0:Math.max(0,Math.min(100,p))}%"></i></div>`; };
+  const linked=R.items.filter(r=>st(r.id)).length, open=R.items.filter(r=>{const p=pos(st(r.id)); return p!=null?p>0:st(r.id)?.state==='open';}).length;
+  if($('rolSub')) $('rolSub').textContent= linked? `${open} van ${R.items.length} open` : 'Shellys nog niet gekoppeld';
+  el.innerHTML=`<div class="rgrp">${R.groepen.map(g=>{const e=st(g.id); return `<div class="rc big"><div class="rh"><b>${esc(g.name)}</b><small>${txt(e)}</small></div>${bar(e)}${btns(g.id,e)}</div>`;}).join('')}</div>
+    <details class="rdet"${rolOpen?' open':''}><summary>Per rolluik</summary><div class="rlist">${R.items.map(r=>{const e=st(r.id);
+      return `<div class="rc"><span class="rn"><b>${r.nr} · ${esc(r.name)}</b><small>${txt(e)}</small></span>${btns(r.id,e)}</div>`;}).join('')}</div></details>`;
+  el.querySelector('.rdet').addEventListener('toggle',ev=>{ rolOpen=ev.target.open; });
+  el.querySelectorAll('[data-rid]').forEach(b=>b.onclick=()=>{ const id=b.dataset.rid, sv=b.dataset.rs;
+    call('cover',sv,{entity_id:id},()=>{ if(sv==='stop_cover') return;
+      const doel=sv==='open_cover'?100:0, leden=R.groepen.some(g=>g.id===id)?R.items.filter(r=>id==='cover.alle_rolluiken'||r.g===id).map(r=>r.id):[id];
+      leden.forEach(m=>{ const e=st(m); if(e){ e.attributes.current_position=doel; e.state=doel?'open':'closed'; } });
+      R.groepen.forEach(g=>{ const ge=st(g.id); if(!ge) return; const ps=R.items.filter(r=>g.id==='cover.alle_rolluiken'||r.g===g.id).map(r=>+st(r.id).attributes.current_position);
+        ge.attributes.current_position=Math.round(ps.reduce((a,c)=>a+c,0)/ps.length); ge.state=ge.attributes.current_position?'open':'closed'; }); }); }); }
+function showView(){ let v=location.hash.slice(1); if(!['advies','config'].includes(v)) v='bediening';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('.vnav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v)); }
+addEventListener('hashchange',()=>{ showView(); scrollTo(0,0); });
+function thuiskomst(){ const T=CONFIG.thuiskomst, cond=T[0], acts=T.slice(1), ce=st(cond.id), leeg=ce?.state==='on';
+  const kort=t=>{const n=t.name.replace(/ aan$/,''); return /^TV/.test(n)?'de '+n:'de '+n.charAt(0).toLowerCase()+n.slice(1);};
+  const on=acts.filter(t=>st(t.id)?.state==='on'), lijst=on.map(kort), en=lijst.length>1?lijst.slice(0,-1).join(', ')+' en '+lijst.at(-1):lijst[0];
+  const sum=on.length? `Nu: als jij of Ingrid ${leeg?'in een leeg huis ':''}thuiskomt, ${on.length>1?'gaan':'gaat'} ${en} aan${on.some(t=>t.id.endsWith('_licht'))?' (de lampen alleen als het donker is)':''}.` : 'Nu: er staat niets aan, dus bij thuiskomst gebeurt er niets.';
+  $('thk').innerHTML=`<p style="margin:8px 0 0;font-size:15px">Als jij of Ingrid thuiskomt, gaat dit automatisch aan:</p>
+   <div class="thk">${acts.map(t=>{const e=st(t.id),o=e?.state==='on';
+     return `<div class="row${o?'':' off'}"><span><b>${esc(t.name.replace(/ aan$/,''))}</b><small>${esc(t.sub)}</small></span><button class="tg${o?' on':''}" data-ib="${esc(t.id)}" ${e?'':'disabled'}>${o?'Aan':'Uit'}</button></div>`}).join('')}</div>
+   <div class="thq"><span>Ook als de ander al thuis is?</span><span class="seg"><button data-c="off" class="${leeg?'':'on'}">Ja</button><button data-c="on" class="${leeg?'on':''}">Nee</button></span></div>
+   <div class="thsum">${esc(sum)}</div>`;
+  $('thk').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ if(!ce||(b.dataset.c==='on')===leeg) return;
+    call('input_boolean','toggle',{entity_id:cond.id},()=>{ce.state=leeg?'off':'on'}); setTimeout(thuiskomst,50); });
+  $('thk').querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>{ const e=st(b.dataset.ib); if(!e) return;
+    call('input_boolean','toggle',{entity_id:b.dataset.ib},()=>{e.state=e.state==='on'?'off':'on'}); setTimeout(thuiskomst,50); }); }
+async function gallery(){ let items=[];
+  if(S.live){ try{ const r=await send({type:'media_source/browse_media',media_content_id:`media-source://media_source/${CONFIG.aanbellen.map}/.`});
+      items=(r.result?.children||[]).map(c=>c.title).filter(t=>/\.jpe?g$/i.test(t)).sort().reverse().slice(0,10)
+        .map(f=>({src:`${S.base||''}/local/aanbellen/${encodeURIComponent(f)}`,d:new Date(f.slice(0,10)+'T'+f.slice(11,19).replace(/-/g,':'))})); }catch(e){} }
+  else { const n=Date.now(); items=[2.1,26.5,49,74.2,98.6].map(h=>({src:'',d:new Date(n-h*3600e3)})); }
+  const dag=d=>{ const t=new Date(); t.setHours(0,0,0,0); const x=new Date(d); x.setHours(0,0,0,0); const k=Math.round((t-x)/864e5); return k===0?'Vandaag':k===1?'Gisteren':d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'short'}); };
+  $('gal').innerHTML=items.length?items.map(i=>`<figure>${i.src?`<a href="${esc(i.src)}" target="_blank" rel="noopener"><img src="${esc(i.src)}" alt="Aanbellen ${esc(dag(i.d))}" loading="lazy"></a>`:`<div class="ph2" style="display:grid;place-items:center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#b9ab92" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>`}<figcaption><b>${esc(dag(i.d))}</b>${i.d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}</figcaption></figure>`).join('')
+    : '<div class="mute">Nog niemand aangebeld.</div>';
+  if(!S.live) $('gal').insertAdjacentHTML('beforeend','<div class="mute" style="align-self:center;font-size:13px;min-width:180px">Voorbeeld: na koppeling staan hier de echte foto\'s van de UA Pro.</div>'); }
+function scenes(){ $('scenes').innerHTML=CONFIG.scenes.map(c=>`<button class="sc" data-sc="${c.id}"><span class="ic" style="background:${c.col}22"><svg width="24" height="24" viewBox="0 0 24 24"><path d="${ICONS[c.icon]}" fill="none" stroke="${c.col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small></span></button>`).join('');
+  $('scenes').querySelectorAll('.sc').forEach(b=>b.onclick=()=>runScene(b.dataset.sc,b));
+  // kleine knoppen: losse bediening (groen = aan, rood = uit)
+  const sw=(ids,v)=>()=>ids.forEach(i=>{ const e=st(i); if(e) e.state=v; });
+  const SN=[
+    {n:'Airco aan',k:'aan',i:'snow',f:()=>call('climate','turn_on',{entity_id:AIRCO},sw([AIRCO],'heat'))},
+    {n:'Airco uit',k:'uit',i:'snow',f:()=>call('climate','turn_off',{entity_id:AIRCO},sw([AIRCO],'off'))},
+    {n:'Lichten aan',k:'aan',i:'lamp',f:()=>call('script','turn_on',{entity_id:'script.licht_aan'},sw(allLamps(),'on'))},
+    {n:'Lichten uit',k:'uit',i:'lampoff',f:()=>call('script','turn_on',{entity_id:'script.licht_uit'},sw(allLamps(),'off'))},
+    {n:'TV woonkamer aan',k:'aan',i:'tv',f:()=>{ if(S.live&&st(TVS[0])?.state==='on') return; tvAanStart(); }},
+    {n:'TV woonkamer uit',k:'uit',i:'tv',f:()=>{ const s=st(TVS[0])?.state; if(S.live&&(!s||['off','unavailable','unknown'].includes(s))) return; call('media_player','turn_off',{entity_id:TVS[0]},sw([TVS[0]],'off')); }},
+    {n:'Koffie aan',k:'aan',i:'coffee',f:()=>{ if(S.live&&st('switch.espresso_volautomaat_power')?.state==='on') return; call('switch','turn_on',{entity_id:'switch.espresso_volautomaat_power'},sw(['switch.espresso_volautomaat_power'],'on')); }},
+    {n:'Koffie uit',k:'uit',i:'coffee',f:()=>call('switch','turn_off',{entity_id:'switch.espresso_volautomaat_power'},sw(['switch.espresso_volautomaat_power'],'off'))}];
+  $('snel').innerHTML=SN.map((b,j)=>`<button class="sn ${b.k}" data-sn="${j}"><svg viewBox="0 0 24 24"><path d="${ICONS[b.i]}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(b.n)}</button>`).join('');
+  $('snel').querySelectorAll('.sn').forEach(b=>b.onclick=()=>SN[+b.dataset.sn].f()); }
+const LOGO={};   // welke logo's in /local/tv/ echt bestaan
+function tvLogos(){ const T=CONFIG.tvStart; if(!T) return;
+  T.apps.forEach(a=>{ if(!a.img) return; const im=new Image(); im.onload=()=>{ LOGO[a.img]=true; tvStart(); }; im.src=T.logoMap+a.img; }); }
+function tvStart(){ const T=CONFIG.tvStart, el=$('tvApps'); if(!T||!el) return;
+  const e=st(T.tv), on=e?.state==='on', src=on?(e.attributes?.source||''):'';
+  const list=e?.attributes?.source_list, ins=(S.live&&Array.isArray(list))?T.ingangen.filter(s=>list.includes(s)):T.ingangen;
+  $('tvNow').textContent= e?(on?(src||'aan'):'uit'):'nog niet gekoppeld';
+  const pw=$('tvPw'); pw.className='tg'+(on?' on':''); pw.textContent=on?'Aan':'Uit'; pw.disabled=!e;
+  pw.onclick=()=>on?call('media_player','turn_off',{entity_id:T.tv},()=>{e.state='off'}):tvAanStart();
+  el.innerHTML=T.apps.map(a=>{ const [c1,c2]=a.col.split(','), act=on&&src===a.bron;
+    const lg=LOGO[a.img], bg=(lg?`url('${esc(T.logoMap+a.img)}') center/cover no-repeat,`:'')+`linear-gradient(135deg,${c1},${c2})`;
+    return `<button class="app${act?' on':''}${lg?' logo':''}" data-bron="${esc(a.bron)}" style="background:${bg}" aria-label="${esc(a.name)} starten">${act?'<span class="nu">nu</span>':''}<b>${esc(a.name)}</b></button>`; }).join('');
+  $('tvIns').innerHTML=ins.map(i=>`<button class="in${on&&src===i?' on':''}" data-bron="${esc(i)}">${esc(i)}</button>`).join('');
+  document.querySelectorAll('#tvApps [data-bron],#tvIns [data-bron]').forEach(b=>b.onclick=()=>{ const bron=b.dataset.bron;
+    call('script','turn_on',{entity_id:T.script,variables:{bron}},()=>{ if(e){ e.state='on'; e.attributes.source=bron; } }); }); }
+function runScene(id,btn){ const c=CONFIG.scenes.find(x=>x.id===id); if(!c) return;
+  btn&&btn.classList.add('done'); setTimeout(()=>btn&&btn.classList.remove('done'),1500);
+  if(S.live) return send({type:'call_service',domain:'script',service:'turn_on',service_data:{entity_id:c.script}});
+  const set=(ids,v)=>ids.forEach(i=>{ if(st(i)) st(i).state=v; });
+  if(id==='licht_aan') set(allLamps(),'on');
+  if(id==='licht_uit') set(allLamps(),'off');
+  if(id==='welterusten'){ set(allLamps(),'off'); set(TVS,'off'); set([AIRCO],'off'); set(['switch.espresso_volautomaat_power'],'off'); }
+  if(id==='goedemorgen'){ set(['switch.lamp_woonkamer_linksonder_socket','switch.lamp_eetkamer_rechtsonder_socket','switch.lamp_woonkamer_rechtsonder_socket','switch.espresso_volautomaat_power'],'on'); set([AIRCO],'heat'); }
+  demo(); render(); if(selRoom) openRoom(selRoom); }
+function toggleDev(id){ const e=st(id); if(!e) return; const dom=id.split('.')[0], on=!['off','unavailable','idle','standby','paused'].includes(e.state);
+  if(id===CONFIG.rooms.find(r=>r.media)?.media) return call('media_player','media_play_pause',{entity_id:id},()=>{e.state=e.state==='playing'?'paused':'playing'});
+  if(id===CONFIG.tvStart.tv&&!on) return tvAanStart();
+  if(dom==='media_player') return call('media_player', on?'turn_off':'turn_on', {entity_id:id}, ()=>{e.state=on?'off':'on'});
+  if(dom==='climate') return call('climate', e.state==='off'?'turn_on':'turn_off', {entity_id:id}, ()=>{e.state=e.state==='off'?'heat':'off'});
+  if(dom==='switch') return call('switch','toggle',{entity_id:id},()=>{e.state=e.state==='on'?'off':'on'});
+}
+function toggleLamp(id){ const le=st(id); if(!le) return;
+  call('switch','toggle',{entity_id:id},()=>{le.state=le.state==='on'?'off':'on'}); }
+const fmtT=t=>t?t.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}):'–';
+
+
+/* ---------- Mobiel thuisvenster ---------- */
+function naarPaneel(id){ const el=$(id); if(!el) return; el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}); }
+function mhome(){ const H=$('mhTiles'); if(!H) return;
+  const d=new Date(), h=d.getHours(), t=v=>v==null||isNaN(v)?'–':num(v)+'°';
+  const groet=h<6?'Goedenacht':h<12?'Goedemorgen':h<19?'Goedemiddag':'Goedenavond';
+  const out0=CONFIG.buitenSensor?val(CONFIG.buitenSensor):null, out=out0!=null?out0:parseFloat(st(CONFIG.buiten)?.attributes?.outdoor_temperature);
+  const woon=CONFIG.rooms.find(r=>r.id==='woon'), tin=woon?roomTemp(woon):null;
+  const pw=val(CONFIG.power), pe=st(CONFIG.periode)?.state||periodOf(h,isWd(d));
+  $('mhHero').innerHTML=`<div class="hg"><b>${groet}</b><span>${esc(d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'}))} · ${fmtT(d)}</span></div>
+    <div class="hs"><div><small>Buiten</small><b>${t(out)}</b></div><div><small>Woonkamer</small><b>${t(tin)}</b></div>
+    <div><small>Stroom nu</small><b>${pw==null?'–':pw>=1000?num(pw/1000,1)+' kW':num(pw,0)+' W'}</b><em><i style="background:${COL[pe]||'#999'}"></i>${esc(pe)} (${esc(NL[pe]||'')})</em></div></div>`;
+  const S2=$('mhScn'); if(!S2.dataset.ok){ S2.dataset.ok='1';
+    S2.innerHTML=CONFIG.scenes.map(c=>`<button class="sc" data-sc="${esc(c.id)}"><span class="ic" style="background:${c.col}22"><svg width="24" height="24" viewBox="0 0 24 24"><path d="${ICONS[c.icon]}" fill="none" stroke="${c.col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small></span></button>`).join('');
+    S2.querySelectorAll('.sc').forEach(b=>b.onclick=()=>runScene(b.dataset.sc,b)); }
+  // toestand
+  const lamps=allLamps(), lOn=lamps.filter(i=>st(i)?.state==='on').length, lLink=lamps.some(i=>st(i));
+  const ac=st(AIRCO), acOn=!!ac&&ac.state!=='off'&&ac.state!=='unavailable', A=ac?.attributes||{};
+  const acSt=acOn?(A.hvac_action==='cooling'?'koelt':A.hvac_action==='heating'?'verwarmt':'aan'):'uit';
+  const tv=st(TVS[0]), tvOn=tv?.state==='on';
+  const KO='switch.espresso_volautomaat_power', ko=st(KO), koOn=ko?.state==='on';
+  const B=CONFIG.buitenlicht, bl=st(B.sw), blOn=bl?.state==='on', blW=val(B.power);
+  const R=CONFIG.rolluiken, rLink=R.items.some(r=>st(r.id)), rg=st('cover.alle_rolluiken');
+  const rOpen=R.items.filter(r=>{ const e=st(r.id), p=parseFloat(e?.attributes?.current_position); return isNaN(p)?e?.state==='open':p>0; }).length;
+  const aid=alarmId(), al=aid&&st(aid), alS=al?.state, alM=CONFIG.alarm.modi.find(m=>m.staat===alS), alOn=!!al&&/^armed/.test(alS||'');
+  const kd=val(CONFIG.kostDag);
+  const T=[
+    {c:'t-lamp', i:'lamp', n:'Lampen', s:lLink?(lOn?`${lOn} van ${lamps.length} aan`:'alle uit'):'nog niet gekoppeld', on:lLink?lOn>0:null, dis:!lLink,
+      f:()=>call('script','turn_on',{entity_id:lOn?'script.licht_uit':'script.licht_aan'},()=>lamps.forEach(i=>{ if(st(i)) st(i).state=lOn?'off':'on'; }))},
+    {c:'t-air', i:'snow', n:'Airco', s:ac?`${t(parseFloat(A.current_temperature))} · ${acSt}${acOn&&A.temperature!=null?' → '+num(A.temperature)+'°':''}`:'nog niet gekoppeld', on:ac?acOn:null, dis:!ac,
+      f:()=>call('climate',acOn?'turn_off':'turn_on',{entity_id:AIRCO},()=>{ ac.state=acOn?'off':'heat'; })},
+    {c:'t-tv', i:'tv', n:'TV woonkamer', s:tv?(tvOn?(tv.attributes?.source||'aan'):'uit'):'nog niet gekoppeld', on:tv?tvOn:null, dis:!tv,
+      f:()=>tvOn?call('media_player','turn_off',{entity_id:TVS[0]},()=>{ tv.state='off'; }):tvAanStart()},
+    {c:'t-kof', i:'coffee', n:'Koffie', s:ko?(koOn?'warm en klaar':'uit'):'nog niet gekoppeld', on:ko?koOn:null, dis:!ko,
+      f:()=>call('switch',koOn?'turn_off':'turn_on',{entity_id:KO},()=>{ ko.state=koOn?'off':'on'; })},
+    {c:'t-tuin', i:'garden', n:'Tuinverlichting', s:bl?(blOn?(blW!=null?num(blW,0)+' W':'aan'):(st(B.auto)?.state==='on'?'aan bij schemer':'uit')):'nog niet gekoppeld', on:bl?blOn:null, dis:!bl,
+      f:()=>call('switch','toggle',{entity_id:B.sw},()=>{ bl.state=blOn?'off':'on'; })},
+    {c:'t-rol', i:'rol', n:'Rolluiken', s:rLink?`${rOpen} van ${R.items.length} open`:'nog niet gekoppeld', rol:true, dis:!rg||rg.state==='unavailable'},
+    {c:'t-alm', i:'shield', n:'Alarm', s:!al?'nog niet gekoppeld':alS==='triggered'?'ALARM!':alM?alM.naam:(AL_NL[alS]||alS), on:al?alOn:null, alm:alS==='triggered', go:'s-veil'},
+    {c:'t-ene', i:'zap', n:'Energie', s:kd!=null?`${eur(kd)} vandaag`:'–', go:'s-ene'}
+  ];
+  const bd=x=>x.alm?'<span class="bd alm">ALARM</span>':x.on===true?'<span class="bd on">Aan</span>':x.on===false?'<span class="bd off">Uit</span>':x.go?'<span class="bd go" aria-hidden="true">›</span>':'';
+  const kop=x=>`<span class="mi"><svg viewBox="0 0 24 24"><path d="${ICONS[x.i]}"/></svg></span><span class="mn"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></span>`;
+  const RP={up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6'};
+  H.innerHTML=T.map((x,j)=>x.rol
+    ? `<div class="mt ${x.c}">${kop(x)}<div class="mr"><button data-mr="open_cover" aria-label="Alle rolluiken omhoog" title="Alle omhoog" ${x.dis?'disabled':''}><svg viewBox="0 0 24 24"><path d="${RP.up}"/></svg></button><button data-mr="close_cover" aria-label="Alle rolluiken omlaag" title="Alle omlaag" ${x.dis?'disabled':''}><svg viewBox="0 0 24 24"><path d="${RP.down}"/></svg></button></div></div>`
+    : `<button class="mt ${x.c}" data-mt="${j}" ${x.dis&&!x.go?'disabled':''} aria-label="${esc(x.n)}: ${esc(x.s)}${x.go?' · naar paneel':' · tik om te schakelen'}">${bd(x)}${kop(x)}</button>`).join('');
+  H.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{ const x=T[+b.dataset.mt]; if(x.go) return naarPaneel(x.go); x.f&&x.f(); });
+  H.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>$('rol')?.querySelector(`[data-rid="cover.alle_rolluiken"][data-rs="${b.dataset.mr}"]`)?.click());
+  const G=$('mhGo'); if(!G.dataset.ok){ G.dataset.ok='1';
+    G.innerHTML=[['s-veil',"Camera's",'#2f7fd6'],['s-tv','TV-apps','#7c4dcc'],['s-rol','Rolluiken apart','#0b8aa6'],['s-plan','Plattegrond','#9a6b43'],['s-tuin','Tuin','#2e9e4f'],['s-deur','Voordeur','#2f7fd6']]
+      .map(([id,n,c])=>`<button data-go="${id}" style="--pc:${c}"><i></i>${esc(n)}</button>`).join('');
+    G.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>naarPaneel(b.dataset.go)); } }
+
+/* ---------- cijfers en grafieken ---------- */
+function render(){
+  const d=new Date(), h=d.getHours(), wd=isWd(d);
+  const pe=st(CONFIG.periode)?.state || periodOf(h,wd);
+  const pw=val(CONFIG.power);
+  $('perPill').innerHTML=`<i class="dot" style="background:${COL[pe]||'#999'}"></i>Nu: ${esc(pe)} (${NL[pe]||''})`;
+  $('kNow').textContent= pw==null?'–': (pw>=1000? num(pw/1000,2)+' kW' : num(pw,0)+' W');
+  const pr=(P[pe]||0)*TAX;
+  $('kNowS').textContent= pw==null?'–': `${eur(pw/1000*pr)} per uur · ${Math.round(100*pw/1000/CONFIG.contractKw)}% van ${num(CONFIG.contractKw)} kW`;
+  const by={}; let tot=0; for(const p in CONFIG.dag){ by[p]=val(CONFIG.dag[p])||0; tot+=by[p]; }
+  $('kDay').textContent= st(CONFIG.kostDag)? eur(val(CONFIG.kostDag)) : '–';
+  $('kDayS').textContent= `${num(tot,1)} kWh, incl. vaste kosten`;
+  let mt=0; for(const p in CONFIG.maand) mt+=val(CONFIG.maand[p])||0;
+  $('kMon').textContent= st(CONFIG.kostMaand)? eur(val(CONFIG.kostMaand)) : '–';
+  $('kMonS').textContent= `${num(mt,0)} kWh tot nu`;
+  const sv=val(CONFIG.besparing); $('kSav').textContent= sv==null?'–':eur(sv);
+  // tijdlijn
+  $('tl').innerHTML=Array.from({length:24},(_,i)=>`<div style="background:${COL[periodOf(i,wd)]}"></div>`).join('')+`<span class="now" style="left:calc(${(h+d.getMinutes()/60)/24*100}% - 1px)"></span>`;
+  // uurbalken
+  const mx=Math.max(1.5,...S.hourly);
+  $('hb').innerHTML=S.hourly.map((v,i)=>`<div class="b${i>h?' fut':''}" title="${String(i).padStart(2,'0')}:00 · ${num(v,2)} kWh" style="height:${i>h?100:Math.max(2,v/mx*100)}%;background:${i>h?'#ecdcc2':COL[periodOf(i,wd)]}"></div>`).join('');
+  // verdeling
+  $('sp').innerHTML=['punta','llano','valle'].map(p=>`<div style="width:${tot?by[p]/tot*100:0}%;background:${COL[p]}"></div>`).join('');
+  $('spRows').innerHTML=['punta','llano','valle'].map(p=>`<div class="row"><span><i class="dot" style="display:inline-block;background:${COL[p]};margin-right:6px"></i>${p} <span class="mute">(${NL[p]})</span></span><span>${num(by[p],1)} kWh · <b>${eur(by[p]*P[p]*TAX)}</b></span></div>`).join('');
+  const nx=nextSwitch(d); $('nxt').textContent= nx? `${fmtT(nx.t)} → ${nx.p}`:'–';
+  $('hNow').textContent= pe==='valle'?'nu het goedkoopst':pe==='punta'?'nu het duurst':'nu middelduur';
+  $('hNowS').textContent= pe==='valle'?'Goed moment voor wasmachine, vaatwasser en poolpomp.':`Valle (dal) begint ${nextValle(d)}. Grote verbruikers kunnen tot dan wachten.`;
+  tips(pe,pw,by,tot); drawHouse(); if($('net')) net(); opslag(); if($('thk')) thuiskomst(); tuin(); rolluiken(); tvStart(); alarm(); camsCapture(); mhome();
+}
+function nextValle(d){ for(let i=0;i<72;i++){ const t=new Date(d); t.setMinutes(0,0,0); t.setHours(d.getHours()+i); if(periodOf(t.getHours(),isWd(t))==='valle') return i===0?'nu':(t.getDate()===d.getDate()?'om ':'morgen om ')+fmtT(t);} return 'later'; }
+
+const MON=[['dec',329,210,328],['jan',319,216,482],['feb',278,197,267],['mrt',312,218,311],['apr',231,217,298],['mei',170,213,279],['jun',220,254,323],['jul',403,422,597],['aug',402,411,573],['sep',289,302,441],['okt',null],['nov',293,204,313]];
+function months(){
+  const mx=1422;
+  $('mb').innerHTML=MON.map(([m,a,b,c])=>a==null?`<div class="c"><div class="tot">–</div><div class="st" style="height:8%;background:repeating-linear-gradient(45deg,#ecdcc2 0 6px,transparent 6px 12px)"></div><div class="lb">${m}</div></div>`:
+    `<div class="c"><div class="tot">${num(a+b+c,0)}</div><div class="st" style="height:${(a+b+c)/mx*85}%">${[[a,'punta'],[b,'llano'],[c,'valle']].map(([v,p])=>`<div style="flex:${v};background:${COL[p]}"></div>`).join('')}</div><div class="lb">${m}</div></div>`).join('');
+}
+
+function tips(pe,pw,by,tot){
+  const T=[];
+  if(pe==='punta' && pw!=null && pw>2000) T.push(['!','Je trekt nu '+num(pw/1000,1)+' kW in punta (piek)','Wat kan wachten tot '+(nextValle(new Date()))+', scheelt €0,088 per kWh.']);
+  if(tot>2 && by.punta/tot>.35) T.push(['%','Vandaag '+Math.round(by.punta/tot*100)+'% in punta (piek)','Je jaargemiddelde is 31%. Schuif wasmachine en vaatwasser naar na 22:00.']);
+  T.push(['☀','Airco voorkoelen in llano (middel)','In jul–aug verbruik je bijna 2× zoveel. Koel om 8–10 uur voor en zet in punta (piek) 1° hoger.']);
+  T.push(['kW','Vermogen kan omlaag','Je hoogste piek dit jaar was 6,81 kW van 8,8 kW. Na 4 weken meten: 7,4 kW scheelt ~€80/jaar.']);
+  T.push(['V','Weekend is de hele dag valle (dal)','Grote wasbeurten en de poolpomp op zaterdag en zondag kosten het minst.']);
+  $('tips').innerHTML=T.slice(0,3).map(([i,b,s])=>`<div class="tip"><div class="ic">${esc(i)}</div><div><b>${esc(b)}</b><span>${esc(s)}</span></div></div>`).join('');
+}
+
+function opslag(){ const O=CONFIG.opslag, el=$('opslag'); if(!el||!O) return;
+  const n=val(O.fotos), od=st(O.oudste)?.state, db=val(O.db), odd=od&&/^\d{4}-\d{2}-\d{2}$/.test(od)?new Date(od+'T12:00'):null;
+  const card=(l,v,sub,warn)=>`<div class="nc${warn?' warn':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  el.innerHTML=[
+    card("Aanbelfoto's", n==null?'–':num(n,0), odd?'oudste: '+odd.toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'})+` · wissen na ${O.fotoDagen} dagen`:`wissen na ${O.fotoDagen} dagen`, false),
+    card('Database', db==null?'–':num(db,0)+' MB', `detailgeschiedenis ${O.historieDagen} dagen`, db!=null&&db>2000),
+    card('Energiedata', 'Altijd', 'uurtotalen kWh en kosten blijven bewaard', false),
+    card('Back-ups', `laatste ${O.backups}`, 'op de QNAP, oudere worden gewist', false)
+  ].join(''); }
+function net(){
+  const N=CONFIG.netwerk, th=st(N.thuis), pers=Object.keys(S.ents).filter(k=>k.startsWith('person.'));
+  const thuis=pers.filter(k=>st(k).state==='home').map(k=>st(k).attributes?.friendly_name||k.slice(7));
+  const co=val(N.camOnline), qs=st(N.qStatus)?.state, qt=val(N.qTemp), qv=val(N.qVol), bk=st(N.backup)?.state;
+  const bd=bk&&!isNaN(Date.parse(bk))?new Date(bk):null, bOld=bd&&(Date.now()-bd)>36*3600e3;
+  const card=(l,v,sub,warn)=>`<div class="nc${warn?' warn':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  $('net').innerHTML=[
+    card('Thuis', th?(th.state==='on'?'Iemand thuis':'Iedereen weg'):'–', thuis.length?esc(thuis.join(', ')):(th?'via UniFi (telefoons)':'nog niet gekoppeld'), false),
+    card("Camera's online", co==null?'–':`${co} van 6`, co!=null&&co<6?'Een camera is offline, herstart volgt na 10 min':'UniFi Protect', co!=null&&co<6),
+    card('QNAP', qs?(qs==='good'||qs==='ok'?'In orde':esc(qs)):'–', qt==null?'nog niet gekoppeld':`${num(qt,0)} °C · ${num(qv,0)}% vol`, (qv!=null&&qv>85)||(qt!=null&&qt>60)),
+    card('Laatste back-up', bd?bd.toLocaleString('nl-NL',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'–', bd?(bOld?'Ouder dan 36 uur!':'Op de QNAP'):'nog niet ingesteld', bOld)
+  ].join('');
+}
+function cams(){
+  if(!$('cams')) return; const base=S.base||'';
+  let list;
+  if(S.live) list=Object.keys(S.ents).filter(k=>k.startsWith('camera.')&&!k.endsWith('_full_image')&&!/high resolution channel/i.test(st(k).attributes?.friendly_name||''))
+    .map(id=>({id,n:st(id).attributes?.friendly_name||id.slice(7)})).sort((x,y)=>x.n.localeCompare(y.n,'nl'));
+  else list=CONFIG.verisureCams.map(n=>({id:'',n}));
+  $('cams').innerHTML=list.map(({id,n})=>{ const tok=id&&st(id)?.attributes?.access_token, live=S.live&&tok;
+    const full=id&&st(id+'_full_image')?id+'_full_image':id, ftok=full&&st(full)?.attributes?.access_token;
+    return `<div class="cam">${live?`<a href="${esc(base)}/api/camera_proxy/${esc(full)}?token=${esc(ftok||tok)}" target="_blank" rel="noopener" title="Volledige foto"><img data-cam="${esc(id)}" alt="${esc(n)}" loading="lazy" src="${esc(base)}/api/camera_proxy/${esc(id)}?token=${esc(tok)}&t=${Date.now()}"></a>`:`<div class="ph">${S.live?'Nog geen foto':'Foto komt via Verisure'}</div>`}<div class="n"><span>${esc(n)}</span><button class="cap" data-cap="${esc(id)}" ${id?'':'disabled'}>Nieuwe foto</button></div></div>`; }).join('') || '<div class="mute">Geen Verisure-camera\'s gevonden.</div>';
+  $('cams').querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>{ const id=b.dataset.cap; if(!id) return; b.disabled=true; b.textContent='Bezig…';
+    if(S.live) send({type:'call_service',domain:'verisure_owa',service:'capture_image',service_data:{entity_id:id}}).then(r=>{ if(r&&r.success===false){ b.textContent='Mislukt'; b.disabled=false; } });
+    setTimeout(()=>{ if(!st(id)?.attributes?.capturing){ b.disabled=false; b.textContent='Nieuwe foto'; } },35000); });
+}
+function camsCapture(){ document.querySelectorAll('#cams [data-cap]').forEach(b=>{ const c=st(b.dataset.cap)?.attributes?.capturing; if(c){ b.disabled=true; b.textContent='Bezig…'; } else if(b.textContent==='Bezig…'&&S.live){ b.disabled=false; b.textContent='Nieuwe foto'; } }); }
+/* ---------- Beveiliging: alarm Verisure ---------- */
+function alarmId(){ const A=CONFIG.alarm; if(A.entity!=='auto') return A.entity; return Object.keys(S.ents).find(k=>k.startsWith('alarm_control_panel.'))||null; }
+const AL_NL={disarmed:'uit',arming:'wordt ingeschakeld',pending:'wacht op inschakelen',disarming:'wordt uitgeschakeld',triggered:'ALARM!',armed_home:'deels aan (home)',armed_away:'volledig aan',armed_night:'deels aan (nacht)',armed_custom_bypass:'aan (aangepast)',armed_vacation:'aan (vakantie)',unavailable:'geen verbinding',unknown:'onbekend'};
+function alarm(){ const el=$('alarm'); if(!el) return; const id=alarmId(), e=id&&st(id), A=CONFIG.alarm;
+  const sf=+(e?.attributes?.supported_features||0), s0=e?.state, modus=A.modi.find(m=>m.staat===s0);
+  const SHIELD_OFF='M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5zM4 4l16 16';
+  const knop=(cls,on,svg,naam,attr,uit)=>`<button class="al ${cls}${on?' on':''}" ${attr} ${uit?'disabled':''}><svg viewBox="0 0 24 24"><path d="${svg}"/></svg>${esc(naam)}</button>`;
+  const txt=!e?'nog niet gekoppeld':s0==='triggered'?'ALARM!':modus?modus.naam.replace(/ aan$/,' aan'):(AL_NL[s0]||s0);
+  $('alSub').textContent= e?('alarm: '+(modus?modus.naam.toLowerCase():(AL_NL[s0]||s0))):'alarm nog niet gekoppeld';
+  el.innerHTML=A.modi.map((m,i)=>knop('aan',s0===m.staat,m.icoon,m.naam,`data-al="${i}"`,!e||s0==='unavailable'||(sf&&!(sf&m.bit))||s0===m.staat)).join('')
+    + knop('uit',s0==='disarmed',SHIELD_OFF,'Volledig uit','data-al="uit"',!e||s0==='unavailable'||s0==='disarmed')
+    + `<div class="alst${s0==='triggered'?' alarm-af':''}">Nu: <b>${esc(txt)}</b>${e&&e.attributes?.code_format?' · pincode nodig':''}</div>`;
+  el.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ const k=b.dataset.al, m=k==='uit'?null:A.modi[+k];
+    const dienst=m?m.dienst:'alarm_disarm', naam=m?m.naam:'Volledig uit';
+    const nodig=!m || !!(e.attributes?.code_format && e.attributes?.code_arm_required!==false);
+    if(!nodig) return alarmCall(id,dienst,null,m?m.staat:'disarmed');
+    pinVraag(naam, code=>alarmCall(id,dienst,code,m?m.staat:'disarmed')); }); }
+function alarmCall(id,dienst,code,doel){ const data={entity_id:id}; if(code) data.code=code;
+  if(!S.live){ if(!code&&dienst==='alarm_disarm') return Promise.resolve(false); const e=st(id); if(e) e.state=doel; render(); return Promise.resolve(true); }
+  return send({type:'call_service',domain:'alarm_control_panel',service:dienst,service_data:data}).then(r=>{ if(r&&r.success===false) throw new Error(r.error?.message||'fout'); return true; }); }
+let pinCb=null, pinCode='';
+function pinTeken(){ $('pinShow').textContent=pinCode.replace(/./g,'●')||' '; }
+function pinVraag(titel,cb){ pinCb=cb; pinCode=''; pinTeken(); $('pinErr').textContent=''; $('pinTitel').textContent=titel+' · pincode'; $('pinDlg').showModal(); }
+function pinSluit(){ pinCode=''; pinCb=null; pinTeken(); $('pinDlg').close(); }
+$('pinPad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'wissen':k==='✓'?'bevestigen':k}">${k}</button>`).join('');
+$('pinPad').onclick=e=>{ const k=e.target.closest('button')?.dataset.k; if(!k) return;
+  if(k==='⌫') pinCode=pinCode.slice(0,-1); else if(k==='✓') return $('pinOk').click(); else if(pinCode.length<12) pinCode+=k; pinTeken(); };
+$('pinX').onclick=pinSluit;
+$('pinDlg').addEventListener('cancel',()=>{ pinCode=''; pinCb=null; });
+$('pinOk').onclick=()=>{ if(!pinCode||!pinCb) return; const cb=pinCb, code=pinCode; pinCode=''; pinTeken(); $('pinErr').textContent='Bezig…';
+  Promise.resolve(cb(code)).then(()=>{ pinSluit(); }).catch(()=>{ $('pinErr').textContent='Niet gelukt: pincode onjuist of het alarm reageert niet.'; }); };
+document.addEventListener('keydown',e=>{ if(!$('pinDlg').open) return; if(/^[0-9]$/.test(e.key)){ if(pinCode.length<12) pinCode+=e.key; pinTeken(); } else if(e.key==='Backspace'){ pinCode=pinCode.slice(0,-1); pinTeken(); } else if(e.key==='Enter'){ e.preventDefault(); $('pinOk').click(); } });
+setInterval(()=>{ if(!S.live||document.hidden) return; document.querySelectorAll('img[data-cam]').forEach(im=>{ const id=im.dataset.cam, tok=st(id)?.attributes?.access_token; if(tok) im.src=`${S.base||''}/api/camera_proxy/${id}?token=${tok}&t=${Date.now()}`; }); },5000);
+
+/* ---------- Home Assistant (WebSocket) ---------- */
+let ws=null, mid=1; const pend={};
+function send(m){ return new Promise(r=>{ m.id=mid++; pend[m.id]=r; ws.send(JSON.stringify(m)); }); }
+function call(domain,service,data,opt){
+  if(!S.live){ opt&&opt(); demo(); render(); if(selRoom) openRoom(selRoom); return; }
+  setTimeout(()=>{ if(selRoom) openRoom(selRoom); },900);
+  send({type:'call_service',domain,service,service_data:data}).then(()=>{});
+}
+function connect(base,tok){
+  try{ ws&&ws.close(); }catch(e){}
+  S.base=base.replace(/\/$/,''); const url=S.base.replace(/^http/,'ws')+'/api/websocket';
+  $('lstat').textContent='Verbinden…';
+  try{ ws=new WebSocket(url); }catch(e){ fail('Adres klopt niet'); return; }
+  ws.onmessage=async ev=>{ const m=JSON.parse(ev.data);
+    if(m.type==='auth_required') ws.send(JSON.stringify({type:'auth',access_token:tok}));
+    else if(m.type==='auth_invalid'){ if(S.auto){ try{localStorage.removeItem('hassTokens')}catch(e){} if(haNaarLogin()) return; } fail('Token geweigerd'); }
+    else if(m.type==='auth_ok'){ S.live=true; S.ents={}; $('ldot').classList.add('live'); $('lstat').textContent='Live'; setConn(true);
+      const r=await send({type:'get_states'}); (r.result||[]).forEach(e=>S.ents[e.entity_id]=e);
+      send({type:'subscribe_events',event_type:'state_changed'}); await hourly(); render(); cams(); net(); thuiskomst(); gallery(); }
+    else if(m.type==='event'&&m.event?.data?.new_state){ const ns=m.event.data.new_state; S.ents[ns.entity_id]=ns; sched(); }
+    else if(m.type==='result'&&pend[m.id]){ pend[m.id](m); delete pend[m.id]; } };
+  ws.onerror=()=>fail('Geen verbinding');
+  ws.onclose=()=>{ if(S.live){ S.live=false; setConn(false); $('ldot').classList.remove('live'); $('lstat').textContent='Opnieuw verbinden…'; setTimeout(()=>{ if(S.auto) haLogin().then(t=>t?connect(S.base,t):haNaarLogin()); else connect(S.base,tok); },5000);} };
+}
+/* ---------- Inloggen via Home Assistant (alleen in HA, /local/) ---------- */
+const IN_HA=location.pathname.startsWith('/local/'), HA_CID=location.origin+'/', HA_RED=location.origin+location.pathname;
+function haNaarLogin(){ if(!IN_HA) return false;
+  // beveiliging tegen een lus: hooguit 2 keer per minuut naar het inlogscherm
+  let n=[]; try{ n=JSON.parse(sessionStorage.getItem('huis_login')||'[]').filter(x=>Date.now()-x<60000); }catch(e){}
+  if(n.length>=2){ $('lstat').textContent='Inloggen mislukt'; return false; }
+  const st=Math.random().toString(36).slice(2);
+  try{ n.push(Date.now()); sessionStorage.setItem('huis_login',JSON.stringify(n)); sessionStorage.setItem('huis_state',st); }catch(e){}
+  $('lstat').textContent='Naar inloggen…';
+  location.replace('/auth/authorize?'+new URLSearchParams({response_type:'code',client_id:HA_CID,redirect_uri:HA_RED,state:st}));
+  return true; }
+async function haCode(){ if(!IN_HA) return null; const q=new URLSearchParams(location.search), code=q.get('code'); if(!code) return null;
+  history.replaceState(null,'',location.pathname+location.hash);
+  try{ const s0=sessionStorage.getItem('huis_state'); if(s0&&s0!==q.get('state')) return null; }catch(e){}
+  try{ const r=await fetch('/auth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({grant_type:'authorization_code',code,client_id:HA_CID})});
+    if(!r.ok) return null; const j=await r.json();
+    localStorage.setItem('hassTokens',JSON.stringify({...j,expires:Date.now()+j.expires_in*1000,hassUrl:location.origin,clientId:HA_CID}));
+    try{ sessionStorage.removeItem('huis_login'); }catch(e){}
+    return j.access_token; }catch(e){ return null; } }
+async function haLogin(){ try{ if(!IN_HA) return null;
+  const t=JSON.parse(localStorage.getItem('hassTokens')||'null'); if(!t||!t.access_token) return null;
+  if(t.refresh_token && (!t.expires || Date.now()>t.expires-60000)){
+    const r=await fetch('/auth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({grant_type:'refresh_token',client_id:t.clientId||HA_CID,refresh_token:t.refresh_token})});
+    if(!r.ok) return null;
+    const j=await r.json(); t.access_token=j.access_token; t.expires=Date.now()+j.expires_in*1000; localStorage.setItem('hassTokens',JSON.stringify(t)); }
+  return t.access_token; }catch(e){ return null; } }
+function setConn(on){ const b=$('setBtn'); if(!b) return; b.classList.toggle('conn-on',on); b.classList.toggle('conn-off',!on); b.textContent=on?'Verbonden':'Verbinden'; b.title=on?'Verbonden met Home Assistant':'Niet verbonden, tik om te verbinden'; }
+function fail(t){ S.live=false; setConn(false); $('ldot').classList.remove('live'); $('lstat').textContent=t+' · demo'; demo(); render(); }
+async function hourly(){
+  const d=new Date(); d.setHours(0,0,0,0);
+  const r=await send({type:'recorder/statistics_during_period',start_time:d.toISOString(),period:'hour',statistic_ids:[CONFIG.energie],types:['change']});
+  const rows=r.result?.[CONFIG.energie]||[]; S.hourly=new Array(24).fill(0);
+  rows.forEach(x=>{ const h=new Date(x.start).getHours(); S.hourly[h]=x.change||0; });
+}
+let tm=null; const sched=()=>{ if(!tm) tm=setTimeout(()=>{tm=null;render();},800); };
+
+/* ---------- start ---------- */
+$('setBtn').onclick=()=>{ if(IN_HA&&!S.live&&haNaarLogin()) return; $('iUrl').value=store.get('ha_url')||(location.port==='8123'?location.origin:''); $('iTok').value=store.get('ha_tok')||''; $('dlg').showModal(); };
+$('dDemo').onclick=()=>{ $('dlg').close(); store.set('ha_tok',''); if(ws) try{ws.close()}catch(e){} S.live=false; setConn(false); demo(); render(); cams(); net(); $('lstat').textContent='Demo'; };
+$('dOk').onclick=()=>{ const u=$('iUrl').value.trim(), t=$('iTok').value.trim(); if(!u||!t) return; store.set('ha_url',u); store.set('ha_tok',t); $('dlg').close(); connect(u,t); };
+function dagNacht(){ const set=m=>{ document.documentElement.classList.toggle('dark',m==='nacht'); store.set('huis_modus',m); $('themeColor')?.setAttribute('content',m==='nacht'?'#1b2431':'#fff3d6');
+    document.querySelectorAll('.dn button').forEach(b=>{ b.classList.toggle('on',b.dataset.dn===m); b.setAttribute('aria-pressed',b.dataset.dn===m); }); };
+  document.querySelectorAll('.dn button').forEach(b=>b.onclick=()=>set(b.dataset.dn));
+  set(store.get('huis_modus')==='nacht'?'nacht':'dag'); }
+dagNacht(); showView(); months(); demo(); scenes(); tvLogos(); render(); cams(); net(); thuiskomst(); gallery();
+if(IN_HA) $('lstat').textContent='Inloggen…';
+(async()=>{ const t=(await haCode())||(await haLogin());
+  if(t){ S.auto=true; connect(location.origin,t); return; }
+  const su=store.get('ha_url'), sk=store.get('ha_tok'); if(su&&sk) return connect(su,sk);
+  if(!haNaarLogin()&&IN_HA&&$('lstat').textContent==='Inloggen…') $('lstat').textContent='Demo'; })();
+setInterval(()=>{ if(S.live){ hourly().then(render); } else { demo(); render(); } }, 60000);
+}
+</script>
+<script>/* In Home Assistant (/local/): buitenplan-knop naar /local/buiten.html */
+if(location.pathname.startsWith('/local/')) document.querySelectorAll('a[href*="GgwxNjzJr1szSTukKaBf8e"]').forEach(a=>{ a.href='/local/buiten.html'; a.removeAttribute('target'); });</script>
+</body>
+</html>
