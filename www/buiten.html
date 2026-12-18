@@ -207,7 +207,7 @@ function house(){
     s+=shape('#fff6e3','opacity=".9"')+shape('none','stroke="#d9824a" stroke-width="5" style="filter:drop-shadow(0 2px 2px #6b4a2a50)"'); });
   // open ruimte: keuken, hal, eetkamer en woonkamer zijn één geheel
   s+=`<rect x="330" y="155" width="75" height="53" fill="#fff6e3"/>`;
-  [[330,30,330,205],[405,30,405,199],[334,155,401,155],[182,209,371,209]].forEach(([a,b,c,d])=>{
+  [[330,159,330,205],[405,159,405,199],[334,155,401,155],[182,209,371,209]].forEach(([a,b,c,d])=>{
     s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#fff6e3" stroke-width="7"/><line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#d9824a" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"/>`; });
   // lampen en apparaten (grijs: hier alleen ter oriëntatie)
   ROOMS.forEach(r=>(r.lamps||[]).forEach(([lx,ly])=>{ s+=`<circle cx="${lx}" cy="${ly}" r="14" fill="#c9cfd6" stroke="#fff" stroke-width="2"/>`+icon('lamp',lx,ly,'#fff'); }));

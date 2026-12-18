@@ -868,7 +868,7 @@ function drawHouse(){
   // open ruimte: keuken, hal, eetkamer, woonkamer en het vak voor de hal zijn één geheel
   { const P2=(a,b)=>[OX+a*K,OY+b*K]; const [qx,qy]=P2(330,155);
     s+=`<rect x="${qx}" y="${qy}" width="${75*K}" height="${53*K}" fill="#fff6e3"/>`;
-    [[330,30,330,205],[405,30,405,199],[334,155,401,155],[182,209,371,209]].forEach(([a,b,c,d])=>{ const [x1,y1]=P2(a,b),[x2,y2]=P2(c,d);
+    [[330,159,330,205],[405,159,405,199],[334,155,401,155],[182,209,371,209]].forEach(([a,b,c,d])=>{ const [x1,y1]=P2(a,b),[x2,y2]=P2(c,d);
       s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff6e3" stroke-width="7"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d9824a" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"/>`; }); }
   // levende energiestroom: van de meter naar elk apparaat dat nu stroom gebruikt (geschat)
   // 18 dec (Rick): geen geschatte stroomlijnen meer in live; echte meting komt met de Shellys
@@ -909,7 +909,7 @@ const P3 = {
   // muren op borsthoogte: [x1,y1,x2,y2, buitenmuur]. Open ruimte (keuken, hal, eetkamer, woonkamer) heeft geen muren.
   muren: [[22,10,178,10,1],[178,10,178,25,1],[178,25,405,25,1],[405,10,405,25,1],[405,10,565,10,1],[565,10,565,418,1],
     [375,418,565,418,1],[178,395,375,395,1],[178,395,178,418,1],[22,418,178,418,1],[22,10,22,418,1],[375,395,375,418,1],
-    [22,153,178,153,0],[178,25,178,208,0],[22,208,178,208,0],[375,205,375,395,0],[375,205,565,205,0],[375,296,565,296,0]],
+    [22,153,178,153,0],[178,25,178,208,0],[330,25,330,155,0],[405,25,405,155,0],[22,208,178,208,0],[375,205,375,395,0],[375,205,565,205,0],[375,296,565,296,0]],
   // meubels alleen voor de sfeer: [x1,y1,x2,y2,hoogte,kleur]  >>> AANPASSEN waar ze echt staan (of leeg laten) <<<
   meubels: [[182,29,326,48,14,'#efe6d8'],[222,116,292,140,14,'#efe6d8'],[445,78,525,128,11,'#c9a27a'],
     [236,252,262,352,12,'#8fa3ba'],[150,282,200,322,6,'#c9a27a'],[470,318,558,396,10,'#f3efe8'],
@@ -925,7 +925,7 @@ function draw3D(){
   const el3=$('hs3'); if(!el3) return;
   const compact=matchMedia('(max-width:700px)').matches, night=sunElev(new Date())<0;
   const SK=.32, CA=1, SA=.3, T=.6, H=26, TH=7;   // 18 dec (Rick): schuin van rechtsvoor, maar niet gedraaid: boven- en onderkant even breed (zoals 2D)
-  const P=(x,y,z)=>[x-(y-214)*SK,y*T-(z||0)];   // scheve projectie: diepte loopt schuin naar rechtsboven
+  const P=(x,y,z)=>[x-(y-214)*SK*(1+.12*(1-x/565)),y*T-(z||0)];   // scheve projectie; 18 dec (Rick): linkerkant iets schuiner zodat het voor het oog niet taps lijkt
   const S2=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   const Q=(poly,z)=>S2(poly.map(([x,y])=>P(x,y,z)));
   const rect=(x1,y1,x2,y2)=>[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];
