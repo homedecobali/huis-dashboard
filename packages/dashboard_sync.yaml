@@ -1,0 +1,58 @@
+# Huis-sync: haalt bestanden op uit de privé-repository
+# github.com/homedecobali/huis-dashboard en zet ze in Home Assistant.
+#   www/*            → /config/www/
+#   packages/*.yaml  → /config/packages/  (daarna config controleren + herladen)
+# Alleen bestanden die in de repository staan en echt veranderd zijn worden
+# overschreven; de vorige versie gaat naar /config/.huis_sync_backup/.
+# De logica staat in sync.sh in de repository.
+#
+# Eenmalig in secrets.yaml (zelf invullen, nergens anders):
+#   github_dashboard_token: <fijnmazige GitHub-token, alleen "Contents: read" op huis-dashboard>
+# De sleutel wordt in het commando uit secrets.yaml gelezen en nergens opgeslagen.
+
+input_button:
+  dashboard_bijwerken:
+    name: Dashboard bijwerken
+    icon: mdi:cloud-download
+
+shell_command:
+  # geen template, dus dit draait in een shell
+  huis_sync: >-
+    T=$(sed -n 's/^github_dashboard_token:[[:space:]]*//p' /config/secrets.yaml | tr -d "\"' \r");
+    rm -rf /tmp/huis_sync && mkdir -p /tmp/huis_sync &&
+    curl -fsSL -m 50 -H "Authorization: Bearer $T"
+    https://api.github.com/repos/homedecobali/huis-dashboard/tarball/main
+    | tar -xz -C /tmp/huis_sync --strip-components=1 &&
+    sh /tmp/huis_sync/sync.sh
+
+automation:
+  - id: dashboard_sync
+    alias: Huis-bestanden bijwerken vanaf GitHub
+    mode: single
+    trigger:
+      - trigger: time_pattern
+        minutes: "/5"
+      - trigger: state
+        entity_id: input_button.dashboard_bijwerken
+    action:
+      - action: shell_command.huis_sync
+        response_variable: sync
+        continue_on_error: true
+      - if: "{{ sync is not defined or sync.returncode != 0 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: dashboard_sync
+              title: Huis-bestanden bijwerken mislukt
+              message: "Ophalen van GitHub is mislukt. Kijk in Instellingen → Systeem → Logboeken (shell_command)."
+          - stop: Ophalen mislukt
+      - if: "{{ 'PAKKETTEN_GEWIJZIGD' in sync.stdout }}"
+        then:
+          # reload_all controleert eerst de configuratie en herlaadt alleen als die klopt
+          - action: homeassistant.reload_all
+            continue_on_error: true
+          - action: persistent_notification.create
+            data:
+              notification_id: dashboard_sync
+              title: Pakketten bijgewerkt
+              message: "{{ sync.stdout | replace('PAKKETTEN_GEWIJZIGD','') | trim }}"

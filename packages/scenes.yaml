@@ -1,0 +1,83 @@
+# =====================================================================
+#  Scènes · zelfde namen als in Google Home
+#  Welterusten, Goedemorgen, Licht aan, Licht uit (knoppen bovenaan het dashboard).
+#  Scripts verschijnen later via Nabu Casa ook in Google Home.
+#  Entiteit-ID's gecontroleerd op 17 dec (Smart Life-stekkers via Tuya).
+#  Welterusten (18 dec) maakt Goedemorgen ongedaan: alle lampen, koffiemachine,
+#  airco en beide TV's uit, maar elk apparaat alleen als het echt aan staat
+#  (anders schakelt bijv. de Sonos-route de TV juist aan).
+#  Goedemorgen (18 dec): lamp woonkamer linksonder, eetkamer rechtsonder en
+#  woonkamer rechtsonder aan, koffiemachine aan, airco aan. Geen TV.
+#  Elk apparaat alleen als het nog uit staat: de koffiemachine gaat om 06:00
+#  al vanzelf aan (keuken_koffie.yaml) en wordt dan niet nog eens aangezet.
+# =====================================================================
+
+group:
+  alle_lampen:
+    name: Alle lampen
+    entities:
+      - switch.lamp_woonkamer_linksonder_socket
+      - switch.lamp_woonkamer_linksboven_socket
+      - switch.lamp_woonkamer_rechtsonder_socket    # in december de kerstboom
+      - switch.lamp_woonkamer_rechtsboven_socket
+      - switch.lamp_eetkamer_rechtsonder_socket
+      - switch.lamp_eetkamer_rechtsboven_socket
+
+script:
+  welterusten:
+    alias: Welterusten
+    icon: mdi:weather-night
+    sequence:
+      - repeat:
+          for_each:
+            - switch.lamp_woonkamer_linksonder_socket
+            - switch.lamp_woonkamer_linksboven_socket
+            - switch.lamp_woonkamer_rechtsonder_socket
+            - switch.lamp_woonkamer_rechtsboven_socket
+            - switch.lamp_eetkamer_rechtsonder_socket
+            - switch.lamp_eetkamer_rechtsboven_socket
+            - switch.espresso_volautomaat_power
+            - climate.daikinap74904
+            - media_player.tv_woonkamer
+            - media_player.tv_slaapkamer
+          sequence:
+            - if:
+                - condition: template
+                  value_template: "{{ states(repeat.item) not in ['off', 'unavailable', 'unknown'] }}"
+              then:
+                - action: homeassistant.turn_off
+                  target: { entity_id: "{{ repeat.item }}" }
+
+  goedemorgen:
+    alias: Goedemorgen
+    icon: mdi:weather-sunny
+    sequence:
+      # elk apparaat alleen aanzetten als het nog uit staat
+      - repeat:
+          for_each:
+            - switch.lamp_woonkamer_linksonder_socket
+            - switch.lamp_eetkamer_rechtsonder_socket
+            - switch.lamp_woonkamer_rechtsonder_socket
+            - switch.espresso_volautomaat_power
+            - climate.daikinap74904
+          sequence:
+            - if:
+                - condition: template
+                  value_template: "{{ is_state(repeat.item, 'off') }}"
+              then:
+                - action: homeassistant.turn_on
+                  target: { entity_id: "{{ repeat.item }}" }
+
+  licht_aan:
+    alias: Licht aan
+    icon: mdi:lightbulb-group
+    sequence:
+      - action: switch.turn_on
+        target: { entity_id: group.alle_lampen }
+
+  licht_uit:
+    alias: Licht uit
+    icon: mdi:lightbulb-group-off
+    sequence:
+      - action: switch.turn_off
+        target: { entity_id: group.alle_lampen }
