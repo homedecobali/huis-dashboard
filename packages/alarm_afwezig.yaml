@@ -107,7 +107,12 @@ automation:
                         continue_on_timeout: true
             - if: "{{ states(alarm).startswith('armed') or states(buiten).startswith('armed') }}"
               then:
-                - delay: "00:00:30"
+                # 18 dec: "Invalid session (ExpiredSessionError)" → Verisure-integratie herladen = opnieuw inloggen
+                - action: homeassistant.reload_config_entry
+                  target:
+                    entity_id: "{{ alarm }}"
+                  continue_on_error: true
+                - delay: "00:00:45"
           until: "{{ not (states(alarm).startswith('armed') or states(buiten).startswith('armed')) or repeat.index >= 3 }}"
       - action: persistent_notification.create
         data:

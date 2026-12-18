@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 17:05</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 17:10</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -1255,7 +1255,13 @@ async function alarmCall(doelen,code){
       const data={entity_id:id}; if(code) data.code=code;
       // HA wacht soms tot Verisure klaar is (of het antwoord komt nooit na een herverbinding): na 60 s niet langer wachten
       const r=await Promise.race([send({type:'call_service',domain:'alarm_control_panel',service:dienst,service_data:data}), new Promise(res=>setTimeout(()=>res(null),60000))]);
-      if(r&&r.success===false && !/already_exists/.test(r.error?.message||'')) throw new Error(r.error?.message||'fout');
+      if(r&&r.success===false && /session/i.test(r.error?.message||'')){
+        // Verisure-sessie verlopen (18 dec): integratie herladen (= opnieuw inloggen) en één keer opnieuw proberen
+        await send({type:'call_service',domain:'homeassistant',service:'reload_config_entry',target:{entity_id:id}});
+        await new Promise(res=>setTimeout(res,20000));
+        const r2=await Promise.race([send({type:'call_service',domain:'alarm_control_panel',service:dienst,service_data:data}), new Promise(res=>setTimeout(()=>res(null),60000))]);
+        if(r2&&r2.success===false && !/already_exists/.test(r2.error?.message||'')) throw new Error(r2.error?.message||'fout'); }
+      else if(r&&r.success===false && !/already_exists/.test(r.error?.message||'')) throw new Error(r.error?.message||'fout');
       await wacht(id,doel,150000); }
     const nog=doelen.filter(([id,,doel])=>{ const x=st(id)?.state||''; return doel==='disarmed'?x.startsWith('armed'):x!==doel&&x!=='arming'&&x!=='pending'; });
     if(nog.length) throw new Error('Verisure meldt nog: '+nog.map(([id])=>st(id)?.state).join(', '));
