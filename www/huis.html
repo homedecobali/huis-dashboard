@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 16:25</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 16:30</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -1283,8 +1283,19 @@ function send(m){ return new Promise(r=>{ m.id=mid++; pend[m.id]=r; ws.send(JSON
 function call(domain,service,data,opt){
   if(!S.live){ opt&&opt(); demo(); render(); if(selRoom) openRoom(selRoom); return; }
   setTimeout(()=>{ if(selRoom) openRoom(selRoom); },900);
-  send({type:'call_service',domain,service,service_data:data}).then(()=>{});
+  send({type:'call_service',domain,service,service_data:data}).then(r=>{
+    if(r&&r.success===false){
+      // 18 dec: airco ging niet aan met climate.turn_on → dan de laatste/seizoensstand zetten
+      if(domain==='climate'&&service==='turn_on'){ const e=st(data.entity_id), modi=e?.attributes?.hvac_modes||[], m=new Date().getMonth();
+        const voorkeur=[m>=4&&m<=9?'cool':'heat','heat_cool','auto','heat','cool'].find(x=>modi.includes(x))||'heat';
+        return send({type:'call_service',domain:'climate',service:'set_hvac_mode',service_data:{entity_id:data.entity_id,hvac_mode:voorkeur}})
+          .then(r2=>{ if(r2&&r2.success===false) melding('Lukte niet: '+(r2.error?.message||'fout')); }); }
+      melding('Lukte niet: '+(r.error?.message||'fout')); } });
 }
+function melding(t){ let el=$('toast'); if(!el){ el=document.createElement('div'); el.id='toast';
+    el.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#d9443a;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px Inter;z-index:99;max-width:90vw;box-shadow:0 6px 20px #0006';
+    document.body.appendChild(el); }
+  el.textContent=t; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none',8000); }
 function connect(base,tok){
   try{ ws&&ws.close(); }catch(e){}
   S.base=base.replace(/\/$/,''); const url=S.base.replace(/^http/,'ws')+'/api/websocket';
