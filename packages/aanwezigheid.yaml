@@ -1,8 +1,9 @@
 # =====================================================================
 #  Aanwezigheid · wie is er thuis
 #  - binary_sensor.iemand_thuis: aan zodra minstens één persoon thuis is
-#  - Iedereen 15 min weg → airco, TV slaapkamer en koffiemachine uit, melding
-#    (TV woonkamer en lampen blijven aan, besloten door Rick 18 dec)
+#  - Iedereen 15 min weg → per apparaat instelbaar via het dashboard (blok Vertrek):
+#    standaard airco, TV master bedroom en koffiemachine uit; TV woonkamer en lampen
+#    blijven aan (besloten door Rick 18 dec). Daarna een melding met wat er uit ging.
 #  - Thuiskomst (telefoon herkend): instelbaar via het dashboard
 #    (TV, koffiemachine, lampen bij donker, airco; optioneel alleen als huis leeg was)
 #  - 18 dec: TV bij thuiskomst = NLZiet op SBS6 (script.tv_woonkamer_sbs6,
@@ -21,10 +22,26 @@ template:
         state: "{{ states('zone.home') | int(0) > 0 }}"
 
 input_boolean:
+  # Vertrek-keuzes (zonder 'initial', zodat je keuze een herstart overleeft).
+  # "_laten" = laten aan; standaard uit, dus wordt dat apparaat bij vertrek wel uitgezet.
   afwezig_alles_uit:
-    name: Alles uit als iedereen weg is
+    name: Vertrek · automatisch uitzetten
     icon: mdi:home-export-outline
-    initial: true
+  vertrek_airco_laten:
+    name: Vertrek · airco laten aan
+    icon: mdi:air-conditioner
+  vertrek_koffie_laten:
+    name: Vertrek · koffiemachine laten aan
+    icon: mdi:coffee-maker
+  vertrek_tv_slaap_laten:
+    name: Vertrek · TV master bedroom laten aan
+    icon: mdi:television
+  vertrek_tv_woon_uit:
+    name: Vertrek · TV woonkamer uitzetten
+    icon: mdi:television-off
+  vertrek_lampen_uit:
+    name: Vertrek · lampen uitzetten
+    icon: mdi:lightbulb-group-off
   # Thuiskomst-keuzes (zonder 'initial', zodat je keuze een herstart overleeft)
   thuiskomst_alleen_leeg:
     name: Thuiskomst alleen als huis leeg was
@@ -44,7 +61,7 @@ input_boolean:
 
 automation:
   - id: aanwezigheid_iedereen_weg
-    alias: "Huis · iedereen weg → airco, TV slaapkamer en koffie uit"
+    alias: "Huis · iedereen weg → uitzetten wat bij Vertrek op Ja staat"
     mode: single
     triggers:
       - trigger: state
@@ -57,23 +74,50 @@ automation:
         entity_id: input_boolean.afwezig_alles_uit
         state: "on"
     actions:
-      # 18 dec (Rick): TV woonkamer en lampen blijven aan; airco, TV slaapkamer en koffiemachine uit
-      - action: climate.turn_off
-        target:
-          entity_id: climate.daikinap74904
-        continue_on_error: true
-      - action: media_player.turn_off
-        target:
-          entity_id: media_player.tv_slaapkamer
-        continue_on_error: true
-      - action: switch.turn_off
-        target:
-          entity_id: switch.espresso_volautomaat_power
-        continue_on_error: true
+      # per apparaat instelbaar in het dashboard, blok Vertrek (18 dec)
+      - if: [{ condition: state, entity_id: input_boolean.vertrek_airco_laten, state: "off" }]
+        then:
+          - action: climate.turn_off
+            target: { entity_id: climate.daikinap74904 }
+            continue_on_error: true
+      - if: [{ condition: state, entity_id: input_boolean.vertrek_koffie_laten, state: "off" }]
+        then:
+          - action: switch.turn_off
+            target: { entity_id: switch.espresso_volautomaat_power }
+            continue_on_error: true
+      - if: [{ condition: state, entity_id: input_boolean.vertrek_tv_slaap_laten, state: "off" }]
+        then:
+          - action: media_player.turn_off
+            target: { entity_id: media_player.tv_slaapkamer }
+            continue_on_error: true
+      - if: [{ condition: state, entity_id: input_boolean.vertrek_tv_woon_uit, state: "on" }]
+        then:
+          - action: media_player.turn_off
+            target: { entity_id: media_player.tv_woonkamer }
+            continue_on_error: true
+      - if: [{ condition: state, entity_id: input_boolean.vertrek_lampen_uit, state: "on" }]
+        then:
+          - action: switch.turn_off
+            target:
+              entity_id:
+                - switch.lamp_woonkamer_linksonder_socket
+                - switch.lamp_woonkamer_linksboven_socket
+                - switch.lamp_woonkamer_rechtsonder_socket
+                - switch.lamp_woonkamer_rechtsboven_socket
+                - switch.lamp_eetkamer_rechtsonder_socket
+                - switch.lamp_eetkamer_rechtsboven_socket
+            continue_on_error: true
       - action: persistent_notification.create
         data:
           title: "Huis"
-          message: "Iedereen is weg. Airco, TV slaapkamer en koffiemachine zijn uitgezet (TV woonkamer en lampen blijven aan)."
+          message: >-
+            {% set u = [] %}
+            {% if is_state('input_boolean.vertrek_airco_laten','off') %}{% set u = u + ['airco'] %}{% endif %}
+            {% if is_state('input_boolean.vertrek_koffie_laten','off') %}{% set u = u + ['koffiemachine'] %}{% endif %}
+            {% if is_state('input_boolean.vertrek_tv_slaap_laten','off') %}{% set u = u + ['TV master bedroom'] %}{% endif %}
+            {% if is_state('input_boolean.vertrek_tv_woon_uit','on') %}{% set u = u + ['TV woonkamer'] %}{% endif %}
+            {% if is_state('input_boolean.vertrek_lampen_uit','on') %}{% set u = u + ['lampen'] %}{% endif %}
+            Iedereen is weg. {{ ('Uitgezet: ' ~ u | join(', ') ~ '.') if u else 'Er is niets uitgezet.' }}
 
   - id: aanwezigheid_thuiskomst
     alias: "Huis · thuiskomst (telefoon herkend)"

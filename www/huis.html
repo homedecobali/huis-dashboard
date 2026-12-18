@@ -248,10 +248,10 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 18:05</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 20:40</p>
 </section>
 <section class="wrap pnl p-thk">
-  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst en vertrek</h2></div>
   <div id="thk"></div>
 </section>
 <section class="wrap pnl p-tuin">
@@ -413,6 +413,18 @@ html.dark .al.aan:not(.on){background:#1d3a26;color:#7fdc9a;border-color:#2e6b40
 .thk .row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .thk .row.off>span{opacity:.6}
 .thk b{display:block;font-weight:600} .thk small{color:var(--mute);font-size:13px}
+/* Thuiskomst (links) en vertrek (rechts), compact */
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.kgrid{grid-template-columns:minmax(0,1fr)}}
+.kcol{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--sh-card)}
+.kcol h3{font:700 17px Outfit,Inter,sans-serif;color:var(--pc2);margin:0}
+html.dark .kcol h3{color:color-mix(in srgb,var(--pc) 75%,#fff)}
+.kq{margin:2px 0 6px;font-size:13.5px;color:var(--mute)}
+.kr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.kr.off>span{opacity:.6}
+.kr b{display:block;font-weight:600;font-size:14.5px;line-height:1.25} .kr small{display:block;color:var(--mute);font-size:12.5px;line-height:1.25}
+.tg.sm{min-width:56px;min-height:34px;font-size:14px;padding:0 10px}
+.kcol .thq{margin-top:8px;font-size:14px} .kcol .thsum{margin-top:8px;font-size:13.5px}
 .tuin{display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:10px;margin-top:12px}
 @media(max-width:820px){.tuin{grid-template-columns:1fr}}
 .tuin .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -671,6 +683,13 @@ const CONFIG = {
     {id:'input_boolean.thuiskomst_licht',  name:'Lampen woonkamer aan', sub:'alleen als het donker is'},
     {id:'input_boolean.thuiskomst_airco',  name:'Airco aan',         sub:'op de laatste stand'}
   ],
+  // Vertrek: iedereen 15 min weg (packages/aanwezigheid.yaml). inv:true = helper betekent "laten aan" (standaard dus wel uitzetten)
+  vertrek: { aan:'input_boolean.afwezig_alles_uit', items:[
+    {id:'input_boolean.vertrek_airco_laten',    inv:true, name:'Airco uit',             sub:'Daikin woonkamer', kort:'de airco'},
+    {id:'input_boolean.vertrek_koffie_laten',   inv:true, name:'Koffiemachine uit',     sub:'Siemens EQ.9', kort:'de koffiemachine'},
+    {id:'input_boolean.vertrek_tv_slaap_laten', inv:true, name:'TV master bedroom uit', sub:'LG 55"', kort:'de TV in de master bedroom'},
+    {id:'input_boolean.vertrek_tv_woon_uit',              name:'TV woonkamer uit',      sub:'LG 65"', kort:'de TV woonkamer'},
+    {id:'input_boolean.vertrek_lampen_uit',               name:'Lampen uit',            sub:'woonkamer en eetkamer', kort:'de lampen'} ] },
   aanbellen: { map:'aanbellen' },   // media_dirs-naam uit packages/voordeur.yaml
   lat: 38.08, lon: -0.73,           // Rojales, voor de zonnestand
   netwerk: { thuis:'binary_sensor.iemand_thuis', camOnline:'sensor.camera_s_online',
@@ -761,7 +780,8 @@ function demo(){
   if(!S.ents['person.rick']){ set('person.rick','home',{friendly_name:'Rick'}); set('person.ingrid','home',{friendly_name:'Ingrid'});
     set('sensor.telefoon_rick_geocoded_location','Rojales',{Locality:'Rojales','ISO Country Code':'ES'});
     set('sensor.telefoon_ingrid_geocoded_location','Rojales',{Locality:'Rojales','ISO Country Code':'ES'});
-    CONFIG.thuiskomst.forEach((t,i)=>set(t.id, i<=2?'on':'off',{friendly_name:t.name})); }
+    CONFIG.thuiskomst.forEach((t,i)=>set(t.id, i<=2?'on':'off',{friendly_name:t.name}));
+    set(CONFIG.vertrek.aan,'on',{friendly_name:'Vertrek automatisch'}); CONFIG.vertrek.items.forEach(t=>set(t.id,'off',{friendly_name:t.name})); }
   { const B=CONFIG.buitenlicht; setD(B.auto,'on',{friendly_name:'Buitenlicht automatisch'}); setD(B.uit,'00:00:00',{friendly_name:'Buitenlicht uit om'});
     if(!S.ents[B.sw]){ const n=new Date(), e=sunCalc(n), u=+S.ents[B.uit].state.slice(0,2), aan=(e<B.graden&&n.getHours()>=12)||n.getHours()<u; set(B.sw,aan?'on':'off',{friendly_name:'Buitenlicht'}); }
     const o=S.ents[B.sw].state==='on'; set(B.power,o?748:0); set(B.vandaag,(o?2.9:0).toFixed(2)); set(B.maand,(dagen*4.4).toFixed(1)); set(B.kosten,(dagen*4.4*.17*TAX).toFixed(2)); }
@@ -1104,18 +1124,28 @@ function showView(){ let v=location.hash.slice(1); if(!['advies','config'].inclu
   document.querySelectorAll('.vnav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v)); }
 addEventListener('hashchange',()=>{ showView(); scrollTo(0,0); });
 function thuiskomst(){ const T=CONFIG.thuiskomst, cond=T[0], acts=T.slice(1), ce=st(cond.id), leeg=ce?.state==='on';
+  const zin=l=>l.length>1?l.slice(0,-1).join(', ')+' en '+l.at(-1):l[0];
   const kort=t=>{const n=t.name.replace(/ aan$/,''); return /^TV/.test(n)?'de '+n:'de '+n.charAt(0).toLowerCase()+n.slice(1);};
-  const on=acts.filter(t=>st(t.id)?.state==='on'), lijst=on.map(kort), en=lijst.length>1?lijst.slice(0,-1).join(', ')+' en '+lijst.at(-1):lijst[0];
-  const sum=on.length? `Nu: als jij of Ingrid ${leeg?'in een leeg huis ':''}thuiskomt, ${on.length>1?'gaan':'gaat'} ${en} aan${on.some(t=>t.id.endsWith('_licht'))?' (de lampen alleen als het donker is)':''}.` : 'Nu: er staat niets aan, dus bij thuiskomst gebeurt er niets.';
-  $('thk').innerHTML=`<p style="margin:8px 0 0;font-size:15px">Als jij of Ingrid thuiskomt, gaat dit automatisch aan:</p>
-   <div class="thk">${acts.map(t=>{const e=st(t.id),o=e?.state==='on';
-     return `<div class="row${o?'':' off'}"><span><b>${esc(t.name.replace(/ aan$/,''))}</b><small>${esc(t.sub)}</small></span><button class="tg${o?' on':''}" data-ib="${esc(t.id)}" ${e?'':'disabled'}>${o?'Aan':'Uit'}</button></div>`}).join('')}</div>
-   <div class="thq"><span>Ook als de ander al thuis is?</span><span class="seg"><button data-c="off" class="${leeg?'':'on'}">Ja</button><button data-c="on" class="${leeg?'on':''}">Nee</button></span></div>
-   <div class="thsum">${esc(sum)}</div>`;
+  const on=acts.filter(t=>st(t.id)?.state==='on');
+  const sum=on.length? `Nu: als jij of Ingrid ${leeg?'in een leeg huis ':''}thuiskomt, ${on.length>1?'gaan':'gaat'} ${zin(on.map(kort))} aan${on.some(t=>t.id.endsWith('_licht'))?' (de lampen alleen als het donker is)':''}.` : 'Nu: er staat niets aan, dus bij thuiskomst gebeurt er niets.';
+  // Vertrek: iedereen 15 min weg (packages/aanwezigheid.yaml). inv = de helper betekent "laten aan", dus Ja = helper uit
+  const V=CONFIG.vertrek, vm=st(V.aan), vOn=vm?.state==='on', vJa=t=>{ const e=st(t.id); return !!e&&(t.inv?e.state!=='on':e.state==='on'); };
+  const vUit=V.items.filter(vJa);
+  const vsum=!vm?'Nog niet gekoppeld.':!vOn?'Nu: automatisch staat uit, dus bij vertrek gebeurt er niets.':vUit.length?`Nu: als iedereen 15 minuten weg is, ${vUit.length>1?'gaan':'gaat'} ${zin(vUit.map(t=>t.kort))} uit.`:'Nu: er staat niets op Ja, dus bij vertrek gebeurt er niets.';
+  const row=(name,sub,o,attr,dis,ja)=>`<div class="kr${o?'':' off'}"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span><button class="tg sm${o?' on':''}" ${attr} ${dis?'disabled':''}>${o?(ja?'Ja':'Aan'):(ja?'Nee':'Uit')}</button></div>`;
+  $('thk').innerHTML=`<div class="kgrid">
+   <div class="kcol"><h3>Thuiskomst</h3><p class="kq">Als jij of Ingrid thuiskomt, gaat dit aan:</p>
+     ${acts.map(t=>{const e=st(t.id); return row(t.name.replace(/ aan$/,''),t.sub,e?.state==='on',`data-ib="${esc(t.id)}"`,!e,false);}).join('')}
+     <div class="thq"><span>Ook als de ander al thuis is?</span><span class="seg"><button data-c="off" class="${leeg?'':'on'}">Ja</button><button data-c="on" class="${leeg?'on':''}">Nee</button></span></div>
+     <div class="thsum">${esc(sum)}</div></div>
+   <div class="kcol"><h3>Vertrek</h3><p class="kq">Als iedereen 15 minuten weg is:</p>
+     ${row('Automatisch','aan = bij vertrek uitzetten wat op Ja staat',vOn,`data-vb="${esc(V.aan)}"`,!vm,false)}
+     ${V.items.map(t=>row(t.name,t.sub,vJa(t),`data-vb="${esc(t.id)}"`,!st(t.id)||!vOn,true)).join('')}
+     <div class="thsum">${esc(vsum)}</div></div></div>`;
   $('thk').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ if(!ce||(b.dataset.c==='on')===leeg) return;
     call('input_boolean','toggle',{entity_id:cond.id},()=>{ce.state=leeg?'off':'on'}); setTimeout(thuiskomst,50); });
-  $('thk').querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>{ const e=st(b.dataset.ib); if(!e) return;
-    call('input_boolean','toggle',{entity_id:b.dataset.ib},()=>{e.state=e.state==='on'?'off':'on'}); setTimeout(thuiskomst,50); }); }
+  $('thk').querySelectorAll('[data-ib],[data-vb]').forEach(b=>b.onclick=()=>{ const id=b.dataset.ib||b.dataset.vb, e=st(id); if(!e) return;
+    call('input_boolean','toggle',{entity_id:id},()=>{e.state=e.state==='on'?'off':'on'}); setTimeout(thuiskomst,50); }); }
 async function gallery(){ let items=[];
   if(S.live){ try{ const r=await send({type:'media_source/browse_media',media_content_id:`media-source://media_source/${CONFIG.aanbellen.map}/.`});
       items=(r.result?.children||[]).map(c=>c.title).filter(t=>/\.jpe?g$/i.test(t)).sort().reverse().slice(0,10)
