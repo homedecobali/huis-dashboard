@@ -904,15 +904,15 @@ function drawHouse(){
 const P3 = {
   pool: [133,611,433,763],   // zwembad 8 × 4 m, plek uit het buitenplan
   // plek van de kamernaam (planeenheden, 37,7 per meter)
-  lab: {slp1:[100,78], keuk:[258,112], hal:[367,178], eet:[478,104], toil:[74,186], woon:[130,330], kast:[452,256], kant:[476,350]},
+  lab: {slp1:[100,78], keuk:[258,112], hal:[367,178], eet:[478,104], toil:[112,186], woon:[130,330], kast:[452,256], kant:[476,350]},
   // muren op borsthoogte: [x1,y1,x2,y2, buitenmuur]. Open ruimte (keuken, hal, eetkamer, woonkamer) heeft geen muren.
   muren: [[22,10,178,10,1],[178,10,178,25,1],[178,25,405,25,1],[405,10,405,25,1],[405,10,565,10,1],[565,10,565,418,1],
     [375,418,565,418,1],[178,395,375,395,1],[178,395,178,418,1],[22,418,178,418,1],[22,10,22,418,1],[375,395,375,418,1],
-    [22,153,178,153,0],[178,25,178,208,0],[125,153,125,208,0],[22,208,178,208,0],[375,205,375,395,0],[375,205,565,205,0],[375,296,565,296,0]],
+    [22,153,178,153,0],[178,25,178,208,0],[22,208,178,208,0],[375,205,375,395,0],[375,205,565,205,0],[375,296,565,296,0]],
   // meubels alleen voor de sfeer: [x1,y1,x2,y2,hoogte,kleur]  >>> AANPASSEN waar ze echt staan (of leeg laten) <<<
   meubels: [[182,29,326,48,14,'#efe6d8'],[222,116,292,140,14,'#efe6d8'],[445,78,525,128,11,'#c9a27a'],
     [236,252,262,352,12,'#8fa3ba'],[150,282,200,322,6,'#c9a27a'],[470,318,558,396,10,'#f3efe8'],
-    [500,211,558,240,10,'#ffffff'],[28,15,172,33,20,'#e9dcc8'],[28,158,52,180,14,'#ffffff'],[56,158,80,180,14,'#ffffff']]
+    [500,211,558,240,10,'#ffffff'],[28,15,172,33,20,'#e9dcc8'],[27,157,51,179,14,'#ffffff'],[27,182,51,204,14,'#ffffff']]
 };
 let planView = (()=>{ const v=store.get('huis_plan'); return v==='2d'||v==='3d' ? v : (matchMedia('(min-width:701px)').matches ? '3d' : '2d'); })();
 function setPlanView(v, teken){ planView=v; store.set('huis_plan',v); $('house')?.classList.toggle('v3', v==='3d');
