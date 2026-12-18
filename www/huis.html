@@ -924,8 +924,8 @@ setPlanView(planView,false);
 function draw3D(){
   const el3=$('hs3'); if(!el3) return;
   const compact=matchMedia('(max-width:700px)').matches, night=sunElev(new Date())<0;
-  const A=0, CA=Math.cos(A), SA=Math.sin(A), T=.62, H=26, TH=7;   // 18 dec (Rick): recht van voren, niet gedraaid, zodat het huis overal even breed is (zoals 2D)
-  const P=(x,y,z)=>[x*CA-y*SA,(y*CA+x*SA)*T-(z||0)];
+  const SK=.32, CA=1, SA=.3, T=.6, H=26, TH=7;   // 18 dec (Rick): schuin van rechtsvoor, maar niet gedraaid: boven- en onderkant even breed (zoals 2D)
+  const P=(x,y,z)=>[x-(y-214)*SK,y*T-(z||0)];   // scheve projectie: diepte loopt schuin naar rechtsboven
   const S2=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   const Q=(poly,z)=>S2(poly.map(([x,y])=>P(x,y,z)));
   const rect=(x1,y1,x2,y2)=>[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];

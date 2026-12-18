@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buitenplan en camera&#39;s</title>
+<!-- HA-versie (/local/buiten.html): vaste cameraposities uit het buitenplan-artifact, stand 17 dec 2026 (Entree erbij). Geen bewerken, geen artifact-database. -->
+<!-- 18 dec: volgt de dag/nacht-keuze van het dashboard (localStorage huis_modus); waskamer langgerekt zoals in het dashboard. -->
+<script>try{if(localStorage.getItem("huis_modus")==="nacht")document.documentElement.classList.add("dark")}catch(e){}</script>
+<meta name="claude:search" content="Plattegrond van een woning met tuin, zwembad en straat, met beveiligingscamera's en hun kijkhoek erop. Lagen voor luchtfoto en perceelgrens zijn los aan te zetten, standaard uit. Daaronder de camerabeelden in tegels. Warme lichte kleuren, vergelijkbaar met een smart-home-paneel.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fdf7ec;--bg2:#fff8ee;--card:#ffffff;--line:#ecdcc2;--ink:#1f3447;--mute:#6b7c8f;--warm:#f08a3c;--teal:#16a394;--red:#e5533d;--sea:#1d9bd1;--sun:#ffc23c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,#fff3d6 0,#fdf7ec 260px);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{max-width:1240px;margin:0 auto;padding:18px 16px 8px}
+header h1{font-size:clamp(26px,4vw,40px);font-weight:800;color:#b4471d}
+.mute{color:var(--mute)}
+.wrap{max-width:1240px;margin:0 auto;padding:8px 16px 16px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.plan{order:-1;position:static!important}}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px #c9a46a22;border:1px solid var(--line)}
+.card h2{font-size:19px;margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:8px 14px}
+.btn.on{border-color:var(--warm);color:var(--warm)}
+.pri{background:var(--warm);color:#fff;border:0;font-weight:600}
+.ok2{background:var(--teal);color:#fff;border:0;font-weight:600}
+.cam{display:flex;align-items:center;gap:10px;background:var(--bg2);border:2px solid transparent;border-radius:12px;padding:10px 12px;min-height:52px;width:100%;text-align:left;margin-top:8px}
+.cam.on{border-color:var(--warm)}
+.cam .d{flex:none;width:14px;height:14px;border-radius:50%;background:#c9cfd6}
+.cam.placed .d{background:var(--sun)} .cam.ok .d{background:var(--teal)}
+.cam b{display:block;font-weight:600} .cam span{font-size:13px;color:var(--mute)}
+input[type=text]{flex:1;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+label.sl{display:block;font-size:14px;margin-top:10px}
+label.sl span{float:right;color:var(--warm);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--warm);min-height:32px}
+.plan{background:var(--card);border-radius:18px;padding:10px;border:1px solid var(--line);box-shadow:0 2px 10px #c9a46a22;position:sticky;top:8px}
+.plan svg{width:100%;height:auto;max-height:64vh;display:block;border-radius:12px;background:#cfe3b0;touch-action:manipulation;cursor:default}
+.rname{font:700 20px Inter;fill:#b4471d;letter-spacing:.3px;paint-order:stroke;stroke:#fffaf0;stroke-width:5px;pointer-events:none}
+.oname{font:700 24px Inter;fill:#fff;paint-order:stroke;stroke:#5a5f66;stroke-width:5px;pointer-events:none}
+.clab{font:700 20px Inter;fill:#1f3447;paint-order:stroke;stroke:#fffaf0;stroke-width:5px;pointer-events:none}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+[hidden]{display:none!important}
+.seg{display:flex;flex-direction:column;gap:6px}
+.seg button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg2);text-align:left;padding:8px 12px;font-weight:600;display:flex;align-items:center;gap:10px}
+.seg .sw{flex:none;width:38px;height:22px;border-radius:99px;background:#d9443a;position:relative;transition:background .2s}
+.seg .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.seg button[aria-pressed=true]{border-color:#2e9e4f;background:#eaf6ec;color:#21703a}
+.seg button[aria-pressed=true] .sw{background:#2e9e4f} .seg button[aria-pressed=true] .sw::after{left:19px}
+.ctlbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 14px;align-items:end;padding:10px 4px 2px;border-top:1px solid var(--line);margin-top:8px}
+.ctlbar label.sl{margin-top:4px}
+.ctlbar .row{margin-top:6px!important;justify-content:flex-end;grid-column:1/-1}
+.terug{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:#b4471d;font-weight:600;text-decoration:none}
+/* ===== Nachtstand (zelfde kleuren als het dashboard) ===== */
+html.dark{color-scheme:dark;--bg:#121820;--bg2:#161e29;--card:#1f2935;--line:#334155;--ink:#e6edf5;--mute:#9aaabb}
+html.dark body{background:linear-gradient(180deg,#1b2431 0,#121820 260px)}
+html.dark header h1,html.dark .terug{color:#f39a52}
+html.dark .card,html.dark .plan{box-shadow:0 8px 18px -8px #000000b0}
+html.dark .plan svg{filter:brightness(.8)}
+html.dark .seg button[aria-pressed=true]{background:#1d3a26;color:#7fdc9a;border-color:#2e6b40}
+html.dark .pnl{background:color-mix(in srgb,#2f7fd6 13%,#121820)!important;border-color:color-mix(in srgb,#2f7fd6 40%,#121820)!important}
+html.dark .pt h2{color:color-mix(in srgb,#2f7fd6 75%,#fff)!important}
+html.dark .ct{box-shadow:0 6px 14px -6px #000a}
+html.dark .ct img,html.dark .ct .ph{background:#2a3442}
+html.dark .ct .n a{color:#8fbaf0!important}
+</style>
+</head>
+<body>
+<header>
+  <a href="/local/huis.html" class="terug">← Terug naar het dashboard</a>
+  <h1>Buitenplan en camera's</h1>
+  <div class="mute">Calle Rubí 7. De plattegrond van het dashboard met je camera's en hun kijkhoek. Daaronder de camerabeelden.</div>
+</header>
+<div class="wrap">
+  <section>
+    <div class="card">
+      <h2>Lagen</h2><div class="mute" style="font-size:14px;margin-bottom:8px">Zet elke laag los aan of uit.</div>
+      <div class="seg" aria-label="Lagen aan en uit">
+        <button data-l="p" aria-pressed="true"><span class="sw"></span>Plattegrond</button>
+        <button data-l="c" aria-pressed="true"><span class="sw"></span>Camera's</button>
+        <button data-l="s" aria-pressed="false"><span class="sw"></span>Satelliet</button>
+        <button data-l="g" aria-pressed="false"><span class="sw"></span>Perceelgrens</button>
+      </div>
+      <label class="sl" id="opWrap" hidden>Doorzichtigheid plattegrond <span id="vOp">60%</span><input type="range" id="op" min="0" max="100" value="60" aria-label="Doorzichtigheid plattegrond"></label>
+    </div>
+    <div class="card">
+      <h2>Camera's</h2>
+      <div class="row" hidden><button class="btn pri" id="wizBtn">Camera's één voor één plaatsen</button></div>
+      <div class="note" id="wizHelp" hidden></div>
+      <div id="camList"></div>
+      <div class="note" id="camHelp">Tik op een camera om hem op de plattegrond aan te wijzen.</div>
+    </div>
+    <div class="card" hidden>
+      <h2>Perceelgrens</h2>
+      <div class="mute" style="font-size:14px" id="perInfo">Nu een schatting uit de luchtfoto (stippellijn).</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="perBtn">Hoekpunten markeren</button>
+        <button class="btn" id="perUndo" hidden>Laatste punt weg</button>
+        <button class="btn ok2" id="perOk" hidden>Grens opslaan</button>
+      </div>
+      <div class="note" id="perHelp" hidden>Tik de hoeken van je perceel één voor één aan, rondom. Minimaal 3 punten.</div>
+    </div>
+    <p class="note" id="saveNote">Vaste cameraposities. Aanpassen gaat in het buitenplan-artifact.</p>
+  </section>
+  <section class="plan" id="planBox">
+    <svg id="sv" viewBox="-230 -440 1020 1300" role="img" aria-label="Plattegrond met tuin, zwembad en camera's"></svg>
+    <div id="camCtl" class="ctlbar" hidden>
+        <label class="sl">Naam<input type="text" id="camRen" placeholder="Bijv. Voordeur, Oprit, Tuin" aria-label="Naam camera" style="display:block;width:100%;margin-top:4px"></label>
+        <label class="sl">Richting <span id="vDir">0°</span><input type="range" id="dir" min="0" max="359" value="180" aria-label="Richting"></label>
+        <label class="sl">Kijkhoek <span id="vFov">90°</span><input type="range" id="fov" min="30" max="180" value="90" aria-label="Kijkhoek"></label>
+        <label class="sl">Bereik <span id="vRng">10 m</span><input type="range" id="rng" min="3" max="25" value="10" aria-label="Bereik in meters"></label>
+        <div class="row" style="margin-top:10px"><button class="btn" id="camDel">Verwijderen</button><button class="btn" id="camClose">Sluiten</button><button class="btn ok2" id="camOk">Bevestig camera</button></div>
+      </div>
+    <div class="note" id="fotoNote" hidden>Luchtfoto: Google, Airbus (2026), gedraaid zodat de straat boven ligt. Schaal ongeveer.</div>
+  </section>
+</div>
+
+<style>
+.pnl{max-width:1208px;margin:0 auto 40px;border-radius:20px;padding:14px 16px 16px;background:#e7f0fb;border:1px solid #bcd3f0}
+@media(max-width:1240px){.pnl{margin:0 16px 40px}}
+.pt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:44px;margin:0 0 14px;padding:0 0 10px;border-bottom:2px solid #2f7fd6}
+.pt .ti{flex:none;width:36px;height:36px;border-radius:11px;background:#2f7fd6;display:grid;place-items:center}
+.pt .ti svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pt h2{font-size:clamp(19px,2.2vw,22px);color:#1d5fa8}
+.pt .sub{font-size:14px;color:var(--mute)}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+@media(max-width:600px){.cams{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ct .n{font-size:13px;padding:6px 8px}}
+.ct{cursor:pointer;background:var(--card);border-radius:14px;overflow:hidden;border:2px solid transparent;padding:0;text-align:left;display:block;width:100%;box-shadow:0 1px 6px #2f7fd622}
+.ct.on{border-color:#2f7fd6}
+.ct img,.ct .ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#dfe6ee}
+.ct .ph{display:grid;place-items:center;color:var(--mute);font-size:14px}
+.ct .n{padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ct .n a{color:#1d5fa8;font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+</style>
+<section class="pnl" aria-label="Camerabeelden">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5zM1 5h15v14H1z"/></svg></span><h2>Camerabeelden</h2><span class="sub" id="liveSub">tik op een beeld om de camera op de plattegrond te zien</span></div>
+  <div class="cams" id="camTiles"></div>
+  <div class="note" id="liveNote"></div>
+</section>
+
+<script>
+{
+const M=37.7; // planeenheden per meter
+const ROOMS=[
+ {name:'Kleedkamer',r:[22,10,156,143]},{name:'Keuken',r:[178,25,152,185]},{name:'Hal',r:[330,25,75,130]},
+ {name:'Eetkamer',r:[405,10,160,192],lamps:[[544,184],[419,27]]},{name:'Waskamer',r:[22,155,156,50]},
+ {name:'Woonkamer',r:[22,208,353,210],parts:[[22,208,156,210],[178,208,197,187]],poly:[[22,208],[375,208],[375,395],[178,395],[178,418],[22,418]],lamps:[[39,392],[39,228],[358,371],[358,233]]},
+ {name:'Badkamer',r:[375,208,190,87]},{name:'Master bedroom',r:[375,298,190,120]}];
+// apparaten zoals op het dashboard (planeenheden)
+const DEV=[['coffee',191,51],['fridge',316,83],['snow',191,172],['zap',396,45],['thermo',396,117],['tv',39,297],['speaker',39,315],['tv',392,360],['drop',628,450],['garden',632,50],['wash',39,168],['dryer',39,192]];
+const ICONS={
+ lamp:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z',
+ tv:'M3 5h18v12H3zM8 21h8M12 17v4', speaker:'M2 9h20v6H2zM6 12h.01M10 12h.01M14 12h.01M18 12h.01',
+ snow:'M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2',
+ thermo:'M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0zM11.5 9v6', zap:'M13 2L3 14h9l-1 8 10-12h-9z',
+ fridge:'M6 2h12v20H6zM6 10h12M9 5v2M9 13v3',
+ coffee:'M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2',
+ drop:'M12 2.7l5.7 5.7a8 8 0 1 1-11.3 0z', garden:'M12 10v12M8.5 22h7M8 6h8l-1.5 4h-5zM12 2v4',
+ wash:'M4 2h16v20H4zM4 6h16M7.5 4h.01M12 9a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM9.5 14.5c1.2-1 3.8 1 5 0',
+ dryer:'M4 2h16v20H4zM4 6h16M7.5 4h.01M12 9a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM10 12.5c1 1 1 2 0 3M14 12.5c1 1 1 2 0 3'};
+const icon=(k,cx,cy,col)=>`<path d="${ICONS[k]}" transform="translate(${cx-8.4},${cy-8.4}) scale(.7)" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+const CAMNAMES=['Voordeur','Straat','Terras voorzijde','Parkeerplek','Tuin terras','Tuin zwembad','Entree'];
+const BLOCKS=ROOMS.flatMap(r=>r.parts||[r.r]); // muren blokkeren zicht
+const PER0=[[-107,-106],[628,-106],[628,809],[-107,809]]; // schatting
+const POOL=[133,611,300,152];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L={p:true,c:true,s:false,g:false}; try{Object.assign(L,JSON.parse(localStorage.getItem('hdb_buiten_lagen2')||'{}'))}catch(e){}
+let db=null, per=null, perEdit=null, cams={}, sel=null, hl=null, wiz=false, wizWait=false;
+const LS='hdb_buiten_v1';
+cams={cam_voordeur:{name:'Voordeur',x:321,y:9,dir:6,fov:70,rng:3,ok:true},
+ cam_straat:{name:'Straat',x:572,y:-90,dir:294,fov:45,rng:15,ok:true,lab:'left'},
+ cam_terras_voorzijde:{name:'Terras voorzijde',x:612,y:-90,dir:226,fov:89,rng:17,ok:true},
+ cam_parkeerplek:{name:'Parkeerplek',x:-87,y:-92,dir:156,fov:52,rng:10,ok:true},
+ cam_tuin_terras:{name:'Tuin terras',x:-92,y:794,dir:46,fov:90,rng:11,ok:true},
+ cam_tuin_zwembad:{name:'Tuin zwembad',x:610,y:788,dir:316,fov:90,rng:12,ok:true},
+ cam_entree:{name:'Entree',x:548,y:2,dir:293,fov:49,rng:10,ok:true}}; // vast, stand 17 dec 2026
+const local=()=>{};
+
+function hitRect(ox,oy,dx,dy,[x,y,w,h]){
+  let t0=0,t1=1e9;
+  for(const [o,d,a,b] of [[ox,dx,x,x+w],[oy,dy,y,y+h]]){
+    if(Math.abs(d)<1e-9){ if(o<a||o>b) return null; continue; }
+    let ta=(a-o)/d, tb=(b-o)/d; if(ta>tb)[ta,tb]=[tb,ta]; t0=Math.max(t0,ta); t1=Math.min(t1,tb); if(t0>t1) return null; }
+  return t0>0.5?t0:null; }
+function inside(px,py){ return BLOCKS.some(([x,y,w,h])=>px>x&&px<x+w&&py>y&&py<y+h); }
+function cone(c){ const R=c.rng*M, n=Math.max(12,Math.round(c.fov/2)), pts=[[c.x,c.y]];
+  const ins=inside(c.x,c.y);
+  for(let i=0;i<=n;i++){ const a=(c.dir-90-c.fov/2+c.fov*i/n)*Math.PI/180, dx=Math.cos(a), dy=Math.sin(a);
+    let t=R; if(!ins) for(const b of BLOCKS){ const h=hitRect(c.x,c.y,dx,dy,b); if(h!=null&&h<t) t=h; }
+    pts.push([c.x+dx*t,c.y+dy*t]); }
+  return pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '); }
+
+// plattegrond in de stijl van het dashboard
+function house(){
+  let s='';
+  s+=`<rect x="${POOL[0]}" y="${POOL[1]}" width="${POOL[2]}" height="${POOL[3]}" rx="10" fill="#2bb8ea" stroke="#fff" stroke-width="4"/><rect x="${POOL[0]+12}" y="${POOL[1]+12}" width="${POOL[2]-24}" height="${POOL[3]-24}" rx="6" fill="#6fd3f5" opacity=".6"/>`;
+  s+=`<rect x="-6" y="-6" width="582" height="432" fill="#f6e7c6" rx="4"/>`;
+  const pts=[...ROOMS.flatMap(r=>r.lamps||[]),...DEV.map(d=>[d[1],d[2]])];
+  ROOMS.forEach(r=>{ const[x,y,w,h]=r.r;
+    const shape=(fill,extra)=> r.poly?`<polygon points="${r.poly.map(p=>p.join(',')).join(' ')}" fill="${fill}" ${extra}/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+    s+=shape('#fff6e3','opacity=".9"')+shape('none','stroke="#d9824a" stroke-width="5" style="filter:drop-shadow(0 2px 2px #6b4a2a50)"'); });
+  // open ruimte: keuken, hal, eetkamer en woonkamer zijn één geheel
+  s+=`<rect x="330" y="155" width="75" height="53" fill="#fff6e3"/>`;
+  [[330,30,330,205],[405,30,405,199],[334,155,401,155],[182,209,371,209]].forEach(([a,b,c,d])=>{
+    s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#fff6e3" stroke-width="7"/><line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#d9824a" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"/>`; });
+  // lampen en apparaten (grijs: hier alleen ter oriëntatie)
+  ROOMS.forEach(r=>(r.lamps||[]).forEach(([lx,ly])=>{ s+=`<circle cx="${lx}" cy="${ly}" r="14" fill="#c9cfd6" stroke="#fff" stroke-width="2"/>`+icon('lamp',lx,ly,'#fff'); }));
+  DEV.forEach(([k,dx,dy])=>{ s+=`<circle cx="${dx}" cy="${dy}" r="14" fill="#4b5d72" stroke="#fff" stroke-width="2"/>`+icon(k,dx,dy,'#fff'); });
+  return {s,pts}; }
+function labels(pts){
+  let s='';
+  ROOMS.forEach(r=>{ const[x,y,w]=r.r, lw=r.name.length*12+6, bh=26;
+    const hit=(x0,y0)=>pts.filter(([a,b])=>a+15>x0&&a-15<x0+lw&&b+15>y0&&b-15<y0+bh);
+    let tx=x+8, an='start', dy=0; const hh=hit(x+8,y);
+    if(hh.length){ const nx=Math.max(...hh.map(([a])=>a+19));
+      if(nx+lw<=x+w && !hit(nx,y).length) tx=nx;
+      else if(w-16>=lw && !hit(x+w-8-lw,y).length){ tx=x+w-8; an='end'; }
+      else dy=Math.max(...hh.map(([a,b])=>b+17-y)); }
+    s+=`<text x="${tx}" y="${y+24+dy}" text-anchor="${an}" class="rname">${esc(r.name)}</text>`; });
+  s+=`<text x="${POOL[0]+14}" y="${POOL[1]+36}" class="rname">Zwembad</text>`;
+  return s; }
+
+function draw(){
+  const foto=L.s, op=foto?$('op').value/100:1; let s='';
+  s+=`<rect x="-1500" y="-1500" width="4000" height="4000" fill="#cfe3b0"/>`;
+  s+=`<rect x="-1500" y="-1500" width="4000" height="1360" fill="#b9bcbd"/><rect x="-1500" y="-140" width="4000" height="34" fill="#f1e5cd"/>`;
+  s+=`<line x1="-1500" y1="-257" x2="2500" y2="-257" stroke="#ffffff" stroke-width="5" stroke-dasharray="40 30"/>`;
+  s+=`<text x="-120" y="-160" class="oname">Calle Rubí</text>`;
+  if(foto) s+=`<image href="luchtfoto.jpg" x="-249.43" y="-405.71" width="1040" height="1300" preserveAspectRatio="none"/>`;
+  const P=per||PER0;
+  if(L.p){ const h=house(); s+=`<g opacity="${op}">${h.s}</g>`+labels(h.pts); }
+  if(L.g||perEdit) s+=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#e5533d" stroke-width="5" ${per?'':'stroke-dasharray="18 12"'}/>`;
+  if(perEdit){ s+=`<polyline points="${perEdit.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#e5533d" stroke-width="5"/>`;
+    perEdit.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="12" fill="#e5533d" stroke="#fff" stroke-width="3"/><text x="${p[0]+16}" y="${p[1]-10}" class="clab">${i+1}</text>`); }
+  if(L.c) Object.entries(cams).forEach(([id,c])=>{ if(c.x==null) return; const on=sel===id||(hl&&String(c.name).toLowerCase()===hl);
+    const col=c.ok?'#2f7fd6':'#ffb020';
+    s+=`<polygon points="${cone(c)}" fill="${col}" fill-opacity="${on?.38:.18}" stroke="${col}" stroke-width="${on?3:2}"/>`;
+    s+=`<g><circle cx="${c.x}" cy="${c.y}" r="${on?20:16}" fill="${col}" stroke="${on?'#1f3447':'#fff'}" stroke-width="4"/>`;
+    s+=`<path d="M3 7h11v10H3zM14 10l7-3v10l-7-3z" transform="translate(${c.x-14},${c.y-14}) scale(1.17)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s+= c.lab==='left'?`<text x="${c.x-24}" y="${c.y+6}" text-anchor="end" class="clab">${esc(c.name)}</text></g>`:`<text x="${c.x+24}" y="${c.y+6}" class="clab">${esc(c.name)}</text></g>`; });
+  s+=`<g transform="translate(${L.s?740:620},${L.s?-370:-150}) rotate(-60.4)"><circle r="34" fill="#fff" opacity=".9" stroke="#ecdcc2" stroke-width="2"/><path d="M0 -26 L9 6 L0 0 L-9 6Z" fill="#e5533d"/><text y="24" text-anchor="middle" style="font:700 16px Inter;fill:#1f3447">N</text></g>`;
+  s+=`<g transform="translate(${L.s?-200:-130},${L.s?830:830})"><rect x="-6" y="-28" width="${5*M+60}" height="40" rx="6" fill="#fff" opacity=".9"/><line x1="0" y1="0" x2="${5*M}" y2="0" stroke="#1f3447" stroke-width="5"/><text x="${5*M+10}" y="7" style="font:600 18px Inter;fill:#1f3447">5 m</text></g>`;
+  const sv=$('sv'); sv.setAttribute('viewBox',L.s?'-230 -440 1020 1300':'-150 -200 820 1050'); sv.innerHTML=s;
+}
+function list(){
+  let h=''; Object.entries(cams).forEach(([id,c])=>{ const cls=(hl===String(c.name).toLowerCase()?' on':'')+' ok';
+    h+=`<button class="cam${cls}" data-id="${esc(id)}"><span class="d"></span><span><b>${esc(c.name)}</b><span>${c.fov}° · ${c.rng} m</span></span></button>`; });
+  $('camList').innerHTML=h; const c=sel&&cams[sel]; $('camCtl').hidden=!c;
+  if(c){ $('dir').value=c.dir; $('fov').value=c.fov; $('rng').value=c.rng; if(document.activeElement!==$('camRen')) $('camRen').value=c.name; vals(); }
+  wizUI();
+  $('perInfo').textContent= per?`Gemarkeerd met ${per.length} punten.`:'Nu een schatting uit de luchtfoto (stippellijn).';
+}
+function vals(){ $('vDir').textContent=$('dir').value+'°'; $('vFov').textContent=$('fov').value+'°'; $('vRng').textContent=$('rng').value+' m'; $('vOp').textContent=$('op').value+'%'; }
+function render(){ draw(); list(); tiles(); }
+function saveCam(id){ local(); if(!db) return; const c=cams[id];
+  db.doc('cameras/'+id).set({lab:c.lab||null,name:c.name,x:c.x??null,y:c.y??null,dir:+c.dir,fov:+c.fov,rng:+c.rng,ok:!!c.ok,at:new Date().toISOString()})
+    .then(()=>note('Opgeslagen.')).catch(()=>note('Opslaan mislukt, staat wel in deze browser.')); }
+function note(t){ $('saveNote').textContent=t; }
+function pt(ev){ const sv=$('sv'), p=sv.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; const q=p.matrixTransform(sv.getScreenCTM().inverse()); return [Math.round(q.x),Math.round(q.y)]; }
+
+$('sv').addEventListener('click',ev=>{ return; const [x,y]=pt(ev);
+  if(perEdit){ perEdit.push([x,y]); $('perOk').disabled=perEdit.length<3; draw(); return; }
+  if(wiz&&wizWait){ const open=nextOpen();
+    if(open){ Object.assign(cams[open],{x,y,ok:false}); sel=open; wizWait=false; saveCam(open); render(); return; }
+    const n=Object.keys(cams).length+1, id='cam_'+Date.now().toString(36);
+    cams[id]={name:'Camera '+n,x,y,dir:180,fov:90,rng:10,ok:false}; sel=id; wizWait=false; saveCam(id); render(); $('camRen').focus(); $('camRen').select(); return; }
+  if(sel){ Object.assign(cams[sel],{x,y,ok:false}); saveCam(sel); render(); } });
+$('camList').addEventListener('click',ev=>{ const b=ev.target.closest('.cam'); if(!b) return; const k=String(cams[b.dataset.id].name).toLowerCase(); hl=hl===k?null:k; sel=null; if(!L.c) setL('c',true); else render(); });
+function nextOpen(){ return Object.keys(cams).find(k=>cams[k].x==null); }
+function wizUI(){ const op=nextOpen();
+  $('wizBtn').textContent=wiz?'Klaar met plaatsen':(op?'Camera\'s één voor één plaatsen':'+ Camera toevoegen'); $('wizBtn').classList.toggle('pri',!wiz);
+  $('wizHelp').hidden=!wiz; $('wizHelp').textContent= wizWait?(op?`Tik op de plattegrond waar "${cams[op].name}" hangt.`:`Alle camera's staan. Tik op een plek voor een extra camera, of kies "Klaar met plaatsen".`):'Geef hem een naam, richt hem met de schuifjes en kies "Bevestig camera".'; }
+$('wizBtn').addEventListener('click',()=>{ if(!L.c) setL('c',true); wiz=!wiz; wizWait=wiz; if(wiz){ sel=null; perEdit=null; } wizUI(); render(); });
+$('camRen').addEventListener('input',()=>{ if(sel){ cams[sel].name=$('camRen').value||'Camera'; draw(); } });
+$('camRen').addEventListener('change',()=>{ if(sel){ saveCam(sel); list(); tiles(); } });
+['dir','fov','rng'].forEach(k=>$(k).addEventListener('input',()=>{ vals(); if(sel){ cams[sel][k]=+$(k).value; cams[sel].ok=false; draw(); list(); } }));
+['dir','fov','rng'].forEach(k=>$(k).addEventListener('change',()=>{ if(sel) saveCam(sel); }));
+$('camOk').addEventListener('click',()=>{ const c=cams[sel]; if(!c||c.x==null){ note('Tik eerst op de plek van de camera.'); return; } c.ok=true; saveCam(sel);
+  if(wiz){ wizWait=true; } sel=null; render(); });
+$('camClose').addEventListener('click',()=>{ sel=null; render(); });
+$('camDel').addEventListener('click',()=>{ if(!sel) return; delete cams[sel]; local(); if(db) db.doc('cameras/'+sel).delete().catch(()=>{}); sel=null; render(); });
+$('op').addEventListener('input',()=>{ vals(); draw(); });
+function setL(k,v){ L[k]=v; try{localStorage.setItem('hdb_buiten_lagen2',JSON.stringify(L))}catch(e){}
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',!!L[b.dataset.l]));
+  $('opWrap').hidden=!(L.p&&L.s); $('fotoNote').hidden=!L.s; if(!L.c){ sel=null; if(wiz){ wiz=false; wizWait=false; } } render(); }
+document.querySelector('.seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setL(b.dataset.l,!L[b.dataset.l]); });
+$('perBtn').addEventListener('click',()=>{ if(perEdit){ perEdit=null; } else { perEdit=[]; sel=null; }
+  const on=!!perEdit; $('perBtn').textContent=on?'Stoppen':'Hoekpunten markeren'; $('perBtn').classList.toggle('on',on);
+  $('perUndo').hidden=$('perOk').hidden=$('perHelp').hidden=!on; $('perOk').disabled=true; render(); });
+$('perUndo').addEventListener('click',()=>{ if(perEdit){ perEdit.pop(); $('perOk').disabled=perEdit.length<3; draw(); } });
+$('perOk').addEventListener('click',()=>{ if(!perEdit||perEdit.length<3) return; per=perEdit; perEdit=null; local();
+  if(db) db.doc('perceel/grens').set({pts:per.map(p=>({x:p[0],y:p[1]})),at:new Date().toISOString()}).then(()=>note('Grens opgeslagen.')).catch(()=>note('Opslaan mislukt, staat wel in deze browser.'));
+  $('perBtn').textContent='Hoekpunten markeren'; $('perBtn').classList.remove('on'); $('perUndo').hidden=$('perOk').hidden=$('perHelp').hidden=true; render(); });
+
+/* ---------- camerabeelden (UniFi Protect via Home Assistant) ---------- */
+const H={live:false,base:'',ents:{}};
+const camId=n=>'camera.'+n.toLowerCase().replace(/ /g,'_');
+// UniFi Protect: alleen "<camera> High resolution channel" (Verisure-camera's niet). Naam UniFi → plek op het plan (17 dec).
+const UNIFI={'frontdoor':'Voordeur','street':'Straat','parking':'Parkeerplek','bbq terrace':'Terras voorzijde','garden wooden terrace':'Tuin terras','garden left back':'Tuin zwembad','entrance':'Entree'};
+function camOrder(){
+  if(!H.live) return CAMNAMES.map(n=>({id:camId(n),name:n,key:n}));
+  return Object.keys(H.ents).filter(k=>k.startsWith('camera.')&&/high resolution channel/i.test(H.ents[k].attributes?.friendly_name||''))
+    .map(id=>{ const fn=H.ents[id].attributes.friendly_name, dev=fn.replace(/\s*high resolution channel\s*$/i,'').trim().toLowerCase(), nl=UNIFI[dev]||fn, o=CAMNAMES.indexOf(nl);
+      return {id,name:nl,key:o>=0?nl:null,o:o<0?99:o}; }).sort((a,b)=>a.o-b.o); }
+function tiles(){
+  const el=$('camTiles'); if(!el) return;
+  el.innerHTML=camOrder().map(c=>{ const tok=H.ents[c.id]?.attributes?.access_token, live=H.live&&tok, key=(c.key||c.name).toLowerCase();
+    return `<div class="ct${hl===key?' on':''}" role="button" tabindex="0" data-k="${esc(key)}" aria-label="${esc(c.name)} op de plattegrond tonen">${live?`<img data-cam="${esc(c.id)}" alt="${esc(c.name)}" src="${esc(H.base)}/api/camera_proxy/${esc(c.id)}?token=${esc(tok)}&t=${Date.now()}">`:`<span class="ph">Beeld komt via UniFi Protect</span>`}<span class="n"><b>${esc(c.name)}</b>${live?`<a href="${esc(H.base)}/api/camera_proxy_stream/${esc(c.id)}?token=${esc(tok)}" target="_blank" rel="noopener">Live ↗</a>`:''}</span></div>`; }).join('');
+  $('liveNote').textContent=H.live?'Ververst elke 5 seconden.':'Voorbeeld: de echte beelden verschijnen zodra deze pagina in Home Assistant draait (/local/buiten.html).';
+}
+$('camTiles').addEventListener('click',e=>{ if(e.target.closest('a')) return; const b=e.target.closest('.ct'); if(!b) return;
+  hl=hl===b.dataset.k?null:b.dataset.k; sel=null; if(!L.c) setL('c',true); else render();
+  if(hl) $('planBox').scrollIntoView({behavior:'smooth',block:'start'}); });
+$('camTiles').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('ct')){ e.preventDefault(); e.target.click(); } });
+setInterval(()=>{ if(!H.live||document.hidden) return; document.querySelectorAll('img[data-cam]').forEach(im=>{ const tok=H.ents[im.dataset.cam]?.attributes?.access_token; if(tok) im.src=`${H.base}/api/camera_proxy/${im.dataset.cam}?token=${tok}&t=${Date.now()}`; }); },5000);
+async function haToken(){ try{
+  if(location.pathname.startsWith('/local/')){ const t=JSON.parse(localStorage.getItem('hassTokens')||'null');
+    if(t&&t.access_token){
+      if(t.refresh_token&&(!t.expires||Date.now()>t.expires-60000)){
+        const r=await fetch('/auth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',client_id:t.clientId||location.origin+'/',refresh_token:t.refresh_token})});
+        if(r.ok){ const j=await r.json(); t.access_token=j.access_token; t.expires=Date.now()+j.expires_in*1000; localStorage.setItem('hassTokens',JSON.stringify(t)); } }
+      return {base:location.origin,tok:t.access_token}; } }
+  const u=localStorage.getItem('ha_url'), k=localStorage.getItem('ha_tok'); return u&&k?{base:u.replace(/\/$/,''),tok:k}:null; }catch(e){ return null; } }
+async function haConnect(){ const a=await haToken(); if(!a) return; let ws, mid=1;
+  try{ ws=new WebSocket(a.base.replace(/^http/,'ws')+'/api/websocket'); }catch(e){ return; }
+  H.base=a.base;
+  ws.onmessage=ev=>{ const m=JSON.parse(ev.data);
+    if(m.type==='auth_required') ws.send(JSON.stringify({type:'auth',access_token:a.tok}));
+    else if(m.type==='auth_ok'){ H.live=true; ws.send(JSON.stringify({id:mid++,type:'get_states'})); ws.send(JSON.stringify({id:mid++,type:'subscribe_events',event_type:'state_changed'})); }
+    else if(m.type==='result'&&Array.isArray(m.result)){ m.result.forEach(e=>{ if(e.entity_id.startsWith('camera.')) H.ents[e.entity_id]=e; }); tiles(); }
+    else if(m.type==='event'){ const ns=m.event?.data?.new_state; if(ns&&ns.entity_id.startsWith('camera.')) H.ents[ns.entity_id]=ns; } };
+  ws.onclose=()=>{ if(H.live){ H.live=false; tiles(); } setTimeout(haConnect,10000); }; }
+
+// dag/nacht volgt het dashboard, ook als je het daar in een ander tabblad omzet
+addEventListener('storage',e=>{ if(e.key==='huis_modus') document.documentElement.classList.toggle('dark',e.newValue==='nacht'); });
+addEventListener('pageshow',()=>{ try{ document.documentElement.classList.toggle('dark',localStorage.getItem('huis_modus')==='nacht'); }catch(e){} });
+
+vals(); setL('p',L.p); haConnect();
+}
+</script>
+<script>/* In Home Assistant (/local/): terug-knop naar /local/huis.html */
+if(location.pathname.startsWith('/local/')) document.querySelectorAll('a[href*="SsnYgX47Tz6kUQNyuRKRnB"]').forEach(a=>{ a.href='/local/huis.html'; a.removeAttribute('target'); });</script>
+</body>
+</html>
