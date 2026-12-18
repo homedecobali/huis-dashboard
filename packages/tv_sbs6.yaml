@@ -17,18 +17,20 @@ script:
       - action: script.tv_woonkamer_start          # wacht tot TV aan is en NLZiet gekozen is
         data:
           bron: NLZIET
-      - delay: "00:00:10"                           # NLZiet laten laden
+      - wait_template: "{{ is_state_attr('media_player.tv_woonkamer', 'source', 'NLZIET') }}"
+        timeout: "00:00:30"
+      - delay: "00:00:20"                           # NLZiet laten laden (10 s was te kort, 18 dec)
       - repeat:
           for_each:
-            - { knop: LEFT,  wacht: 0.8 }
-            - { knop: DOWN,  wacht: 0.8 }
+            - { knop: LEFT,  wacht: 1.2 }
+            - { knop: DOWN,  wacht: 1.2 }
             - { knop: ENTER, wacht: 4 }
-            - { knop: DOWN,  wacht: 0.8 }
-            - { knop: RIGHT, wacht: 0.8 }
-            - { knop: ENTER, wacht: 0.8 }
-            - { knop: DOWN,  wacht: 0.8 }
-            - { knop: RIGHT, wacht: 0.8 }
-            - { knop: RIGHT, wacht: 0.8 }
+            - { knop: DOWN,  wacht: 1.2 }
+            - { knop: RIGHT, wacht: 1.2 }
+            - { knop: ENTER, wacht: 1.2 }
+            - { knop: DOWN,  wacht: 1.2 }
+            - { knop: RIGHT, wacht: 1.2 }
+            - { knop: RIGHT, wacht: 1.2 }
             - { knop: ENTER, wacht: 1 }
             - { knop: ENTER, wacht: 0 }
           sequence:
