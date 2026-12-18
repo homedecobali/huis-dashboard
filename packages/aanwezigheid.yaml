@@ -1,0 +1,133 @@
+# =====================================================================
+#  Aanwezigheid · wie is er thuis
+#  - binary_sensor.iemand_thuis: aan zodra minstens één persoon thuis is
+#  - Iedereen 15 min weg → airco, alle lampen en beide tv's uit, melding
+#  - Thuiskomst (telefoon herkend): instelbaar via het dashboard
+#    (TV, koffiemachine, lampen bij donker, airco; optioneel alleen als huis leeg was)
+#  - 18 dec: TV bij thuiskomst = NLZiet op SBS6 (script.tv_woonkamer_sbs6,
+#    packages/tv_sbs6.yaml), alleen als de TV nog uit staat.
+#  - 18 dec: airco aan met terugval op set_hvac_mode (Daikin weigerde turn_on).
+#
+#  Entiteit-ID's gecontroleerd op 17 dec (Ontwikkelaarstools → Statussen).
+#  "iedereen weg" gaat alleen af na een echte overgang van thuis naar weg.
+# =====================================================================
+
+template:
+  - binary_sensor:
+      - name: Iemand thuis
+        unique_id: iemand_thuis
+        device_class: presence
+        state: "{{ states('zone.home') | int(0) > 0 }}"
+
+input_boolean:
+  afwezig_alles_uit:
+    name: Alles uit als iedereen weg is
+    icon: mdi:home-export-outline
+    initial: true
+  # Thuiskomst-keuzes (zonder 'initial', zodat je keuze een herstart overleeft)
+  thuiskomst_alleen_leeg:
+    name: Thuiskomst alleen als huis leeg was
+    icon: mdi:home-alert-outline
+  thuiskomst_tv:
+    name: Thuiskomst · TV woonkamer aan
+    icon: mdi:television
+  thuiskomst_koffie:
+    name: Thuiskomst · koffiemachine aan
+    icon: mdi:coffee-maker
+  thuiskomst_licht:
+    name: Thuiskomst · lampen woonkamer aan (donker)
+    icon: mdi:lightbulb-group
+  thuiskomst_airco:
+    name: Thuiskomst · airco aan
+    icon: mdi:air-conditioner
+
+automation:
+  - id: aanwezigheid_iedereen_weg
+    alias: "Huis · iedereen weg → airco, lampen en tv's uit"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.iemand_thuis
+        from: "on"          # alleen na echt vertrek, niet na een herstart
+        to: "off"
+        for: "00:15:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.afwezig_alles_uit
+        state: "on"
+    actions:
+      - action: climate.turn_off
+        target:
+          entity_id: climate.daikinap74904
+        continue_on_error: true
+      - action: switch.turn_off
+        target:
+          entity_id: group.alle_lampen                 # packages/scenes.yaml
+        continue_on_error: true
+      - action: media_player.turn_off
+        target:
+          entity_id:
+            - media_player.tv_woonkamer
+            - media_player.tv_slaapkamer
+        continue_on_error: true
+      - action: persistent_notification.create
+        data:
+          title: "Huis"
+          message: "Iedereen is weg. Airco, lampen en tv's zijn uitgezet."
+
+  - id: aanwezigheid_thuiskomst
+    alias: "Huis · thuiskomst (telefoon herkend)"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id:
+          - person.rick
+          - person.ingrid
+        to: home
+        not_from: [unknown, unavailable]   # niet na een herstart
+    conditions:
+      - condition: template
+        # optioneel: alleen als niemand anders al thuis was
+        value_template: >
+          {{ is_state('input_boolean.thuiskomst_alleen_leeg','off')
+             or (states.person | selectattr('state','eq','home') | list | count) == 1 }}
+    actions:
+      - if:
+          - { condition: state, entity_id: input_boolean.thuiskomst_tv, state: "on" }
+          - condition: template
+            value_template: "{{ not is_state('media_player.tv_woonkamer', 'on') }}"
+        then:
+          # TV aan → NLZiet → SBS6 (loopt los door, de rest wacht er niet op)
+          - action: script.turn_on
+            target: { entity_id: script.tv_woonkamer_sbs6 }
+            continue_on_error: true
+      - if: [{ condition: state, entity_id: input_boolean.thuiskomst_koffie, state: "on" }]
+        then:
+          - action: switch.turn_on
+            target: { entity_id: switch.espresso_volautomaat_power }
+            continue_on_error: true
+      - if:
+          - { condition: state, entity_id: input_boolean.thuiskomst_licht, state: "on" }
+          - { condition: state, entity_id: sun.sun, state: below_horizon }
+        then:
+          - action: switch.turn_on
+            target:
+              entity_id:
+                - switch.lamp_woonkamer_linksonder_socket
+                - switch.lamp_woonkamer_linksboven_socket
+                - switch.lamp_woonkamer_rechtsonder_socket
+                - switch.lamp_woonkamer_rechtsboven_socket
+            continue_on_error: true
+      - if: [{ condition: state, entity_id: input_boolean.thuiskomst_airco, state: "on" }]
+        then:
+          - action: climate.turn_on
+            target: { entity_id: climate.daikinap74904 }
+            continue_on_error: true
+          - delay: "00:00:05"
+          - if: "{{ is_state('climate.daikinap74904', 'off') }}"
+            then:
+              - action: climate.set_hvac_mode
+                target: { entity_id: climate.daikinap74904 }
+                data:
+                  hvac_mode: "{{ 'cool' if now().month in [5,6,7,8,9,10] else 'heat' }}"
+                continue_on_error: true
