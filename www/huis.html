@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 13:46</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 14:00</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -679,7 +679,8 @@ const CONFIG = {
   // Camera's in het paneel Beveiliging: de Verisure-camera's (integratie Verisure OWA).
   // Live: alle camera.* behalve UniFi ("… High resolution channel") en de "_full_image"-variant.
   // Tik op een beeld = volledige foto; knop "Nieuwe foto" = verisure_owa.capture_image (duurt tot ± 30 s).
-  verisureCams: ['Salon','Comedor','Olivo','Plaza de garaje','Piscina Terraza Cubierta','Piscina','Palmera entrada','Terraza barbacoa'],   // namen in de demo-stand (17 dec gezien in HA)
+  verisureCams: ['Salon','Comedor','Olivo','Plaza de garaje','Piscina Terraza Cubierta','Piscina','Terraza barbacoa'],
+  verisureZonder: ['palmera entrada'],   // sensoren zonder camera (Rick, 18 dec), niet tonen   // namen in de demo-stand (17 dec gezien in HA)
   // Alarm Verisure (integratie Verisure OWA). entity 'auto' = de eerste alarm_control_panel in HA.
   // >>> CONTROLEREN <<< welke HA-stand bij welke Verisure-stand hoort (Instellingen → Integraties → Verisure OWA → Configureren).
   // 18 dec gecontroleerd: hoofdpaneel (Total/nacht) en apart Perimeter-paneel (buitensysteem, sub-panel aangezet in Verisure OWA).
@@ -1183,7 +1184,7 @@ function net(){
 function cams(){
   if(!$('cams')) return; const base=S.base||'';
   let list;
-  if(S.live) list=Object.keys(S.ents).filter(k=>k.startsWith('camera.')&&!k.endsWith('_full_image')&&!/high resolution channel/i.test(st(k).attributes?.friendly_name||''))
+  if(S.live) list=Object.keys(S.ents).filter(k=>k.startsWith('camera.')&&!k.endsWith('_full_image')&&!/high resolution channel/i.test(st(k).attributes?.friendly_name||'')&&!CONFIG.verisureZonder.some(z=>(st(k).attributes?.friendly_name||'').toLowerCase().includes(z)))
     .map(id=>({id,n:st(id).attributes?.friendly_name||id.slice(7)})).sort((x,y)=>x.n.localeCompare(y.n,'nl'));
   else list=CONFIG.verisureCams.map(n=>({id:'',n}));
   $('cams').innerHTML=list.map(({id,n})=>{ const tok=id&&st(id)?.attributes?.access_token, live=S.live&&tok;

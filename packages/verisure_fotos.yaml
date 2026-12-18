@@ -3,6 +3,7 @@
 #  (fotodetectoren via Verisure OWA, dienst verisure_owa.capture_image).
 #  Camera's: alle camera.* behalve UniFi ("… High resolution channel") en de
 #  "_full_image"-varianten, net als het paneel Beveiliging in het dashboard.
+#  Palmera entrada heeft geen camera en wordt overgeslagen.
 #  Eén voor één, met 8 minuten ertussen (Verisure weigert snelle verzoeken).
 #  De foto's staan daarna in het paneel Beveiliging en in de Verisure-app.
 # =====================================================================
@@ -22,6 +23,7 @@ automation:
         {{ states.camera
            | rejectattr('entity_id', 'search', '_full_image$')
            | rejectattr('name', 'search', '(?i)high resolution channel')
+           | rejectattr('name', 'search', '(?i)palmera entrada')   # sensor zonder camera
            | map(attribute='entity_id') | list }}
     actions:
       - repeat:
