@@ -245,11 +245,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 </div>
 <div class="view" id="v-config">
 <section class="wrap vt"><h2>Configuratie</h2><p class=mute>Instellingen en de staat van het systeem.</p></section>
-<section class="wrap pnl p-sys">
-  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
-  <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 21:20</p>
-</section>
+<!-- 18 dec (Rick): paneel Verbinding met knop Verbinden weg; het dashboard verbindt vanzelf (status: Live in de kop) -->
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst en vertrek</h2></div>
   <div id="thk"></div>
@@ -1494,7 +1490,7 @@ async function hourly(){
 let tm=null; const sched=()=>{ if(!tm) tm=setTimeout(()=>{tm=null;render();},800); };
 
 /* ---------- start ---------- */
-$('setBtn').onclick=()=>{ if(IN_HA&&!S.live&&haNaarLogin()) return; $('iUrl').value=store.get('ha_url')||(location.port==='8123'?location.origin:''); $('iTok').value=store.get('ha_tok')||''; $('dlg').showModal(); };
+if($('setBtn')) $('setBtn').onclick=()=>{ if(IN_HA&&!S.live&&haNaarLogin()) return; $('iUrl').value=store.get('ha_url')||(location.port==='8123'?location.origin:''); $('iTok').value=store.get('ha_tok')||''; $('dlg').showModal(); };
 $('dDemo').onclick=()=>{ $('dlg').close(); store.set('ha_tok',''); if(ws) try{ws.close()}catch(e){} S.live=false; setConn(false); demo(); render(); cams(); net(); $('lstat').textContent='Demo'; };
 $('dOk').onclick=()=>{ const u=$('iUrl').value.trim(), t=$('iTok').value.trim(); if(!u||!t) return; store.set('ha_url',u); store.set('ha_tok',t); $('dlg').close(); connect(u,t); };
 function dagNacht(){ const set=m=>{ document.documentElement.classList.toggle('dark',m==='nacht'); store.set('huis_modus',m); $('themeColor')?.setAttribute('content',m==='nacht'?'#1b2431':'#fff3d6');
