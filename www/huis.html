@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 14:00</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 14:45</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -1064,10 +1064,10 @@ function mhome(){ const H=$('mhTiles'); if(!H) return;
   const d=new Date(), h=d.getHours(), t=v=>v==null||isNaN(v)?'–':num(v)+'°';
   const groet=h<6?'Goedenacht':h<12?'Goedemorgen':h<19?'Goedemiddag':'Goedenavond';
   const out0=CONFIG.buitenSensor?val(CONFIG.buitenSensor):null, out=out0!=null?out0:parseFloat(st(CONFIG.buiten)?.attributes?.outdoor_temperature);
-  const woon=CONFIG.rooms.find(r=>r.id==='woon'), tin=woon?roomTemp(woon):null;
+  const tin=parseFloat(st(CONFIG.buiten)?.attributes?.current_temperature);   // binnen = gemeten door Junkers CT100 (hal), niet de airco
   const pw=val(CONFIG.power), pe=st(CONFIG.periode)?.state||periodOf(h,isWd(d));
   $('mhHero').innerHTML=`<div class="hg"><b>${groet}</b><span>${esc(d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'}))} · ${fmtT(d)}</span></div>
-    <div class="hs"><div><small>Buiten</small><b>${t(out)}</b></div><div><small>Woonkamer</small><b>${t(tin)}</b></div>
+    <div class="hs"><div><small>Buiten</small><b>${t(out)}</b></div><div><small>Binnen</small><b>${t(tin)}</b></div>
     <div><small>Stroom nu</small><b>${pw==null?'–':pw>=1000?num(pw/1000,1)+' kW':num(pw,0)+' W'}</b><em><i style="background:${COL[pe]||'#999'}"></i>${esc(pe)} (${esc(NL[pe]||'')})</em></div></div>`;
   const S2=$('mhScn'); if(!S2.dataset.ok){ S2.dataset.ok='1';
     S2.innerHTML=CONFIG.scenes.map(c=>`<button class="sc" data-sc="${esc(c.id)}"><span class="ic" style="background:${c.col}22"><svg width="24" height="24" viewBox="0 0 24 24"><path d="${ICONS[c.icon]}" fill="none" stroke="${c.col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small></span></button>`).join('');
