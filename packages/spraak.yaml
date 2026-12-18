@@ -1,0 +1,100 @@
+# =====================================================================
+#  Spraak · Google Nest Audio en Alexa als microfoon, HA voert uit (18 dec)
+#  Via Nabu Casa (Home Assistant Link). Alleen wat hieronder staat is
+#  zichtbaar voor Google en Alexa; de schakelaars "Blootstellen" in
+#  Instellingen → Spraakassistenten zijn daardoor vergrendeld (één bron).
+#  Bewust NIET open: alarm (Verisure), voordeur (UniFi Access),
+#  zwembadpomp, camera's. Koffiemachine: alleen aan/uit (Rick, 18 dec 20:27),
+#  geen koffie zetten.
+#  Wijziging in dit bestand vraagt een HERSTART (cloud herlaadt niet).
+#  Daarna in Google Home: "Apparaten synchroniseren" of "Hey Google,
+#  synchroniseer mijn apparaten".
+#  Spraak (testen): "Hey Google, Welterusten" / "activeer Welterusten",
+#  "zet de airco aan", "zet de kerstboom uit", "Licht uit".
+# =====================================================================
+
+cloud:
+  google_actions:
+    filter:
+      include_entities: &spraak_entiteiten
+        # scènes (scenes.yaml)
+        - script.welterusten
+        - script.goedemorgen
+        - script.licht_aan
+        - script.licht_uit
+        # TV woonkamer naar SBS6 (tv_sbs6.yaml)
+        - script.tv_woonkamer_sbs6
+        # lampen (Smart Life via Tuya)
+        - switch.lamp_woonkamer_linksonder_socket
+        - switch.lamp_woonkamer_linksboven_socket
+        - switch.lamp_woonkamer_rechtsonder_socket
+        - switch.lamp_woonkamer_rechtsboven_socket
+        - switch.lamp_eetkamer_rechtsonder_socket
+        - switch.lamp_eetkamer_rechtsboven_socket
+        # klimaat
+        - climate.daikinap74904
+        - climate.heating_circuit_hc1_hc1
+        # koffiemachine: alleen aan/uit (Home Connect), nooit koffie zetten
+        - switch.espresso_volautomaat_power
+    entity_config:
+      script.welterusten:
+        name: Welterusten
+        aliases: [Goodnight, Alles uit]
+      script.goedemorgen:
+        name: Goedemorgen
+        aliases: [Goodmorning, Alles aan]
+      script.licht_aan:
+        name: Licht aan
+      script.licht_uit:
+        name: Licht uit
+      script.tv_woonkamer_sbs6:
+        name: SBS6
+      switch.lamp_woonkamer_linksonder_socket:
+        name: Lamp woonkamer linksonder
+        room: Woonkamer
+      switch.lamp_woonkamer_linksboven_socket:
+        name: Lamp woonkamer linksboven
+        room: Woonkamer
+      switch.lamp_woonkamer_rechtsonder_socket:
+        name: Kerstboom                      # in december; daarna terug naar "Lamp woonkamer rechtsonder"
+        aliases: [Lamp woonkamer rechtsonder]
+        room: Woonkamer
+      switch.lamp_woonkamer_rechtsboven_socket:
+        name: Lamp woonkamer rechtsboven
+        room: Woonkamer
+      switch.lamp_eetkamer_rechtsonder_socket:
+        name: Lamp eetkamer rechtsonder
+        room: Eetkamer
+      switch.lamp_eetkamer_rechtsboven_socket:
+        name: Lamp eetkamer rechtsboven
+        room: Eetkamer
+      climate.daikinap74904:
+        name: Airco
+        room: Woonkamer
+      climate.heating_circuit_hc1_hc1:
+        name: Verwarming
+        aliases: [Thermostaat]
+        room: Hal
+      switch.espresso_volautomaat_power:
+        name: Koffiemachine
+        room: Keuken
+
+  # Alexa: zelfde lijst. Doet niets tot de Alexa-skill "Home Assistant" gekoppeld is.
+  alexa:
+    filter:
+      include_entities: *spraak_entiteiten
+    entity_config:
+      script.welterusten:          { name: Welterusten }
+      script.goedemorgen:          { name: Goedemorgen }
+      script.licht_aan:            { name: Licht aan }
+      script.licht_uit:            { name: Licht uit }
+      script.tv_woonkamer_sbs6:    { name: SBS6 }
+      switch.lamp_woonkamer_linksonder_socket:  { name: Lamp woonkamer linksonder }
+      switch.lamp_woonkamer_linksboven_socket:  { name: Lamp woonkamer linksboven }
+      switch.lamp_woonkamer_rechtsonder_socket: { name: Kerstboom }
+      switch.lamp_woonkamer_rechtsboven_socket: { name: Lamp woonkamer rechtsboven }
+      switch.lamp_eetkamer_rechtsonder_socket:  { name: Lamp eetkamer rechtsonder }
+      switch.lamp_eetkamer_rechtsboven_socket:  { name: Lamp eetkamer rechtsboven }
+      climate.daikinap74904:                    { name: Airco }
+      climate.heating_circuit_hc1_hc1:          { name: Verwarming }
+      switch.espresso_volautomaat_power:        { name: Koffiemachine }
