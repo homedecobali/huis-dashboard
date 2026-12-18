@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 15:55</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 16:00</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -844,10 +844,10 @@ function drawHouse(){
     S.flowSum=loads.reduce((a,b)=>a+b.w,0);
     loads.forEach((f,i)=>{ const sw=(1.4+Math.sqrt(f.w)/7).toFixed(1), dur=(1.6-Math.min(1,f.w/1000)).toFixed(2);
       s+=`<path class="flow" d="M${mxF} ${my} C ${mxF-120} ${my}, ${f.x+90} ${f.y}, ${f.x} ${f.y}" stroke="${f.w>=500?'#e5533d':'#f08a3c'}" stroke-width="${sw}" opacity=".75" style="animation-duration:${dur}s"><title>${esc(f.n)} · ± ${f.w} W (geschat)</title></path>`; }); }
-  // rolluiken op de muur: blauw = open, donker = dicht, gestreept = half. Tik = omhoog/omlaag. (plekken door Rick bevestigd 18 dec: 1 volle breedte onder links, 2-3-4 in de pui smal/breed/smal)
+  // rolluiken op de muur: groen = open, rood = dicht, grijs = niet gekoppeld, gestreept = half. Tik = omhoog/omlaag. (plekken door Rick bevestigd 18 dec: 1 volle breedte onder links, 2-3-4 in de pui smal/breed/smal)
   CONFIG.rolluiken.items.forEach(r=>{ if(!r.plek) return; const e=st(r.id), [a,b,c,d]=r.plek, x1=OX+a*K,y1=OY+b*K,x2=OX+c*K,y2=OY+d*K;
     const p=parseFloat(e?.attributes?.current_position), open=isNaN(p)?e?.state==='open':p>0, half=!isNaN(p)&&p>0&&p<100, bezig=['opening','closing'].includes(e?.state);
-    const col=!e||e.state==='unavailable'?'#9aa5b1':open?'#2bb8ea':'#334155';
+    const col=!e||e.state==='unavailable'?'#9aa5b1':open?'#2e9e4f':'#d9443a';   // groen = open, rood = dicht (zoals overal)
     const mx2=(x1+x2)/2, my2=(y1+y2)/2, vert=Math.abs(x2-x1)<Math.abs(y2-y1);
     const lx=vert?(a<300?mx2-18:mx2+18):mx2, ly=vert?my2:my2+18;
     const tt=`Rolluik ${r.nr} · ${r.name}: ${!e?'nog niet gekoppeld':bezig?(e.state==='opening'?'gaat omhoog':'gaat omlaag'):half?Math.round(p)+'% open':open?'open':'dicht'}${e?' (tik om '+(open?'te sluiten':'te openen')+')':''}`;
