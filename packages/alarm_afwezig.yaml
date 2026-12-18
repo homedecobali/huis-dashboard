@@ -88,21 +88,31 @@ automation:
       - condition: template
         value_template: "{{ states(alarm).startswith('armed') or states(buiten).startswith('armed') }}"
     actions:
+      # 18 dec: twee verzoeken vlak na elkaar gaven bij Verisure "request_already_exists".
+      # Nu: per paneel controleren, één verzoek tegelijk, wachten tot het echt uit is,
+      # en maximaal 3 pogingen. Staat alles al uit, dan gebeurt er niets.
       - repeat:
-          for_each: ["{{ alarm }}", "{{ buiten }}"]
           sequence:
-            - if: "{{ states(repeat.item).startswith('armed') }}"
+            - repeat:
+                for_each: ["{{ alarm }}", "{{ buiten }}"]
+                sequence:
+                  - if: "{{ states(repeat.item).startswith('armed') }}"
+                    then:
+                      - action: alarm_control_panel.alarm_disarm
+                        target:
+                          entity_id: "{{ repeat.item }}"
+                        continue_on_error: true
+                      - wait_template: "{{ not states(repeat.item).startswith('armed') }}"
+                        timeout: "00:02:30"
+                        continue_on_timeout: true
+            - if: "{{ states(alarm).startswith('armed') or states(buiten).startswith('armed') }}"
               then:
-                - action: alarm_control_panel.alarm_disarm
-                  target:
-                    entity_id: "{{ repeat.item }}"
-                  continue_on_error: true
-                - delay: "00:00:10"
-      - delay: "00:00:45"
+                - delay: "00:00:30"
+          until: "{{ not (states(alarm).startswith('armed') or states(buiten).startswith('armed')) or repeat.index >= 3 }}"
       - action: persistent_notification.create
         data:
           notification_id: alarm_thuiskomst
           title: "Alarm"
           message: >-
-            {% if is_state(alarm, 'disarmed') and is_state(buiten, 'disarmed') %}Welkom thuis ({{ trigger.to_state.name }}): het alarm is uitgeschakeld.
-            {% else %}{{ trigger.to_state.name }} is thuis, maar het alarm ging NIET uit (binnen: {{ states(alarm) }}, buiten: {{ states(buiten) }}). Zet het zelf uit met de pincode.{% endif %}
+            {% if not (states(alarm).startswith('armed') or states(buiten).startswith('armed')) %}Welkom thuis ({{ trigger.to_state.name }}): het alarm is uitgeschakeld.
+            {% else %}{{ trigger.to_state.name }} is thuis, maar het alarm ging na 3 pogingen NIET uit (binnen: {{ states(alarm) }}, buiten: {{ states(buiten) }}). Zet het uit in het dashboard of de Verisure-app.{% endif %}

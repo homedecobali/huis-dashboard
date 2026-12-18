@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 16:00</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 16:05</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -1228,8 +1228,9 @@ function alarmStand(){ const A=CONFIG.alarm, me=st(A.main), pe=st(A.perim), ms=m
   if(ms==='armed_away'&&pa) return {linked:true,key:'volledig',txt:'Volledig aan'};
   if(ms==='armed_away') return {linked:true,key:'anders',txt:'binnen aan, buiten uit'};
   if(ms==='armed_night') return {linked:true,key:'anders',txt:'nachtstand binnen'+(pa?' + buiten':'')};
+  // 18 dec vastgesteld: bij alleen buiten aan geeft Verisure het hoofdpaneel als armed_custom_bypass en het perimeterpaneel als armed_away
+  if(pa&&(ms==='armed_custom_bypass'||(ms||'disarmed')==='disarmed')) return {linked:true,key:'buiten',txt:'Buiten aan'};
   if(ms==='armed_custom_bypass') return {linked:true,key:'anders',txt:'aangepast'+(pa?' + buiten':'')};
-  if(pa) return {linked:true,key:'buiten',txt:'Buiten aan'};
   if((ms||'disarmed')==='disarmed'&&(ps||'disarmed')==='disarmed') return {linked:true,key:'uit',txt:'uit'};
   return {linked:true,key:'anders',txt:AL_NL[ms]||ms||'onbekend'}; }
 let alarmFout='', alarmBezig=false;
