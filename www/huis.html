@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 13:35</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 13:40</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -1206,10 +1206,10 @@ function alarmStand(){ const A=CONFIG.alarm, me=st(A.main), pe=st(A.perim), ms=m
   if(ms==='armed_away'&&pa) return {linked:true,key:'volledig',txt:'Volledig aan'};
   if(ms==='armed_away') return {linked:true,key:'anders',txt:'binnen aan, buiten uit'};
   if(ms==='armed_night') return {linked:true,key:'anders',txt:'nachtstand binnen'+(pa?' + buiten':'')};
-  if(ms==='armed_custom_bypass') return {linked:true,key:'anders',txt:'aangepast'+(pa?' + buiten':'')};
-  if(pa) return {linked:true,key:'buiten',txt:'Buiten aan'};
+  if(pa||ms==='armed_custom_bypass') return {linked:true,key:'buiten',txt:'Buiten aan'};
   if((ms||'disarmed')==='disarmed'&&(ps||'disarmed')==='disarmed') return {linked:true,key:'uit',txt:'uit'};
   return {linked:true,key:'anders',txt:AL_NL[ms]||ms||'onbekend'}; }
+let alarmFout='';
 function alarm(){ const el=$('alarm'); if(!el) return; const A=CONFIG.alarm, S0=alarmStand();
   const SHIELD_OFF='M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5zM4 4l16 16';
   const knop=(cls,on,svg,naam,attr,uit)=>`<button class="al ${cls}${on?' on':''}" ${attr} ${uit?'disabled':''}><svg viewBox="0 0 24 24"><path d="${svg}"/></svg>${esc(naam)}</button>`;
@@ -1217,14 +1217,15 @@ function alarm(){ const el=$('alarm'); if(!el) return; const A=CONFIG.alarm, S0=
   $('alSub').textContent= S0.linked?('alarm: '+S0.txt.toLowerCase()):'alarm nog niet gekoppeld';
   el.innerHTML=A.modi.map((m,i)=>knop('aan',S0.key===m.key,m.icoon,m.naam,`data-al="${i}"`,dicht||S0.key===m.key)).join('')
     + knop('uit',S0.key==='uit',SHIELD_OFF,'Volledig uit','data-al="uit"',dicht||S0.key==='uit')
-    + `<div class="alst${S0.key==='alarm'?' alarm-af':''}">Nu: <b>${esc(S0.txt)}</b> · uitzetten met pincode</div>`;
+    + `<div class="alst${S0.key==='alarm'||alarmFout?' alarm-af':''}">Nu: <b>${esc(S0.txt)}</b>${alarmFout?' · '+esc(alarmFout):''}</div>`;
   el.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ const k=b.dataset.al, m=k==='uit'?null:A.modi[+k];
-    if(m) return alarmCall(m.doelen.map(d=>[A[d],'alarm_arm_away','armed_away']),null).catch(()=>{});
-    // uitzetten: altijd met pincode (harde regel), beide panelen die aan staan
-    const doelen=[A.main,A.perim].filter(id=>st(id)&&st(id).state!=='disarmed').map(id=>[id,'alarm_disarm','disarmed']);
-    pinVraag('Volledig uit', code=>alarmCall(doelen,code)); }); }
+    alarmFout='';
+    const doelen=m? m.doelen.map(d=>[A[d],'alarm_arm_away','armed_away'])
+      // uitzetten zonder pincode (Rick, 18 dec): de pincode staat in de Verisure-integratie / standaardcode van de entiteit
+      : [A.main,A.perim].filter(id=>st(id)&&st(id).state!=='disarmed').map(id=>[id,'alarm_disarm','disarmed']);
+    alarmCall(doelen,null).catch(e=>{ alarmFout=(m?'aanzetten':'uitzetten')+' mislukt: '+(e.message||'fout'); alarm(); }); }); }
 async function alarmCall(doelen,code){
-  if(!S.live){ if(doelen.some(d=>d[1]==='alarm_disarm')&&!code) return false; doelen.forEach(([id,,doel])=>{ const e=st(id); if(e) e.state=doel; }); render(); return true; }
+  if(!S.live){ doelen.forEach(([id,,doel])=>{ const e=st(id); if(e) e.state=doel; }); render(); return true; }
   for(const [id,dienst] of doelen){ const data={entity_id:id}; if(code) data.code=code;
     const r=await send({type:'call_service',domain:'alarm_control_panel',service:dienst,service_data:data});
     if(r&&r.success===false) throw new Error(r.error?.message||'fout'); }
