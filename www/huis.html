@@ -152,6 +152,12 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
   <div class="mh-gol">Meer bediening</div>
   <nav class="mh-go" id="mhGo" aria-label="Naar een paneel"></nav>
 </section>
+<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen</span></div>
+  <div class="house">
+    <svg id="hs" viewBox="0 0 1000 600" role="img" aria-label="Plattegrond van het huis met kamers"></svg>
+    <div class="panel" id="rp" aria-live="polite"></div>
+  </div>
+</section>
 <section class="wrap pnl p-scn"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8-4.2-4.1 5.8-.8z"/></svg></span><h2>Scènes</h2></div>
   <div class="scenes" id="scenes"></div>
   <div class="snel" id="snel"></div>
@@ -166,12 +172,6 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 </section>
 <section id="s-rol" class="wrap pnl p-rol"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM4 7h16M4 11h16M4 15h16"/></svg></span><h2>Rolluiken</h2><span class="sub" id="rolSub"></span></div>
   <div id="rol"></div>
-</section>
-<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen</span></div>
-  <div class="house">
-    <svg id="hs" viewBox="0 0 1000 600" role="img" aria-label="Plattegrond van het huis met kamers"></svg>
-    <div class="panel" id="rp" aria-live="polite"></div>
-  </div>
 </section>
 <section id="s-ene" class="wrap pnl p-ene"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></span><h2>Energie nu</h2></div>
 <div class="kpis" aria-label="Kerncijfers">
@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 15:30 · temp</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 15:40</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -668,9 +668,9 @@ const CONFIG = {
   // Rolluiken via 6× Shelly 2PM Gen3 (packages/rolluiken.yaml). Positie: 0 = dicht, 100 = open.
   rolluiken: {
     groepen: [ {id:'cover.alle_rolluiken', name:'Alle rolluiken'}, {id:'cover.rolluiken_woonkamer', name:'Woonkamer'}, {id:'cover.rolluiken_eetkamer', name:'Eetkamer'} ],
-    items: [ {id:'cover.rolluik_1', nr:1, name:'Woonkamer links', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_2', nr:2, name:'Woonkamer smal links', g:'cover.rolluiken_woonkamer'},
-             {id:'cover.rolluik_3', nr:3, name:'Woonkamer breed', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_4', nr:4, name:'Woonkamer smal rechts', g:'cover.rolluiken_woonkamer'},
-             {id:'cover.rolluik_5', nr:5, name:'Eetkamer rechts', g:'cover.rolluiken_eetkamer'}, {id:'cover.rolluik_6', nr:6, name:'Eetkamer boven', g:'cover.rolluiken_eetkamer'} ] },   // >>> controleren na montage
+    items: [ {id:'cover.rolluik_1', nr:1, plek:[22,330,22,405], name:'Woonkamer links', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_2', nr:2, plek:[90,418,150,418], name:'Woonkamer smal links', g:'cover.rolluiken_woonkamer'},
+             {id:'cover.rolluik_3', nr:3, plek:[200,395,300,395], name:'Woonkamer breed', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_4', nr:4, plek:[320,395,360,395], name:'Woonkamer smal rechts', g:'cover.rolluiken_woonkamer'},
+             {id:'cover.rolluik_5', nr:5, plek:[565,60,565,160], name:'Eetkamer rechts', g:'cover.rolluiken_eetkamer'}, {id:'cover.rolluik_6', nr:6, plek:[440,10,530,10], name:'Eetkamer boven', g:'cover.rolluiken_eetkamer'} ] },   // >>> controleren na montage
   opslag: { fotos:'sensor.aanbelfotos_aantal', oudste:'sensor.aanbelfoto_oudste', db:'sensor.database_grootte',
     fotoDagen:90, historieDagen:30, backups:14 },   // packages/opslag.yaml
   camNames: ['Voordeur','Straat','Terras voorzijde','Parkeerplek','Tuin terras','Tuin zwembad','Entree'],   // volgorde en namen uit het buitenplan
@@ -837,6 +837,17 @@ function drawHouse(){
     S.flowSum=loads.reduce((a,b)=>a+b.w,0);
     loads.forEach((f,i)=>{ const sw=(1.4+Math.sqrt(f.w)/7).toFixed(1), dur=(1.6-Math.min(1,f.w/1000)).toFixed(2);
       s+=`<path class="flow" d="M${mxF} ${my} C ${mxF-120} ${my}, ${f.x+90} ${f.y}, ${f.x} ${f.y}" stroke="${f.w>=500?'#e5533d':'#f08a3c'}" stroke-width="${sw}" opacity=".75" style="animation-duration:${dur}s"><title>${esc(f.n)} · ± ${f.w} W (geschat)</title></path>`; }); }
+  // rolluiken op de muur: blauw = open, donker = dicht, gestreept = half. Tik = omhoog/omlaag. (plekken geschat 18 dec)
+  CONFIG.rolluiken.items.forEach(r=>{ if(!r.plek) return; const e=st(r.id), [a,b,c,d]=r.plek, x1=OX+a*K,y1=OY+b*K,x2=OX+c*K,y2=OY+d*K;
+    const p=parseFloat(e?.attributes?.current_position), open=isNaN(p)?e?.state==='open':p>0, half=!isNaN(p)&&p>0&&p<100, bezig=['opening','closing'].includes(e?.state);
+    const col=!e||e.state==='unavailable'?'#9aa5b1':open?'#2bb8ea':'#334155';
+    const mx2=(x1+x2)/2, my2=(y1+y2)/2, vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+    const lx=vert?(a<300?mx2-18:mx2+18):mx2, ly=vert?my2:my2+18;
+    const tt=`Rolluik ${r.nr} · ${r.name}: ${!e?'nog niet gekoppeld':bezig?(e.state==='opening'?'gaat omhoog':'gaat omlaag'):half?Math.round(p)+'% open':open?'open':'dicht'}${e?' (tik om '+(open?'te sluiten':'te openen')+')':''}`;
+    s+=`<g class="rl" data-rl="${esc(r.id)}" style="cursor:${e?'pointer':'default'}"><title>${esc(tt)}</title>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="8" stroke-linecap="round" ${half||bezig?'stroke-dasharray="6 4"':''}/>
+      <circle cx="${lx}" cy="${ly}" r="9" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${lx}" y="${ly+4}" text-anchor="middle" style="font:700 11px Inter;fill:#fff;pointer-events:none">${r.nr}</text></g>`; });
   // apparaten
   CONFIG.devices.forEach(d=>{ const dx=OX+d.at[0]*K, dy=OY+d.at[1]*K, e=d.pool?pool:(d.entity&&st(d.entity));
     const on=e&&!['off','unavailable','idle','standby','paused'].includes(e.state);
@@ -866,6 +877,8 @@ function ppl(){ const el=$('ppl'); if(!el) return;
     if(p.state==='home'){ p.state='not_home'; g.attributes={Locality:rick?'Taipei':'Alicante','ISO Country Code':rick?'TW':'ES'}; } else { p.state='home'; g.attributes={Locality:'Rojales','ISO Country Code':'ES'}; }
     render(); }); }
 svg.addEventListener('click',e=>{
+  const rl=e.target.closest('.rl'); if(rl){ const id=rl.dataset.rl, c=st(id); if(!c) return; const p=parseFloat(c.attributes?.current_position), open=isNaN(p)?c.state==='open':p>0;
+    return call('cover',open?'close_cover':'open_cover',{entity_id:id},()=>{ c.attributes.current_position=open?0:100; c.state=open?'closed':'open'; }); }
   const lp=e.target.closest('.lamp'); if(lp){ toggleLamp(lp.dataset.lamp); return; } const dv=e.target.closest('.dev'); if(dv&&dv.dataset.ent){ toggleDev(dv.dataset.ent); return; } const g=e.target.closest('.room'); if(g) openRoom(g.dataset.id); });
 svg.addEventListener('keydown',e=>{ const g=e.target.closest('.room'); if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRoom(g.dataset.id);} });
 
