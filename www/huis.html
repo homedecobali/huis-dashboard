@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 15:50</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 15:55</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -675,9 +675,9 @@ const CONFIG = {
   // Rolluiken via 6× Shelly 2PM Gen3 (packages/rolluiken.yaml). Positie: 0 = dicht, 100 = open.
   rolluiken: {
     groepen: [ {id:'cover.alle_rolluiken', name:'Alle rolluiken'}, {id:'cover.rolluiken_woonkamer', name:'Woonkamer'}, {id:'cover.rolluiken_eetkamer', name:'Eetkamer'} ],
-    items: [ {id:'cover.rolluik_1', nr:1, plek:[22,330,22,405], name:'Woonkamer links', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_2', nr:2, plek:[90,418,150,418], name:'Woonkamer smal links', g:'cover.rolluiken_woonkamer'},
-             {id:'cover.rolluik_3', nr:3, plek:[200,395,300,395], name:'Woonkamer breed', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_4', nr:4, plek:[320,395,360,395], name:'Woonkamer smal rechts', g:'cover.rolluiken_woonkamer'},
-             {id:'cover.rolluik_5', nr:5, plek:[565,60,565,160], name:'Eetkamer rechts', g:'cover.rolluiken_eetkamer'}, {id:'cover.rolluik_6', nr:6, plek:[440,10,530,10], name:'Eetkamer boven', g:'cover.rolluiken_eetkamer'} ] },   // >>> controleren na montage
+    items: [ {id:'cover.rolluik_1', nr:1, plek:[30,418,170,418], name:'Woonkamer links', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_2', nr:2, plek:[186,395,226,395], name:'Woonkamer smal links', g:'cover.rolluiken_woonkamer'},
+             {id:'cover.rolluik_3', nr:3, plek:[236,395,326,395], name:'Woonkamer breed', g:'cover.rolluiken_woonkamer'}, {id:'cover.rolluik_4', nr:4, plek:[336,395,370,395], name:'Woonkamer smal rechts', g:'cover.rolluiken_woonkamer'},
+             {id:'cover.rolluik_5', nr:5, plek:[565,25,565,190], name:'Eetkamer rechts', g:'cover.rolluiken_eetkamer'}, {id:'cover.rolluik_6', nr:6, plek:[462,10,512,10], name:'Eetkamer boven', g:'cover.rolluiken_eetkamer'} ] },   // >>> controleren na montage
   opslag: { fotos:'sensor.aanbelfotos_aantal', oudste:'sensor.aanbelfoto_oudste', db:'sensor.database_grootte',
     fotoDagen:90, historieDagen:30, backups:14 },   // packages/opslag.yaml
   camNames: ['Voordeur','Straat','Terras voorzijde','Parkeerplek','Tuin terras','Tuin zwembad','Entree'],   // volgorde en namen uit het buitenplan
@@ -844,7 +844,7 @@ function drawHouse(){
     S.flowSum=loads.reduce((a,b)=>a+b.w,0);
     loads.forEach((f,i)=>{ const sw=(1.4+Math.sqrt(f.w)/7).toFixed(1), dur=(1.6-Math.min(1,f.w/1000)).toFixed(2);
       s+=`<path class="flow" d="M${mxF} ${my} C ${mxF-120} ${my}, ${f.x+90} ${f.y}, ${f.x} ${f.y}" stroke="${f.w>=500?'#e5533d':'#f08a3c'}" stroke-width="${sw}" opacity=".75" style="animation-duration:${dur}s"><title>${esc(f.n)} · ± ${f.w} W (geschat)</title></path>`; }); }
-  // rolluiken op de muur: blauw = open, donker = dicht, gestreept = half. Tik = omhoog/omlaag. (plekken geschat 18 dec)
+  // rolluiken op de muur: blauw = open, donker = dicht, gestreept = half. Tik = omhoog/omlaag. (plekken door Rick bevestigd 18 dec: 1 volle breedte onder links, 2-3-4 in de pui smal/breed/smal)
   CONFIG.rolluiken.items.forEach(r=>{ if(!r.plek) return; const e=st(r.id), [a,b,c,d]=r.plek, x1=OX+a*K,y1=OY+b*K,x2=OX+c*K,y2=OY+d*K;
     const p=parseFloat(e?.attributes?.current_position), open=isNaN(p)?e?.state==='open':p>0, half=!isNaN(p)&&p>0&&p<100, bezig=['opening','closing'].includes(e?.state);
     const col=!e||e.state==='unavailable'?'#9aa5b1':open?'#2bb8ea':'#334155';
