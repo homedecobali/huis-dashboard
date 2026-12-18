@@ -1,0 +1,39 @@
+# =====================================================================
+#  Verisure · elke vrijdag 12:00 een nieuwe foto van alle Verisure-camera's
+#  (fotodetectoren via Verisure OWA, dienst verisure_owa.capture_image).
+#  Camera's: alle camera.* behalve UniFi ("… High resolution channel") en de
+#  "_full_image"-varianten, net als het paneel Beveiliging in het dashboard.
+#  Eén voor één, met 40 s ertussen (een opname duurt tot ± 30 s).
+#  De foto's staan daarna in het paneel Beveiliging en in de Verisure-app.
+# =====================================================================
+
+automation:
+  - id: verisure_weekfoto
+    alias: "Verisure · weekfoto alle camera's (vrijdag 12:00)"
+    mode: single
+    triggers:
+      - trigger: time
+        at: "12:00:00"
+    conditions:
+      - condition: time
+        weekday: [fri]
+    variables:
+      cams: >-
+        {{ states.camera
+           | rejectattr('entity_id', 'search', '_full_image$')
+           | rejectattr('name', 'search', '(?i)high resolution channel')
+           | map(attribute='entity_id') | list }}
+    actions:
+      - repeat:
+          for_each: "{{ cams }}"
+          sequence:
+            - action: verisure_owa.capture_image
+              target:
+                entity_id: "{{ repeat.item }}"
+              continue_on_error: true
+            - delay: "00:00:40"
+      - action: persistent_notification.create
+        data:
+          notification_id: verisure_weekfoto
+          title: "Verisure"
+          message: "Weekfoto gemaakt van {{ cams | count }} camera's. Bekijk ze in het paneel Beveiliging."
