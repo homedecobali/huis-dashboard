@@ -11,8 +11,11 @@
 #  - Aan/uit-schakelaars: input_boolean.afwezig_alarm (aanzetten) en
 #    input_boolean.thuiskomst_alarm_uit (uitzetten), bv. uit als er iemand
 #    anders in huis is. Na een herstart staan ze weer aan.
-#  Alarm-entiteit: de eerste alarm_control_panel in HA (Verisure OWA).
-#  >>> CONTROLEREN <<< dat alarm_arm_away in Verisure "Total" (volledig) is.
+#  Entiteiten (18 dec gecontroleerd in Statussen):
+#    alarm_control_panel.calle_rubi_7_rojales            hoofdpaneel (binnen/Total)
+#    alarm_control_panel.calle_rubi_7_rojales_perimeter  buitensysteem (Perimeter)
+#  Volledig aan = beide panelen arm_away. (arm_night = Indoors Partial night!)
+#  >>> CONTROLEREN <<< bij de eerste keer weg: Verisure-app moet Total + buiten tonen.
 # =====================================================================
 
 input_boolean:
@@ -36,26 +39,34 @@ automation:
         to: "off"
         for: "00:15:00"
     variables:
-      alarm: "{{ states.alarm_control_panel | map(attribute='entity_id') | first | default('') }}"
+      alarm: alarm_control_panel.calle_rubi_7_rojales
+      buiten: alarm_control_panel.calle_rubi_7_rojales_perimeter
     conditions:
       - condition: state
         entity_id: input_boolean.afwezig_alarm
         state: "on"
       - condition: template
-        value_template: "{{ alarm != '' and is_state(alarm, 'disarmed') }}"
+        value_template: "{{ is_state(alarm, 'disarmed') }}"
     actions:
       - action: alarm_control_panel.alarm_arm_away
         target:
           entity_id: "{{ alarm }}"
         continue_on_error: true
+      - delay: "00:00:10"
+      - if: "{{ is_state(buiten, 'disarmed') }}"
+        then:
+          - action: alarm_control_panel.alarm_arm_away
+            target:
+              entity_id: "{{ buiten }}"
+            continue_on_error: true
       - delay: "00:01:00"
       - action: persistent_notification.create
         data:
           notification_id: alarm_afwezig
           title: "Alarm"
           message: >-
-            {% if is_state(alarm, 'armed_away') %}Iedereen is weg: het alarm staat volledig aan.
-            {% else %}Iedereen is weg, maar het alarm ging niet volledig aan (stand: {{ states(alarm) }}). Zet het zelf aan in de Verisure-app.{% endif %}
+            {% if is_state(alarm, 'armed_away') and is_state(buiten, 'armed_away') %}Iedereen is weg: het alarm staat volledig aan (binnen en buiten).
+            {% else %}Iedereen is weg, maar het alarm ging niet volledig aan (binnen: {{ states(alarm) }}, buiten: {{ states(buiten) }}). Zet het zelf aan in de Verisure-app.{% endif %}
 
   - id: alarm_thuiskomst_uit
     alias: "Alarm · thuiskomst → uit"
@@ -68,23 +79,30 @@ automation:
         to: home
         not_from: [unknown, unavailable]   # niet na een herstart
     variables:
-      alarm: "{{ states.alarm_control_panel | map(attribute='entity_id') | first | default('') }}"
+      alarm: alarm_control_panel.calle_rubi_7_rojales
+      buiten: alarm_control_panel.calle_rubi_7_rojales_perimeter
     conditions:
       - condition: state
         entity_id: input_boolean.thuiskomst_alarm_uit
         state: "on"
       - condition: template
-        value_template: "{{ alarm != '' and states(alarm).startswith('armed') }}"
+        value_template: "{{ states(alarm).startswith('armed') or states(buiten).startswith('armed') }}"
     actions:
-      - action: alarm_control_panel.alarm_disarm
-        target:
-          entity_id: "{{ alarm }}"
-        continue_on_error: true
+      - repeat:
+          for_each: ["{{ alarm }}", "{{ buiten }}"]
+          sequence:
+            - if: "{{ states(repeat.item).startswith('armed') }}"
+              then:
+                - action: alarm_control_panel.alarm_disarm
+                  target:
+                    entity_id: "{{ repeat.item }}"
+                  continue_on_error: true
+                - delay: "00:00:10"
       - delay: "00:00:45"
       - action: persistent_notification.create
         data:
           notification_id: alarm_thuiskomst
           title: "Alarm"
           message: >-
-            {% if is_state(alarm, 'disarmed') %}Welkom thuis ({{ trigger.to_state.name }}): het alarm is uitgeschakeld.
-            {% else %}{{ trigger.to_state.name }} is thuis, maar het alarm ging NIET uit (stand: {{ states(alarm) }}). Zet het zelf uit met de pincode.{% endif %}
+            {% if is_state(alarm, 'disarmed') and is_state(buiten, 'disarmed') %}Welkom thuis ({{ trigger.to_state.name }}): het alarm is uitgeschakeld.
+            {% else %}{{ trigger.to_state.name }} is thuis, maar het alarm ging NIET uit (binnen: {{ states(alarm) }}, buiten: {{ states(buiten) }}). Zet het zelf uit met de pincode.{% endif %}

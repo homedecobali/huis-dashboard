@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 13:05</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 13:35</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -682,9 +682,11 @@ const CONFIG = {
   verisureCams: ['Salon','Comedor','Olivo','Plaza de garaje','Piscina Terraza Cubierta','Piscina','Palmera entrada','Terraza barbacoa'],   // namen in de demo-stand (17 dec gezien in HA)
   // Alarm Verisure (integratie Verisure OWA). entity 'auto' = de eerste alarm_control_panel in HA.
   // >>> CONTROLEREN <<< welke HA-stand bij welke Verisure-stand hoort (Instellingen → Integraties → Verisure OWA → Configureren).
-  alarm: { entity:'auto', modi:[
-    {naam:'Buiten aan',   dienst:'alarm_arm_night', staat:'armed_night', bit:4, icoon:'M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6'},
-    {naam:'Binnen aan',   dienst:'alarm_arm_away',  staat:'armed_away',  bit:2, icoon:'M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z'} ] },
+  // 18 dec gecontroleerd: hoofdpaneel (Total/nacht) en apart Perimeter-paneel (buitensysteem, sub-panel aangezet in Verisure OWA).
+  // Let op: "nacht" op het hoofdpaneel = Verisure Indoors Partial (night), NIET buiten. Daarom geen nachtknop.
+  alarm: { main:'alarm_control_panel.calle_rubi_7_rojales', perim:'alarm_control_panel.calle_rubi_7_rojales_perimeter', modi:[
+    {naam:'Buiten aan',   key:'buiten',   doelen:['perim'],        icoon:'M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6'},
+    {naam:'Volledig aan', key:'volledig', doelen:['main','perim'], icoon:'M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z'} ] },
 };
 /* ============================================================================ */
 
@@ -755,7 +757,8 @@ function demo(){
   { const N=CONFIG.netwerk; set(N.camOnline,6); set(N.qStatus,'good'); set(N.qTemp,41); set(N.qVol,62); }
   { const b=new Date(); b.setHours(3,12,0,0); if(b>new Date()) b.setDate(b.getDate()-1); set('sensor.backup_last_successful_automatic_backup',b.toISOString()); }
   set('sensor.koelkast_koelkast_temperatuur',3); set('sensor.koelkast_vriezer_temperatuur',-23);
-  setD('alarm_control_panel.verisure_demo','disarmed',{friendly_name:'Verisure (demo)',code_format:'number',code_arm_required:true,supported_features:23});
+  setD('alarm_control_panel.calle_rubi_7_rojales','disarmed',{friendly_name:'Verisure Main (demo)',code_format:'number',code_arm_required:false,supported_features:22});
+  setD('alarm_control_panel.calle_rubi_7_rojales_perimeter','disarmed',{friendly_name:'Verisure Perimeter (demo)',code_format:'number',code_arm_required:false,supported_features:2});
   setD('climate.heating_circuit_hc1_hc1','heat',{current_temperature:20.5,temperature:19,outdoor_temperature:15,friendly_name:'Junkers CT100'});
   { const ld=loadsNow(); set(CONFIG.power, Math.round(190+30*Math.sin(Date.now()/6e4)+ld.reduce((a,b)=>a+b.w,0))); }
 }
@@ -1077,7 +1080,7 @@ function mhome(){ const H=$('mhTiles'); if(!H) return;
   const B=CONFIG.buitenlicht, bl=st(B.sw), blOn=bl?.state==='on', blW=val(B.power);
   const R=CONFIG.rolluiken, rLink=R.items.some(r=>st(r.id)), rg=st('cover.alle_rolluiken');
   const rOpen=R.items.filter(r=>{ const e=st(r.id), p=parseFloat(e?.attributes?.current_position); return isNaN(p)?e?.state==='open':p>0; }).length;
-  const aid=alarmId(), al=aid&&st(aid), alS=al?.state, alM=CONFIG.alarm.modi.find(m=>m.staat===alS), alOn=!!al&&/^armed/.test(alS||'');
+  const AS=alarmStand(), al=AS.linked, alOn=al&&!['uit','weg'].includes(AS.key);
   const kd=val(CONFIG.kostDag);
   const T=[
     {c:'t-lamp', i:'lamp', n:'Lampen', s:lLink?(lOn?`${lOn} van ${lamps.length} aan`:'alle uit'):'nog niet gekoppeld', on:lLink?lOn>0:null, dis:!lLink,
@@ -1091,7 +1094,7 @@ function mhome(){ const H=$('mhTiles'); if(!H) return;
     {c:'t-tuin', i:'garden', n:'Tuinverlichting', s:bl?(blOn?(blW!=null?num(blW,0)+' W':'aan'):(st(B.auto)?.state==='on'?'aan bij schemer':'uit')):'nog niet gekoppeld', on:bl?blOn:null, dis:!bl,
       f:()=>call('switch','toggle',{entity_id:B.sw},()=>{ bl.state=blOn?'off':'on'; })},
     {c:'t-rol', i:'rol', n:'Rolluiken', s:rLink?`${rOpen} van ${R.items.length} open`:'nog niet gekoppeld', rol:true, dis:!rg||rg.state==='unavailable'},
-    {c:'t-alm', i:'shield', n:'Alarm', s:!al?'nog niet gekoppeld':alS==='triggered'?'ALARM!':alM?alM.naam:(AL_NL[alS]||alS), on:al?alOn:null, alm:alS==='triggered', go:'s-veil'},
+    {c:'t-alm', i:'shield', n:'Alarm', s:AS.txt, on:al?alOn:null, alm:AS.key==='alarm', go:'s-veil'},
     {c:'t-ene', i:'zap', n:'Energie', s:kd!=null?`${eur(kd)} vandaag`:'–', go:'s-ene'}
   ];
   const bd=x=>x.alm?'<span class="bd alm">ALARM</span>':x.on===true?'<span class="bd on">Aan</span>':x.on===false?'<span class="bd off">Uit</span>':x.go?'<span class="bd go" aria-hidden="true">›</span>':'';
@@ -1192,25 +1195,40 @@ function cams(){
 }
 function camsCapture(){ document.querySelectorAll('#cams [data-cap]').forEach(b=>{ const c=st(b.dataset.cap)?.attributes?.capturing; if(c){ b.disabled=true; b.textContent='Bezig…'; } else if(b.textContent==='Bezig…'&&S.live){ b.disabled=false; b.textContent='Nieuwe foto'; } }); }
 /* ---------- Beveiliging: alarm Verisure ---------- */
-function alarmId(){ const A=CONFIG.alarm; if(A.entity!=='auto') return A.entity; return Object.keys(S.ents).find(k=>k.startsWith('alarm_control_panel.'))||null; }
 const AL_NL={disarmed:'uit',arming:'wordt ingeschakeld',pending:'wacht op inschakelen',disarming:'wordt uitgeschakeld',triggered:'ALARM!',armed_home:'deels aan (home)',armed_away:'volledig aan',armed_night:'deels aan (nacht)',armed_custom_bypass:'aan (aangepast)',armed_vacation:'aan (vakantie)',unavailable:'geen verbinding',unknown:'onbekend'};
-function alarm(){ const el=$('alarm'); if(!el) return; const id=alarmId(), e=id&&st(id), A=CONFIG.alarm;
-  const sf=+(e?.attributes?.supported_features||0), s0=e?.state, modus=A.modi.find(m=>m.staat===s0);
+// Gecombineerde stand van hoofdpaneel + buitensysteem
+function alarmStand(){ const A=CONFIG.alarm, me=st(A.main), pe=st(A.perim), ms=me?.state, ps=pe?.state;
+  if(!me&&!pe) return {linked:false,key:'',txt:'nog niet gekoppeld'};
+  if(ms==='triggered'||ps==='triggered') return {linked:true,key:'alarm',txt:'ALARM!'};
+  if([ms,ps].includes('unavailable')) return {linked:true,key:'weg',txt:'geen verbinding'};
+  const bezig=['arming','pending','disarming']; if(bezig.includes(ms)||bezig.includes(ps)) return {linked:true,key:'bezig',txt:AL_NL[bezig.includes(ms)?ms:ps]};
+  const pa=ps==='armed_away';
+  if(ms==='armed_away'&&pa) return {linked:true,key:'volledig',txt:'Volledig aan'};
+  if(ms==='armed_away') return {linked:true,key:'anders',txt:'binnen aan, buiten uit'};
+  if(ms==='armed_night') return {linked:true,key:'anders',txt:'nachtstand binnen'+(pa?' + buiten':'')};
+  if(ms==='armed_custom_bypass') return {linked:true,key:'anders',txt:'aangepast'+(pa?' + buiten':'')};
+  if(pa) return {linked:true,key:'buiten',txt:'Buiten aan'};
+  if((ms||'disarmed')==='disarmed'&&(ps||'disarmed')==='disarmed') return {linked:true,key:'uit',txt:'uit'};
+  return {linked:true,key:'anders',txt:AL_NL[ms]||ms||'onbekend'}; }
+function alarm(){ const el=$('alarm'); if(!el) return; const A=CONFIG.alarm, S0=alarmStand();
   const SHIELD_OFF='M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5zM4 4l16 16';
   const knop=(cls,on,svg,naam,attr,uit)=>`<button class="al ${cls}${on?' on':''}" ${attr} ${uit?'disabled':''}><svg viewBox="0 0 24 24"><path d="${svg}"/></svg>${esc(naam)}</button>`;
-  const txt=!e?'nog niet gekoppeld':s0==='triggered'?'ALARM!':modus?modus.naam.replace(/ aan$/,' aan'):(AL_NL[s0]||s0);
-  $('alSub').textContent= e?('alarm: '+(modus?modus.naam.toLowerCase():(AL_NL[s0]||s0))):'alarm nog niet gekoppeld';
-  el.innerHTML=A.modi.map((m,i)=>knop('aan',s0===m.staat,m.icoon,m.naam,`data-al="${i}"`,!e||s0==='unavailable'||(sf&&!(sf&m.bit))||s0===m.staat)).join('')
-    + knop('uit',s0==='disarmed',SHIELD_OFF,'Volledig uit','data-al="uit"',!e||s0==='unavailable'||s0==='disarmed')
-    + `<div class="alst${s0==='triggered'?' alarm-af':''}">Nu: <b>${esc(txt)}</b>${e&&e.attributes?.code_format?' · pincode nodig':''}</div>`;
+  const dicht=!S0.linked||S0.key==='weg'||S0.key==='bezig';
+  $('alSub').textContent= S0.linked?('alarm: '+S0.txt.toLowerCase()):'alarm nog niet gekoppeld';
+  el.innerHTML=A.modi.map((m,i)=>knop('aan',S0.key===m.key,m.icoon,m.naam,`data-al="${i}"`,dicht||S0.key===m.key)).join('')
+    + knop('uit',S0.key==='uit',SHIELD_OFF,'Volledig uit','data-al="uit"',dicht||S0.key==='uit')
+    + `<div class="alst${S0.key==='alarm'?' alarm-af':''}">Nu: <b>${esc(S0.txt)}</b> · uitzetten met pincode</div>`;
   el.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ const k=b.dataset.al, m=k==='uit'?null:A.modi[+k];
-    const dienst=m?m.dienst:'alarm_disarm', naam=m?m.naam:'Volledig uit';
-    const nodig=!m || !!(e.attributes?.code_format && e.attributes?.code_arm_required!==false);
-    if(!nodig) return alarmCall(id,dienst,null,m?m.staat:'disarmed');
-    pinVraag(naam, code=>alarmCall(id,dienst,code,m?m.staat:'disarmed')); }); }
-function alarmCall(id,dienst,code,doel){ const data={entity_id:id}; if(code) data.code=code;
-  if(!S.live){ if(!code&&dienst==='alarm_disarm') return Promise.resolve(false); const e=st(id); if(e) e.state=doel; render(); return Promise.resolve(true); }
-  return send({type:'call_service',domain:'alarm_control_panel',service:dienst,service_data:data}).then(r=>{ if(r&&r.success===false) throw new Error(r.error?.message||'fout'); return true; }); }
+    if(m) return alarmCall(m.doelen.map(d=>[A[d],'alarm_arm_away','armed_away']),null).catch(()=>{});
+    // uitzetten: altijd met pincode (harde regel), beide panelen die aan staan
+    const doelen=[A.main,A.perim].filter(id=>st(id)&&st(id).state!=='disarmed').map(id=>[id,'alarm_disarm','disarmed']);
+    pinVraag('Volledig uit', code=>alarmCall(doelen,code)); }); }
+async function alarmCall(doelen,code){
+  if(!S.live){ if(doelen.some(d=>d[1]==='alarm_disarm')&&!code) return false; doelen.forEach(([id,,doel])=>{ const e=st(id); if(e) e.state=doel; }); render(); return true; }
+  for(const [id,dienst] of doelen){ const data={entity_id:id}; if(code) data.code=code;
+    const r=await send({type:'call_service',domain:'alarm_control_panel',service:dienst,service_data:data});
+    if(r&&r.success===false) throw new Error(r.error?.message||'fout'); }
+  return true; }
 let pinCb=null, pinCode='';
 function pinTeken(){ $('pinShow').textContent=pinCode.replace(/./g,'●')||' '; }
 function pinVraag(titel,cb){ pinCb=cb; pinCode=''; pinTeken(); $('pinErr').textContent=''; $('pinTitel').textContent=titel+' · pincode'; $('pinDlg').showModal(); }
