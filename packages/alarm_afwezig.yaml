@@ -1,0 +1,50 @@
+# =====================================================================
+#  Alarm · volledig aan als Rick en Ingrid allebei weg zijn (18 dec)
+#  - 15 min nadat het huis leeg is (binary_sensor.iemand_thuis uit,
+#    packages/aanwezigheid.yaml) gaat het Verisure-alarm volledig aan.
+#  - Alleen als het alarm dan uit staat (een nachtstand wordt niet veranderd).
+#  - Uitschakelen gebeurt NOOIT automatisch: bij thuiskomst zelf uitzetten
+#    met de pincode (Verisure-app, bedieningspaneel of het dashboard).
+#  - Uit te zetten met input_boolean.afwezig_alarm (bv. als er iemand anders
+#    in huis is). Na een herstart staat hij weer aan.
+#  Alarm-entiteit: de eerste alarm_control_panel in HA (Verisure OWA).
+#  >>> CONTROLEREN <<< dat alarm_arm_away in Verisure "Total" (volledig) is.
+# =====================================================================
+
+input_boolean:
+  afwezig_alarm:
+    name: Alarm aan als iedereen weg is
+    icon: mdi:shield-home
+    initial: true
+
+automation:
+  - id: alarm_iedereen_weg
+    alias: "Alarm · iedereen weg → volledig aan"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.iemand_thuis
+        from: "on"          # alleen na echt vertrek, niet na een herstart
+        to: "off"
+        for: "00:15:00"
+    variables:
+      alarm: "{{ states.alarm_control_panel | map(attribute='entity_id') | first | default('') }}"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.afwezig_alarm
+        state: "on"
+      - condition: template
+        value_template: "{{ alarm != '' and is_state(alarm, 'disarmed') }}"
+    actions:
+      - action: alarm_control_panel.alarm_arm_away
+        target:
+          entity_id: "{{ alarm }}"
+        continue_on_error: true
+      - delay: "00:01:00"
+      - action: persistent_notification.create
+        data:
+          notification_id: alarm_afwezig
+          title: "Alarm"
+          message: >-
+            {% if is_state(alarm, 'armed_away') %}Iedereen is weg: het alarm staat volledig aan.
+            {% else %}Iedereen is weg, maar het alarm ging niet volledig aan (stand: {{ states(alarm) }}). Zet het zelf aan in de Verisure-app.{% endif %}
