@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 15:45</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 15:50</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -450,6 +450,13 @@ dialog input{width:100%;font:16px Inter;padding:10px 12px;border-radius:10px;bor
   .ppl{gap:8px} .ppl .p{min-width:44px;font-size:11.5px}
   body{padding-bottom:env(safe-area-inset-bottom)}
   [id^="s-"]{scroll-margin-top:10px}
+  /* zelfde volgorde als op de computer: plattegrond, scènes, TV woonkamer, dan de rest (Rick, 18 dec) */
+  #v-bediening.on{display:flex;flex-direction:column}
+  #mh{display:contents}
+  #mhHero,#mhScn,#mhTiles,.mh-gol,#mhGo{margin-left:12px;margin-right:12px}
+  #mhHero{order:1;margin-top:8px} #s-plan{order:2} #mhScn{order:3} #s-tv{order:4} #mhTiles{order:5} .mh-gol{order:6} #mhGo{order:7}
+  #s-veil{order:8} #s-rol{order:9} #s-ene{order:10} #s-tuin{order:11} #s-deur{order:12}
+  #v-bediening>.pnl{width:calc(100% - 24px)}
 }
 .mh-hero{border-radius:20px;padding:16px 16px 14px;color:#fff;background:linear-gradient(150deg,#f6a04f,#f08a3c 45%,#d9692a);box-shadow:inset 0 1px 0 #ffffff60,0 2px 4px #b4471d30,0 12px 24px -10px #f08a3caa}
 .mh-hero .hg b{display:block;font:800 26px/1.1 Outfit,Inter,sans-serif;text-shadow:0 1px 2px #0003}
@@ -1121,7 +1128,7 @@ function mhome(){ const H=$('mhTiles'); if(!H) return;
   H.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{ const x=T[+b.dataset.mt]; if(x.go) return naarPaneel(x.go); x.f&&x.f(); });
   H.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>$('rol')?.querySelector(`[data-rid="cover.alle_rolluiken"][data-rs="${b.dataset.mr}"]`)?.click());
   const G=$('mhGo'); if(!G.dataset.ok){ G.dataset.ok='1';
-    G.innerHTML=[['s-veil',"Camera's",'#2f7fd6'],['s-tv','TV-apps','#7c4dcc'],['s-rol','Rolluiken apart','#0b8aa6'],['s-plan','Plattegrond','#9a6b43'],['s-tuin','Tuin','#2e9e4f'],['s-deur','Voordeur','#2f7fd6']]
+    G.innerHTML=[['s-plan','Plattegrond','#9a6b43'],['s-tv','TV-apps','#7c4dcc'],['s-veil',"Beveiliging",'#2f7fd6'],['s-rol','Rolluiken apart','#0b8aa6'],['s-tuin','Tuin','#2e9e4f'],['s-deur','Voordeur','#2f7fd6']]
       .map(([id,n,c])=>`<button data-go="${id}" style="--pc:${c}"><i></i>${esc(n)}</button>`).join('');
     G.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>naarPaneel(b.dataset.go)); } }
 
