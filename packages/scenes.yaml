@@ -88,12 +88,20 @@ script:
     alias: Licht aan
     icon: mdi:lightbulb-group
     sequence:
-      - action: switch.turn_on
-        target: { entity_id: group.alle_lampen }
+      # alleen lampen die echt uit staan (Rick, 18 dec)
+      - repeat:
+          for_each: "{{ expand('group.alle_lampen') | selectattr('state','eq','off') | map(attribute='entity_id') | list }}"
+          sequence:
+            - action: switch.turn_on
+              target: { entity_id: "{{ repeat.item }}" }
 
   licht_uit:
     alias: Licht uit
     icon: mdi:lightbulb-group-off
     sequence:
-      - action: switch.turn_off
-        target: { entity_id: group.alle_lampen }
+      # alleen lampen die echt aan staan (Rick, 18 dec)
+      - repeat:
+          for_each: "{{ expand('group.alle_lampen') | selectattr('state','eq','on') | map(attribute='entity_id') | list }}"
+          sequence:
+            - action: switch.turn_off
+              target: { entity_id: "{{ repeat.item }}" }

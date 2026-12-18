@@ -74,39 +74,52 @@ automation:
         entity_id: input_boolean.afwezig_alles_uit
         state: "on"
     actions:
-      # per apparaat instelbaar in het dashboard, blok Vertrek (18 dec)
-      - if: [{ condition: state, entity_id: input_boolean.vertrek_airco_laten, state: "off" }]
+      # per apparaat instelbaar in het dashboard, blok Vertrek (18 dec).
+      # Alles wordt eerst gecontroleerd: alleen uitzetten wat echt aan staat (Rick, 18 dec).
+      - if:
+          - { condition: state, entity_id: input_boolean.vertrek_airco_laten, state: "off" }
+          - "{{ states('climate.daikinap74904') not in ['off','unavailable','unknown'] }}"
         then:
           - action: climate.turn_off
             target: { entity_id: climate.daikinap74904 }
             continue_on_error: true
-      - if: [{ condition: state, entity_id: input_boolean.vertrek_koffie_laten, state: "off" }]
+      - if:
+          - { condition: state, entity_id: input_boolean.vertrek_koffie_laten, state: "off" }
+          - { condition: state, entity_id: switch.espresso_volautomaat_power, state: "on" }
         then:
           - action: switch.turn_off
             target: { entity_id: switch.espresso_volautomaat_power }
             continue_on_error: true
-      - if: [{ condition: state, entity_id: input_boolean.vertrek_tv_slaap_laten, state: "off" }]
+      - if:
+          - { condition: state, entity_id: input_boolean.vertrek_tv_slaap_laten, state: "off" }
+          - { condition: state, entity_id: media_player.tv_slaapkamer, state: "on" }
         then:
           - action: media_player.turn_off
             target: { entity_id: media_player.tv_slaapkamer }
             continue_on_error: true
-      - if: [{ condition: state, entity_id: input_boolean.vertrek_tv_woon_uit, state: "on" }]
+      - if:
+          - { condition: state, entity_id: input_boolean.vertrek_tv_woon_uit, state: "on" }
+          - { condition: state, entity_id: media_player.tv_woonkamer, state: "on" }
         then:
           - action: media_player.turn_off
             target: { entity_id: media_player.tv_woonkamer }
             continue_on_error: true
       - if: [{ condition: state, entity_id: input_boolean.vertrek_lampen_uit, state: "on" }]
         then:
-          - action: switch.turn_off
-            target:
-              entity_id:
+          - repeat:
+              for_each:
                 - switch.lamp_woonkamer_linksonder_socket
                 - switch.lamp_woonkamer_linksboven_socket
                 - switch.lamp_woonkamer_rechtsonder_socket
                 - switch.lamp_woonkamer_rechtsboven_socket
                 - switch.lamp_eetkamer_rechtsonder_socket
                 - switch.lamp_eetkamer_rechtsboven_socket
-            continue_on_error: true
+              sequence:
+                - if: "{{ is_state(repeat.item, 'on') }}"
+                  then:
+                    - action: switch.turn_off
+                      target: { entity_id: "{{ repeat.item }}" }
+                      continue_on_error: true
       - action: persistent_notification.create
         data:
           title: "Huis"
@@ -145,7 +158,10 @@ automation:
           - action: script.turn_on
             target: { entity_id: script.tv_woonkamer_sbs6 }
             continue_on_error: true
-      - if: [{ condition: state, entity_id: input_boolean.thuiskomst_koffie, state: "on" }]
+      # alleen aanzetten wat echt uit staat (Rick, 18 dec)
+      - if:
+          - { condition: state, entity_id: input_boolean.thuiskomst_koffie, state: "on" }
+          - { condition: state, entity_id: switch.espresso_volautomaat_power, state: "off" }
         then:
           - action: switch.turn_on
             target: { entity_id: switch.espresso_volautomaat_power }
@@ -154,15 +170,21 @@ automation:
           - { condition: state, entity_id: input_boolean.thuiskomst_licht, state: "on" }
           - { condition: state, entity_id: sun.sun, state: below_horizon }
         then:
-          - action: switch.turn_on
-            target:
-              entity_id:
+          - repeat:
+              for_each:
                 - switch.lamp_woonkamer_linksonder_socket
                 - switch.lamp_woonkamer_linksboven_socket
                 - switch.lamp_woonkamer_rechtsonder_socket
                 - switch.lamp_woonkamer_rechtsboven_socket
-            continue_on_error: true
-      - if: [{ condition: state, entity_id: input_boolean.thuiskomst_airco, state: "on" }]
+              sequence:
+                - if: "{{ is_state(repeat.item, 'off') }}"
+                  then:
+                    - action: switch.turn_on
+                      target: { entity_id: "{{ repeat.item }}" }
+                      continue_on_error: true
+      - if:
+          - { condition: state, entity_id: input_boolean.thuiskomst_airco, state: "on" }
+          - { condition: state, entity_id: climate.daikinap74904, state: "off" }
         then:
           - action: climate.turn_on
             target: { entity_id: climate.daikinap74904 }
