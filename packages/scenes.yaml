@@ -4,7 +4,7 @@
 #  Scripts verschijnen later via Nabu Casa ook in Google Home.
 #  Entiteit-ID's gecontroleerd op 17 dec (Smart Life-stekkers via Tuya).
 #  Welterusten (18 dec) maakt Goedemorgen ongedaan: alle lampen, koffiemachine,
-#  airco en beide TV's uit, maar elk apparaat alleen als het echt aan staat
+#  airco en TV woonkamer uit, en zet de TV master bedroom aan met NLZiet op SBS6, maar elk apparaat alleen als het echt aan staat
 #  (anders schakelt bijv. de Sonos-route de TV juist aan).
 #  Goedemorgen (18 dec): lamp woonkamer linksonder, eetkamer rechtsonder en
 #  woonkamer rechtsonder aan, koffiemachine aan, airco aan, en de TV woonkamer
@@ -41,7 +41,6 @@ script:
             - switch.espresso_volautomaat_power
             - climate.daikinap74904
             - media_player.tv_woonkamer
-            - media_player.tv_slaapkamer
           sequence:
             - if:
                 - condition: template
@@ -49,6 +48,13 @@ script:
               then:
                 - action: homeassistant.turn_off
                   target: { entity_id: "{{ repeat.item }}" }
+      # 18 dec (Rick): TV master bedroom aan met NLZiet op SBS6, alleen als hij nog uit staat
+      - if:
+          - condition: template
+            value_template: "{{ not is_state('media_player.tv_slaapkamer', 'on') }}"
+        then:
+          - action: script.turn_on
+            target: { entity_id: script.tv_slaapkamer_sbs6 }   # tv_sbs6.yaml
 
   goedemorgen:
     alias: Goedemorgen

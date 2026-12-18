@@ -631,7 +631,7 @@ const CONFIG = {
   // Scènes, zelfde namen als in Google Home. In HA: scripts uit packages/scenes.yaml
   scenes: [
     {id:'goedemorgen', name:'Goedemorgen', sub:'3 lampen, koffie, airco en TV (SBS6)', icon:'sun',  col:'#f08a3c', script:'script.goedemorgen'},
-    {id:'welterusten', name:'Welterusten', sub:'alles uit wat aan staat', icon:'moon', col:'#4b5d72', script:'script.welterusten'}
+    {id:'welterusten', name:'Welterusten', sub:'alles uit, TV slaapkamer aan (SBS6)', icon:'moon', col:'#4b5d72', script:'script.welterusten'}
   ],
   // TV-startscherm woonkamer (packages/tv.yaml → script.tv_woonkamer_start).
   // bron = exacte naam uit source_list van de TV (gecontroleerd 17 dec).
@@ -1059,7 +1059,7 @@ function runScene(id,btn){ const c=CONFIG.scenes.find(x=>x.id===id); if(!c) retu
   const set=(ids,v)=>ids.forEach(i=>{ if(st(i)) st(i).state=v; });
   if(id==='licht_aan') set(allLamps(),'on');
   if(id==='licht_uit') set(allLamps(),'off');
-  if(id==='welterusten'){ set(allLamps(),'off'); set(TVS,'off'); set([AIRCO],'off'); set(['switch.espresso_volautomaat_power'],'off'); }
+  if(id==='welterusten'){ set(allLamps(),'off'); set([TVS[0]],'off'); { const t2=st(TVS[1]); if(t2&&t2.state!=='on'){ t2.state='on'; t2.attributes.source='NLZIET'; } } set([AIRCO],'off'); set(['switch.espresso_volautomaat_power'],'off'); }
   if(id==='goedemorgen'){ set(['switch.lamp_woonkamer_linksonder_socket','switch.lamp_eetkamer_rechtsonder_socket','switch.lamp_woonkamer_rechtsonder_socket','switch.espresso_volautomaat_power'],'on'); set([AIRCO],'heat'); const tv=st(TVS[0]); if(tv&&tv.state!=='on'){ tv.state='on'; tv.attributes.source='NLZIET'; } }
   demo(); render(); if(selRoom) openRoom(selRoom); }
 function toggleDev(id){ const e=st(id); if(!e) return; const dom=id.split('.')[0], on=!['off','unavailable','idle','standby','paused'].includes(e.state);
