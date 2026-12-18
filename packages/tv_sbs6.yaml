@@ -25,10 +25,10 @@ script:
             - { knop: LEFT,  wacht: 1.2 }
             - { knop: DOWN,  wacht: 1.2 }
             - { knop: ENTER, wacht: 4 }
-            - { knop: DOWN,  wacht: 1.5 }
+            - { knop: DOWN,  wacht: 3 }     # 18 dec: rechts erna werd gemist
             - { knop: RIGHT, wacht: 1.5 }
             - { knop: ENTER, wacht: 4 }     # 18 dec: na deze OK laadt een nieuw scherm, langer wachten
-            - { knop: DOWN,  wacht: 2 }
+            - { knop: DOWN,  wacht: 3 }
             - { knop: RIGHT, wacht: 1.5 }
             - { knop: RIGHT, wacht: 1.5 }
             - { knop: ENTER, wacht: 2 }
