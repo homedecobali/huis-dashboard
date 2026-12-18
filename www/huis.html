@@ -248,7 +248,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 21:15</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 21:20</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst en vertrek</h2></div>
@@ -924,7 +924,7 @@ setPlanView(planView,false);
 function draw3D(){
   const el3=$('hs3'); if(!el3) return;
   const compact=matchMedia('(max-width:700px)').matches, night=sunElev(new Date())<0;
-  const A=18*Math.PI/180, CA=Math.cos(A), SA=Math.sin(A), T=.62, H=26, TH=7;   // camera 18° gedraaid, van de zwembadkant
+  const A=0, CA=Math.cos(A), SA=Math.sin(A), T=.62, H=26, TH=7;   // 18 dec (Rick): recht van voren, niet gedraaid, zodat het huis overal even breed is (zoals 2D)
   const P=(x,y,z)=>[x*CA-y*SA,(y*CA+x*SA)*T-(z||0)];
   const S2=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   const Q=(poly,z)=>S2(poly.map(([x,y])=>P(x,y,z)));
