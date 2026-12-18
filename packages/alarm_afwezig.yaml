@@ -3,10 +3,14 @@
 #  - 15 min nadat het huis leeg is (binary_sensor.iemand_thuis uit,
 #    packages/aanwezigheid.yaml) gaat het Verisure-alarm volledig aan.
 #  - Alleen als het alarm dan uit staat (een nachtstand wordt niet veranderd).
-#  - Uitschakelen gebeurt NOOIT automatisch: bij thuiskomst zelf uitzetten
-#    met de pincode (Verisure-app, bedieningspaneel of het dashboard).
-#  - Uit te zetten met input_boolean.afwezig_alarm (bv. als er iemand anders
-#    in huis is). Na een herstart staat hij weer aan.
+#  - Thuiskomst: komt Rick of Ingrid thuis (person → home), dan gaat het alarm
+#    automatisch uit. Bewust besloten door Rick op 18 dec (proef, uitzondering
+#    op de regel "uitschakelen alleen met pincode"); later eventueel naar een
+#    melding met knop of wifi-controle. Lukt het uitschakelen niet (bv. omdat
+#    Verisure een pincode vraagt), dan komt er een melding.
+#  - Aan/uit-schakelaars: input_boolean.afwezig_alarm (aanzetten) en
+#    input_boolean.thuiskomst_alarm_uit (uitzetten), bv. uit als er iemand
+#    anders in huis is. Na een herstart staan ze weer aan.
 #  Alarm-entiteit: de eerste alarm_control_panel in HA (Verisure OWA).
 #  >>> CONTROLEREN <<< dat alarm_arm_away in Verisure "Total" (volledig) is.
 # =====================================================================
@@ -15,6 +19,10 @@ input_boolean:
   afwezig_alarm:
     name: Alarm aan als iedereen weg is
     icon: mdi:shield-home
+    initial: true
+  thuiskomst_alarm_uit:
+    name: Alarm uit bij thuiskomst
+    icon: mdi:shield-off-outline
     initial: true
 
 automation:
@@ -48,3 +56,35 @@ automation:
           message: >-
             {% if is_state(alarm, 'armed_away') %}Iedereen is weg: het alarm staat volledig aan.
             {% else %}Iedereen is weg, maar het alarm ging niet volledig aan (stand: {{ states(alarm) }}). Zet het zelf aan in de Verisure-app.{% endif %}
+
+  - id: alarm_thuiskomst_uit
+    alias: "Alarm · thuiskomst → uit"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id:
+          - person.rick
+          - person.ingrid
+        to: home
+        not_from: [unknown, unavailable]   # niet na een herstart
+    variables:
+      alarm: "{{ states.alarm_control_panel | map(attribute='entity_id') | first | default('') }}"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.thuiskomst_alarm_uit
+        state: "on"
+      - condition: template
+        value_template: "{{ alarm != '' and states(alarm).startswith('armed') }}"
+    actions:
+      - action: alarm_control_panel.alarm_disarm
+        target:
+          entity_id: "{{ alarm }}"
+        continue_on_error: true
+      - delay: "00:00:45"
+      - action: persistent_notification.create
+        data:
+          notification_id: alarm_thuiskomst
+          title: "Alarm"
+          message: >-
+            {% if is_state(alarm, 'disarmed') %}Welkom thuis ({{ trigger.to_state.name }}): het alarm is uitgeschakeld.
+            {% else %}{{ trigger.to_state.name }} is thuis, maar het alarm ging NIET uit (stand: {{ states(alarm) }}). Zet het zelf uit met de pincode.{% endif %}
