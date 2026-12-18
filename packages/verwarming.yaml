@@ -1,0 +1,41 @@
+# =====================================================================
+#  Verwarming · Junkers CT100 (hal) = climate.heating_circuit_hc1_hc1
+#  Schema (18 dec, Rick):
+#    ma–vr: 06:00 → 24°, 10:00 → 21°, 14:00 → 24°, 23:00 → 20°
+#    za–zo: 06:00 → 24°, 23:00 → 20°
+#  Let op: staat de CT100 zelf op zijn eigen klokprogramma, dan kan dat
+#  programma bij het volgende schakelpunt de temperatuur weer overschrijven.
+# =====================================================================
+
+automation:
+  - id: verwarming_schema
+    alias: "Verwarming · dagschema CT100"
+    mode: queued
+    triggers:
+      - trigger: time
+        at: "06:00:00"
+        id: "24"
+      - trigger: time
+        at: "10:00:00"
+        id: "21_werkdag"
+      - trigger: time
+        at: "14:00:00"
+        id: "24_werkdag"
+      - trigger: time
+        at: "23:00:00"
+        id: "20"
+    conditions:
+      - condition: template
+        value_template: "{{ states('climate.heating_circuit_hc1_hc1') not in ['unavailable', 'unknown'] }}"
+      - condition: or
+        conditions:
+          - condition: template
+            value_template: "{{ not trigger.id.endswith('_werkdag') }}"
+          - condition: time
+            weekday: [mon, tue, wed, thu, fri]
+    actions:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.heating_circuit_hc1_hc1
+        data:
+          temperature: "{{ trigger.id.split('_')[0] | int }}"
