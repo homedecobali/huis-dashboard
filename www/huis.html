@@ -152,7 +152,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
   <div class="mh-gol">Meer bediening</div>
   <nav class="mh-go" id="mhGo" aria-label="Naar een paneel"></nav>
 </section>
-<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen</span></div>
+<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen · <b style="color:#2e9e4f">●</b> aan <b style="color:#d9443a">●</b> uit <b style="color:#9aa5b1">●</b> niet gekoppeld</span></div>
   <div class="house">
     <svg id="hs" viewBox="0 0 1000 600" role="img" aria-label="Plattegrond van het huis met kamers"></svg>
     <div class="panel" id="rp" aria-live="polite"></div>
@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 16:35</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 17:05</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -808,7 +808,7 @@ function drawHouse(){
     let nl=[r.name]; if(r.name.length>maxCh && r.name.includes(' ')){ const ws=r.name.split(' '); let best=null;
       for(let i=1;i<ws.length;i++){ const l1=ws.slice(0,i).join(' '), l2=ws.slice(i).join(' '), m=Math.max(l1.length,l2.length); if(!best||m<best.m) best={m,l:[l1,l2]}; } nl=best.l; }
     const stt=on?(act==='cooling'?'koelt':act==='heating'?'verwarmt':'aan'):'uit', sp=e?.attributes?.temperature!=null?' → '+num(e.attributes.temperature)+'°':'';
-    const hasT=t!=null&&!isNaN(t), subs=e?(w>=120?[`${r.note||''} · ${stt}${sp}`]:[`${r.note||''} ${stt}`, sp.trim()].filter(Boolean)):[];
+    const hasT=t!=null&&!isNaN(t), subs=e&&sp?(w>=120?[`${r.note||''}${sp}`]:[r.note||'', sp.replace(' → ','→ ')].filter(Boolean)):[];   // aan/uit zie je aan de kleur van het icoon (Rick, 18 dec)
     const blockH=nl.length*(fs+3)+(hasT?24:0)+subs.length*15, bw=Math.min(w-8, Math.max(...nl.map(v=>v.length*fs*0.6), ...subs.map(v=>v.length*11*0.55), hasT?(w<90?38:46):0)+4);
     let cx=x+w/2, top=y+h/2-blockH/2;
     const clash=(c0,t0)=>pts2.some(([a,b])=>Math.abs(a-c0)<bw/2+11&&b>t0-11&&b<t0+blockH+11);
@@ -820,18 +820,14 @@ function drawHouse(){
     subs.forEach(v=>{ yy+=13; s+=`<text x="${cx}" y="${yy}" text-anchor="middle" class="rsub" style="font-size:11px">${esc(v)}</text>`; yy+=2; });
     (r.lamps||[]).forEach(l=>{ const le=st(l.id), lx=OX+l.at[0]*K, ly=OY+l.at[1]*K, lon=le?.state==='on';
       if(lon) s+=`<circle cx="${lx}" cy="${ly}" r="${night?78:34}" fill="url(#lit)" style="mix-blend-mode:multiply" opacity="${night?1:.7}"/>`;
-      s+=`<circle class="lamp" data-lamp="${esc(l.id)}" cx="${lx}" cy="${ly}" r="11" fill="${lon?'#ffc23c':'#c9cfd6'}" stroke="#fff" stroke-width="2"><title>${esc(l.name)}</title></circle>`+icon('lamp',lx,ly,lon?'#5a3300':'#ffffff'); });
+      s+=`<circle class="lamp" data-lamp="${esc(l.id)}" cx="${lx}" cy="${ly}" r="11" fill="${!le||le.state==='unavailable'?'#9aa5b1':lon?'#2e9e4f':'#d9443a'}" stroke="#fff" stroke-width="2"><title>${esc(l.name)}</title></circle>`+icon('lamp',lx,ly,'#ffffff'); });
     const bx=CONFIG.devices.some(d=>{const a=OX+d.at[0]*K,b=OY+d.at[1]*K; return a>=x-4&&a<=x+24&&b>=y+h-70&&b<=y+h+4;})?x+30:x+8;
     const devAt=f=>{ const d=CONFIG.devices.find(f); return d?[OX+d.at[0]*K, OY+d.at[1]*K]:null; };
     const cf=r.coffee&&st(r.coffee), cfp=devAt(d=>d.entity===r.coffee);
-    if(cf&&cf.state==='on') s+= cfp?`<text x="${cfp[0]+16}" y="${cfp[1]+4}" class="rsub" style="fill:var(--warm);font-weight:600">koffie aan</text>`:`<text x="${bx}" y="${y+h-48}" class="rsub" style="fill:var(--warm)">☕ koffie aan</text>`;
     const kp=r.fridge&&devAt(d=>d.icon==='fridge'), kx=kp?kp[0]-16:bx, ka=kp?'end':'start', ky=kp?kp[1]-2:y+h-30;
     if(r.fridge&&st(r.fridge)) s+=`<text x="${kx}" y="${ky}" text-anchor="${ka}" class="rsub">❄ ${num(val(r.fridge),0)}° / ${num(val(r.freezer),0)}°</text>`;
     const dr=r.door&&st(r.door); if(dr) s+=`<text x="${kx}" y="${kp?ky+15:y+h-12}" text-anchor="${ka}" class="rsub" style="fill:${dr.state==='on'?'var(--punta)':'#4b5d72'}">${esc(r.doorName||'Deur')}: ${dr.state==='on'?'deur open!':'dicht'}</text>`;
     const tv=r.tv&&st(r.tv), tvd=r.tv&&CONFIG.devices.find(d=>d.entity===r.tv);
-    if(tv&&tv.state==='on'){ const [tx2,ty2]=tvd?[OX+tvd.at[0]*K+16, OY+tvd.at[1]*K+4]:[x+w-10,y+h*0.66];
-      s+=`<text x="${tx2}" y="${ty2}" text-anchor="${tvd?'start':'end'}" class="rsub" style="fill:var(--warm);font-weight:600">TV · ${esc(tv.attributes?.source||'aan')}</text>`; }
-    const mp=r.media&&st(r.media); if(mp&&mp.state==='playing') s+=`<text x="${x+w-10}" y="${y+20}" text-anchor="end" class="rsub" style="fill:var(--warm)">♪ ${esc(mp.attributes?.media_title||'speelt')}</text>`;
     s+=`</g>`;
   });
   // open ruimte: keuken, hal, eetkamer, woonkamer en het vak voor de hal zijn één geheel
@@ -857,10 +853,9 @@ function drawHouse(){
       <circle cx="${lx}" cy="${ly}" r="9" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${lx}" y="${ly+4}" text-anchor="middle" style="font:700 11px Inter;fill:#fff;pointer-events:none">${r.nr}</text></g>`; });
   // apparaten
   CONFIG.devices.forEach(d=>{ const dx=OX+d.at[0]*K, dy=OY+d.at[1]*K, e=d.pool?pool:(d.entity&&st(d.entity));
-    const on=e&&!['off','unavailable','idle','standby','paused'].includes(e.state);
-    s+=`<g class="${d.entity&&!d.pool&&d.icon!=='thermo'?'dev':''}" data-ent="${esc(d.entity||'')}" style="${d.entity&&!d.pool&&d.icon!=='thermo'?'cursor:pointer':''}"><title>${esc(d.name)}${e?' · '+esc(e.state):''}${d.entity&&!d.pool&&d.icon!=='thermo'?' (tik om te schakelen)':''}</title><circle cx="${dx}" cy="${dy}" r="11" fill="${on?'#16a394':'#4b5d72'}" stroke="#fff" stroke-width="2"/>`+icon(d.icon,dx,dy,'#ffffff')+`</g>`;
-    if(d.pool) s+=`<text x="${dx-16}" y="${dy+4}" text-anchor="end" class="rsub">${pool?'pomp '+(pool.state==='on'?'aan':'uit'):'pomp nog niet gekoppeld'}</text>`;
-    if(d.garden) s+=`<text x="${dx-16}" y="${dy+4}" text-anchor="end" class="rsub">buitenlicht ${e?(e.state==='on'?'aan':'uit'):'–'}</text>`; });
+    const on=e&&!['off','unavailable','idle','standby','paused'].includes(e.state), dcol=!e||e.state==='unavailable'?'#9aa5b1':on?'#2e9e4f':'#d9443a';   // groen = aan, rood = uit, grijs = niet gekoppeld
+    s+=`<g class="${d.entity&&!d.pool&&d.icon!=='thermo'?'dev':''}" data-ent="${esc(d.entity||'')}" style="${d.entity&&!d.pool&&d.icon!=='thermo'?'cursor:pointer':''}"><title>${esc(d.name)}${e?' · '+esc(e.state):''}${d.entity&&!d.pool&&d.icon!=='thermo'?' (tik om te schakelen)':''}</title><circle cx="${dx}" cy="${dy}" r="11" fill="${dcol}" stroke="#fff" stroke-width="2"/>`+icon(d.icon,dx,dy,'#ffffff')+`</g>`;
+  });
   ppl();
   // meterkast + stroomlijn
   const pw=val(CONFIG.power), mx=hb[0]+hb[2]+40;
