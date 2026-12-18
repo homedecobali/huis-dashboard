@@ -3,7 +3,7 @@
 #  (fotodetectoren via Verisure OWA, dienst verisure_owa.capture_image).
 #  Camera's: alle camera.* behalve UniFi ("… High resolution channel") en de
 #  "_full_image"-varianten, net als het paneel Beveiliging in het dashboard.
-#  Eén voor één, met 40 s ertussen (een opname duurt tot ± 30 s).
+#  Eén voor één, met 8 minuten ertussen (Verisure weigert snelle verzoeken).
 #  De foto's staan daarna in het paneel Beveiliging en in de Verisure-app.
 # =====================================================================
 
@@ -31,7 +31,7 @@ automation:
               target:
                 entity_id: "{{ repeat.item }}"
               continue_on_error: true
-            - delay: "00:00:40"
+            - delay: "00:08:00"               # Verisure staat geen snelle reeks toe (Rick, 18 dec)
       - action: persistent_notification.create
         data:
           notification_id: verisure_weekfoto
