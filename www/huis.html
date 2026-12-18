@@ -240,7 +240,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2>Verbinding</h2></div>
   <div class="cfgrow" style="margin-top:0"><span>Home Assistant</span><button class="hbtn conn-off" id="setBtn">Verbinden</button></div>
-  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 16:10</p>
+  <p class="mute" style="font-size:13px;margin:8px 2px 0">Dashboardversie: 18 dec 16:20</p>
 </section>
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst</h2></div>
@@ -1241,20 +1241,27 @@ function alarm(){ const el=$('alarm'); if(!el) return; const A=CONFIG.alarm, S0=
   $('alSub').textContent= S0.linked?('alarm: '+S0.txt.toLowerCase()):'alarm nog niet gekoppeld';
   el.innerHTML=A.modi.map((m,i)=>knop('aan',S0.key===m.key,m.icoon,m.naam,`data-al="${i}"`,dicht||S0.key===m.key)).join('')
     + knop('uit',S0.key==='uit',SHIELD_OFF,'Volledig uit','data-al="uit"',dicht||S0.key==='uit')
-    + ((S0.key==='alarm'||alarmBezig||alarmFout) ? `<div class="alst${S0.key==='alarm'||alarmFout?' alarm-af':''}">${S0.key==='alarm'?'<b>'+esc(S0.txt)+'</b>':''}${alarmBezig?'Bezig, Verisure bevestigt binnen een minuut…':''}${alarmFout?' '+esc(alarmFout):''}</div>` : '');
+    + ((S0.key==='alarm'||alarmBezig||alarmFout) ? `<div class="alst${S0.key==='alarm'||alarmFout?' alarm-af':''}">${S0.key==='alarm'?'<b>'+esc(S0.txt)+'</b>':''}${alarmBezig?'Bezig, Verisure bevestigt per onderdeel (kan 2 tot 4 minuten duren)…':''}${alarmFout?' '+esc(alarmFout):''}</div>` : '');
   el.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ const k=b.dataset.al, m=k==='uit'?null:A.modi[+k];
     alarmFout='';
     const doelen=m? m.doelen.map(d=>[A[d],'alarm_arm_away','armed_away'])
       // uitzetten zonder pincode (Rick, 18 dec): de pincode staat in de Verisure-integratie / standaardcode van de entiteit
-      : [A.main,A.perim].filter(id=>st(id)&&st(id).state!=='disarmed').map(id=>[id,'alarm_disarm','disarmed']);
+      : [A.main,A.perim].filter(id=>st(id)).map(id=>[id,'alarm_disarm','disarmed']);
     alarmCall(doelen,null).catch(e=>{ alarmFout=(m?'aanzetten':'uitzetten')+' mislukt: '+(e.message||'fout'); alarm(); }); }); }
 async function alarmCall(doelen,code){
   if(!S.live){ doelen.forEach(([id,,doel])=>{ const e=st(id); if(e) e.state=doel; }); render(); return true; }
-  // alle panelen tegelijk (Verisure bevestigt traag; na elkaar leek het of de eerste klik niets deed)
+  // één paneel tegelijk (18 dec: twee verzoeken tegelijk gaf bij Verisure "request_already_exists" en buiten bleef aan).
+  // Na elk verzoek wachten tot Verisure het bevestigt (HA leest elke 2 min), dan pas het volgende paneel.
   alarmBezig=true; alarm();
-  try{ const rs=await Promise.all(doelen.map(([id,dienst])=>{ const data={entity_id:id}; if(code) data.code=code;
-      return send({type:'call_service',domain:'alarm_control_panel',service:dienst,service_data:data}); }));
-    const fout=rs.find(r=>r&&r.success===false); if(fout) throw new Error(fout.error?.message||'fout');
+  const wacht=(id,doel,ms)=>new Promise(r=>{ const t0=Date.now(), iv=setInterval(()=>{ const s=st(id)?.state;
+    if(s===doel||(doel==='disarmed'&&s&&!s.startsWith('armed')&&s!=='arming'&&s!=='pending')||Date.now()-t0>ms){ clearInterval(iv); r(s===doel); } },1000); });
+  try{ for(const [id,dienst,doel] of doelen){ if(st(id)?.state===doel) continue;
+      const data={entity_id:id}; if(code) data.code=code;
+      const r=await send({type:'call_service',domain:'alarm_control_panel',service:dienst,service_data:data});
+      if(r&&r.success===false && !/already_exists/.test(r.error?.message||'')) throw new Error(r.error?.message||'fout');
+      await wacht(id,doel,150000); }
+    const nog=doelen.filter(([id,,doel])=>st(id)?.state!==doel);
+    if(nog.length) throw new Error('Verisure meldt nog: '+nog.map(([id])=>st(id)?.state).join(', '));
     return true; } finally { alarmBezig=false; alarm(); } }
 let pinCb=null, pinCode='';
 function pinTeken(){ $('pinShow').textContent=pinCode.replace(/./g,'●')||' '; }
