@@ -137,6 +137,9 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 .pv button.on{background:var(--pc);color:#fff}
 .pv button:focus-visible{outline:2px solid var(--pc);outline-offset:-2px}
 #hs3{display:none} .house.v3 #hs{display:none} .house.v3 #hs3{display:block}
+/* 19 dec (Rick): derde weergave Foto */
+#hsF{display:none;max-height:min(82vh,920px)} .house.vF #hs,.house.vF #hs3{display:none} .house.vF #hsF{display:block}
+#hsF .room,#hsF .lamp,#hsF .dev,#hsF .rl{cursor:pointer}
 #hs3 .room,#hs3 .lamp,#hs3 .dev,#hs3 .rl{cursor:pointer}
 .p-tip{background:#f2e9da;border-color:#d8c3a5;--pc:#b05c3b;--pc2:#8a4a2e}
 .p-thk{background:#f2e9da;border-color:#d8c3a5;--pc:#66653a;--pc2:#4e4e2c}
@@ -169,10 +172,11 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
   <div class="mh-gol">Meer bediening</div>
   <nav class="mh-go" id="mhGo" aria-label="Naar een paneel"></nav>
 </section>
-<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen · <b style="color:#4f7342">●</b> aan <b style="color:#a6412e">●</b> uit <b style="color:#a89884">●</b> niet gekoppeld</span><span class="act"><span class="pv" role="group" aria-label="Weergave plattegrond"><button data-pv="2d" aria-label="Plattegrond plat">2D</button><button data-pv="3d" aria-label="Plattegrond in 3D">3D</button></span></span></div>
+<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen · <b style="color:#4f7342">●</b> aan <b style="color:#a6412e">●</b> uit <b style="color:#a89884">●</b> niet gekoppeld</span><span class="act"><span class="pv" role="group" aria-label="Weergave plattegrond"><button data-pv="2d" aria-label="Plattegrond plat">2D</button><button data-pv="3d" aria-label="Plattegrond in 3D">3D</button><button data-pv="foto" aria-label="Plattegrond als foto">Foto</button></span></span></div>
   <div class="house" id="house">
     <svg id="hs" viewBox="0 0 1000 600" role="img" aria-label="Plattegrond van het huis met kamers"></svg>
     <svg id="hs3" role="img" aria-label="3D-plattegrond van het huis met kamers"></svg>
+    <svg id="hsF" role="img" aria-label="Plattegrond van het huis als foto, met vloeren, meubels, tuin en zwembad"></svg>
     <div class="panel" id="rp" aria-live="polite"></div>
   </div>
 </section>
@@ -879,6 +883,7 @@ function tempCol(t){ if(t==null) return '#f6f1e7'; const k=Math.max(0,Math.min(1
 function roomTemp(r){ if(r.tempVan){ const te=st(r.tempVan); return te?parseFloat(te.attributes?.current_temperature):null; }
   const e=r.climate&&st(r.climate); return e?parseFloat(e.attributes?.current_temperature):(r.sensor?val(r.sensor):null); }
 function drawHouse(){
+  if(planView==='foto'){ ppl(); return drawFoto(); }
   if(planView==='3d'){ ppl(); return draw3D(); }
   const OX=230, OY=12, K=0.95, R=r=>r.map((v,i)=>i<2?(i?OY:OX)+v*K:v*K);
   const now=new Date(), el=sunElev(now), night=el<0;
@@ -987,8 +992,8 @@ const P3 = {
     [236,252,262,352,12,'#c2ae96'],[150,282,200,322,6,'#c9a27a'],[470,318,558,396,10,'#f3efe8'],
     [500,211,558,240,10,'#ffffff'],[28,15,172,33,20,'#e9dcc8'],[27,157,51,179,14,'#ffffff'],[27,182,51,204,14,'#ffffff']]
 };
-let planView = (()=>{ const v=store.get('huis_plan'); return v==='2d'||v==='3d' ? v : (matchMedia('(min-width:701px)').matches ? '3d' : '2d'); })();
-function setPlanView(v, teken){ planView=v; store.set('huis_plan',v); $('house')?.classList.toggle('v3', v==='3d');
+let planView = (()=>{ const v=store.get('huis_plan'); return ['2d','3d','foto'].includes(v) ? v : (matchMedia('(min-width:701px)').matches ? '3d' : '2d'); })();
+function setPlanView(v, teken){ planView=v; store.set('huis_plan',v); $('house')?.classList.toggle('v3', v==='3d'); $('house')?.classList.toggle('vF', v==='foto');
   document.querySelectorAll('.pv button').forEach(b=>{ const on=b.dataset.pv===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
   if(teken) drawHouse(); }
 document.querySelectorAll('.pv button').forEach(b=>b.onclick=()=>setPlanView(b.dataset.pv,true));
@@ -1078,6 +1083,141 @@ function draw3D(){
   s+=rolLegenda(mnX+18,Math.max(...ys)-14,compact?14:11,ground,night?'#f2e9da':'#3b2a1e');
   el3.innerHTML=s;
 }
+/* ---------- Foto-plattegrond (19 dec, Rick): bovenaanzicht in render-stijl zoals de villa-voorbeelden.
+   Zelfde kamers, lampen, apparaten en rolluiken als 2D/3D; vloeren en meubels zijn sfeer. Maten in mm uit de schaal (37,7 eenheden per meter). ---------- */
+const PF = {
+  vloer: {slp1:'hout', toil:'bad', kast:'bad', kant:'hout'},   // >>> AANPASSEN: echte vloeren (rest = natuursteen) <<<
+  perM: 37.7
+};
+function drawFoto(){
+  const el=$('hsF'); if(!el) return;
+  const compact=matchMedia('(max-width:700px)').matches, night=sunElev(new Date())<0;
+  const VB=[-66,-80,760,880], [vx,vy,vw,vh]=VB;
+  el.setAttribute('viewBox',VB.join(' ')); el.style.background=night?'#1f2a1a':'#4a5e38';
+  let seed=11; const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };
+  const R4=(x1,y1,x2,y2)=>`${x1},${y1} ${x2},${y1} ${x2},${y2} ${x1},${y2}`;
+  const rect=(x1,y1,x2,y2,f,extra='')=>`<rect x="${x1}" y="${y1}" width="${(x2-x1).toFixed(1)}" height="${(y2-y1).toFixed(1)}" fill="${f}" ${extra}/>`;
+  const polyOf=r=>r.poly||[[r.rect[0],r.rect[1]],[r.rect[0]+r.rect[2],r.rect[1]],[r.rect[0]+r.rect[2],r.rect[1]+r.rect[3]],[r.rect[0],r.rect[1]+r.rect[3]]];
+  const pts=a=>a.map(p=>p.join(',')).join(' ');
+  const pool=(()=>{ const [x1,y1,x2,y2]=P3.pool, d=293.5-(x1+x2)/2; return [x1+d,y1,x2+d,y2]; })();   // onder het midden, zoals 2D/3D
+  const pd=CONFIG.devices.find(d=>d.pool), ph=pd?[pd.at[0]-22,pd.at[1]-22,pd.at[0]+22,pd.at[1]+22]:null;
+  const deck=[130,395,457,pool[1]-18];
+  let s=`<defs>
+  <pattern id="fGras" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#5a7140"/><circle cx="6" cy="7" r="3" fill="#69814d" opacity=".7"/><circle cx="20" cy="18" r="4" fill="#4c6336" opacity=".6"/><circle cx="16" cy="5" r="2" fill="#728a55" opacity=".6"/><circle cx="5" cy="22" r="2.5" fill="#536a3b" opacity=".7"/></pattern>
+  <pattern id="fHout" width="96" height="14" patternUnits="userSpaceOnUse"><rect width="96" height="7" fill="#8a5a36"/><rect y="7" width="96" height="7" fill="#7c5131"/><rect width="40" height="7" fill="#94633d"/><rect x="58" y="7" width="38" height="7" fill="#9a6a43"/><path d="M0 7H96M40 0V7M70 0V7M22 7V14M58 7V14" stroke="#5a3820" stroke-width=".7" opacity=".7"/><path d="M4 3h30M46 4h20M8 11h40M62 10h28" stroke="#b98a5e" stroke-width=".5" opacity=".35"/></pattern>
+  <pattern id="fSteen" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#c9c3b8"/><rect width="20" height="20" fill="#c3bcb0"/><rect x="20" y="20" width="20" height="20" fill="#cfc9be"/><path d="M0 0H40V40" fill="none" stroke="#a9a193" stroke-width=".8"/><path d="M20 0V40M0 20H40" stroke="#b3ab9e" stroke-width=".4"/></pattern>
+  <pattern id="fBad" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#dcd8d0"/><path d="M0 0H12V12" fill="none" stroke="#bdb7ac" stroke-width=".5"/></pattern>
+  <pattern id="fDek" width="60" height="9" patternUnits="userSpaceOnUse"><rect width="60" height="9" fill="#9b7650"/><rect width="34" height="4.5" fill="#a6815b"/><rect x="20" y="4.5" width="40" height="4.5" fill="#8e6a46"/><path d="M0 4.5H60M0 9H60M34 0V4.5M20 4.5V9" stroke="#5e4329" stroke-width=".6" opacity=".8"/></pattern>
+  <pattern id="fTerras" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#bdb4a3"/><rect width="25" height="50" fill="#c5bcaa"/><path d="M0 0H50V50M25 0V50" fill="none" stroke="#a3998a" stroke-width=".8"/></pattern>
+  <pattern id="fDak" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#4b3f35"/><path d="M0 5H10" stroke="#3a3029" stroke-width="1"/></pattern>
+  <linearGradient id="fWater" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86d9ee"/><stop offset=".55" stop-color="#36aed3"/><stop offset="1" stop-color="#1d82ad"/></linearGradient>
+  <pattern id="fGolf" width="46" height="30" patternUnits="userSpaceOnUse"><path d="M2 8q6-6 12 0t12 0M24 22q6-6 12 0t10 0M-8 22q6-6 12 0" fill="none" stroke="#fff" stroke-width="1.1" opacity=".35"/></pattern>
+  <radialGradient id="fLicht"><stop offset="0" stop-color="#ffd890" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc260" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <filter id="fSch" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="3" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
+  <filter id="fSchK" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1" dy="1.5" stdDeviation="1.2" flood-color="#000" flood-opacity=".35"/></filter>
+  <clipPath id="fHuis"><rect x="22" y="10" width="543" height="408"/></clipPath></defs>`;
+  // tuin (ver buiten het beeld door, zodat brede schermen geen randen tonen)
+  s+=rect(vx-2000,vy-2000,vx+vw+2000,vy+vh+2000,'url(#fGras)');
+  // pad rond het huis, terras, zwembadrand, water
+  s+=`<g filter="url(#fSchK)">`+rect(8,-4,579,432,'url(#fTerras)')+rect(...deck,'url(#fDek)')+rect(pool[0]-18,pool[1]-18,pool[2]+18,pool[3]+18,'url(#fTerras)')+`</g>`;
+  s+=rect(...pool,'url(#fWater)','rx="3"')+rect(...pool,'url(#fGolf)','rx="3"')+`<rect x="${pool[0]}" y="${pool[1]}" width="${pool[2]-pool[0]}" height="${pool[3]-pool[1]}" rx="3" fill="none" stroke="#e9f6fa" stroke-width="3"/>`;
+  if(night) s+=`<ellipse cx="${(pool[0]+pool[2])/2}" cy="${(pool[1]+pool[3])/2}" rx="${(pool[2]-pool[0])*.45}" ry="${(pool[3]-pool[1])*.4}" fill="#7fe3ff" opacity=".35"/>`;
+  // ligbedden op het terras langs het zwembad
+  [0,1,2,3].forEach(i=>{ const x=pool[0]+30+i*68, y=pool[1]-62; if(i===2) return;
+    s+=`<g filter="url(#fSchK)"><rect x="${x}" y="${y}" width="24" height="40" rx="4" fill="#e8e1d4"/><rect x="${x+2}" y="${y+2}" width="20" height="10" rx="3" fill="#d6cdbd"/></g>`; });
+  // planten: plukken struiken en palmen in de tuin, niet op huis, terras of zwembad
+  const vrij=(x,y,m)=>!( (x>8-m&&x<579+m&&y>-4-m&&y<432+m) || (x>deck[0]-m&&x<deck[2]+m&&y>deck[1]-m&&y<deck[3]+m) || (x>pool[0]-18-m&&x<pool[2]+18+m&&y>pool[1]-18-m&&y<pool[3]+18+m) || (ph&&x>ph[0]-m-6&&x<ph[2]+m+6&&y>ph[1]-m-6&&y<ph[3]+m+6) );
+  const plekken=[]; for(let i=0;i<400&&plekken.length<70;i++){ const x=vx+10+rnd()*(vw-20), y=vy+10+rnd()*(vh-20), r=10+rnd()*14; if(vrij(x,y,r+4)) plekken.push([x,y,r]); }
+  const groen=['#3f5a2c','#4d6b33','#5d7d3c','#365026','#6a8a45'];
+  s+=`<g filter="url(#fSchK)" pointer-events="none">`+plekken.map(([x,y,r],i)=>{ let g='';
+    if(i%6===0){ // palm
+      for(let k=0;k<9;k++){ const a=k/9*Math.PI*2+rnd(), L=r*1.5; g+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q ${(x+Math.cos(a+.3)*L*.6).toFixed(1)} ${(y+Math.sin(a+.3)*L*.6).toFixed(1)} ${(x+Math.cos(a)*L).toFixed(1)} ${(y+Math.sin(a)*L).toFixed(1)}" stroke="${groen[k%5]}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`; }
+      return g+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#6b5236"/>`; }
+    for(let k=0;k<6;k++){ const a=rnd()*Math.PI*2, d=rnd()*r*.6; g+=`<circle cx="${(x+Math.cos(a)*d).toFixed(1)}" cy="${(y+Math.sin(a)*d).toFixed(1)}" r="${(r*(.45+rnd()*.35)).toFixed(1)}" fill="${groen[Math.floor(rnd()*5)]}"/>`; }
+    return g+`<circle cx="${(x-r*.2).toFixed(1)}" cy="${(y-r*.25).toFixed(1)}" r="${(r*.3).toFixed(1)}" fill="#8aa860" opacity=".45"/>`; }).join('')+`</g>`;
+  // pomphuisje (dak)
+  if(ph) s+=`<g filter="url(#fSch)">`+rect(...ph,'url(#fDak)','rx="2"')+`<path d="M${ph[0]} ${(ph[1]+ph[3])/2}H${ph[2]}" stroke="#2c241e" stroke-width="2"/></g>`;
+  // huis: schaduw, vloeren
+  s+=`<rect x="22" y="10" width="543" height="408" fill="#000" filter="url(#fSch)" opacity=".6"/>`;
+  s+=`<g clip-path="url(#fHuis)">`+rect(22,10,565,418,'url(#fSteen)');
+  CONFIG.rooms.forEach(r=>{ const v=PF.vloer[r.id]; if(v) s+=`<polygon points="${pts(polyOf(r))}" fill="url(#f${v==='hout'?'Hout':'Bad'})"/>`; });
+  s+=`</g>`;
+  // overdekt terras in de nis voor de woonkamer
+  s+=rect(178,395,375,418,'url(#fDek)');
+  // meubels (sfeer; plekken uit P3.meubels)
+  const M=P3.meubels, mb=i=>M[i]||null; let f='';
+  const k=mb(0); if(k){ const [a,b,c,d]=k; f+=rect(a,b,c,d,'#ebe6de','stroke="#cfc7ba" stroke-width=".8"')+rect(a+58,b+4,a+80,d-4,'#b9c0c4','rx="3"')+rect(c-36,b+3,c-8,d-3,'#2b2a29','rx="2"')
+    +[0,1].flatMap(i=>[0,1].map(j=>`<circle cx="${c-29+i*14}" cy="${b+7.5+j*10}" r="3.2" fill="none" stroke="#666" stroke-width="1"/>`)).join(''); }
+  const ei=mb(1); if(ei){ const [a,b,c,d]=ei; f+=rect(a,b,c,d,'#3d3732','rx="2"')+[0,1,2,3].map(i=>`<circle cx="${a+10+i*(c-a-20)/3}" cy="${d+9}" r="5.5" fill="#7a5a3e"/>`).join(''); }
+  const ta=mb(2); if(ta){ const [a,b,c,d]=ta, st=(x,y)=>`<rect x="${x-7}" y="${y-5}" width="14" height="10" rx="3" fill="#d9ccb6"/>`;
+    [0,1,2].forEach(i=>{ const x=a+14+i*(c-a-28)/2; f+=st(x,b-6)+st(x,d+6); }); f+=`<rect x="${a-12}" y="${(b+d)/2-7}" width="10" height="14" rx="3" fill="#d9ccb6"/><rect x="${c+2}" y="${(b+d)/2-7}" width="10" height="14" rx="3" fill="#d9ccb6"/>`;
+    f+=rect(a,b,c,d,'#6b4a2f','rx="2"')+`<path d="M${a+4} ${(b+d)/2}H${c-4}" stroke="#7d5838" stroke-width="1"/>`; }
+  const ka=mb(4); if(ka){ const [a,b,c,d]=ka; f+=rect(a-34,b-22,c+38,d+22,'#9c8a73','rx="4" opacity=".75"')+rect(a-30,b-18,c+34,d+18,'none','rx="3" stroke="#bba98f" stroke-width="1"')+rect(a,b,c,d,'#5a4636','rx="8"'); }
+  const so=mb(3); if(so){ const [a,b,c,d]=so; f+=rect(a,b,c,d,'#8b8478','rx="5"')+rect(c-8,b,c,d,'#6f695f','rx="4"')+rect(a,b,c,b+8,'#6f695f','rx="4"')+rect(a,d-8,c,d,'#6f695f','rx="4"')
+    +`<path d="M${a+2} ${b+(d-b)/3}H${c-8}M${a+2} ${b+2*(d-b)/3}H${c-8}" stroke="#77716a" stroke-width="1"/>`; }
+  f+=rect(24,262,34,332,'#3b3029','rx="1.5"')+rect(26.5,272,29.5,322,'#0e0e0e');   // tv-meubel + TV woonkamer
+  const be=mb(5); if(be){ const [a,b,c,d]=be; f+=rect(a,b,c,d,'#5d4632','rx="3"')+rect(a+4,b+4,c-4,d-4,'#f3eee6','rx="3"')+rect(c-20,b+8,c-7,(b+d)/2-3,'#fffdf8','rx="3"')+rect(c-20,(b+d)/2+3,c-7,d-8,'#fffdf8','rx="3"')
+    +rect(a+4,b+4,c-26,d-4,'#d4c7b4','rx="2"')+`<path d="M${c-40} ${b+4}V${d-4}" stroke="#bfae96" stroke-width="1.2"/>`+rect(c-16,b-16,c,b-4,'#6b4a2f','rx="2"')+rect(c-16,d+4,c,d+16,'#6b4a2f','rx="2"'); }
+  const ba=mb(6); if(ba){ const [a,b,c,d]=ba; f+=rect(a,b,c,d,'#ffffff','rx="12"')+rect(a+4,b+4,c-4,d-4,'#a9dcec','rx="9"')+`<ellipse cx="392" cy="283" rx="6" ry="8" fill="#fff" stroke="#cfcac2"/>`+rect(382,214,410,226,'#f4f1ec','rx="2"')+`<ellipse cx="396" cy="220" rx="7" ry="4" fill="#c9d2d6"/>`; }
+  const kk=mb(7); if(kk){ const [a,b,c,d]=kk; f+=rect(a,b,c,d,'#e3d6c1','stroke="#c9b89c" stroke-width=".8"'); for(let x=a+24;x<c;x+=24) f+=`<path d="M${x} ${b}V${d}" stroke="#c9b89c" stroke-width=".8"/>`; }
+  [8,9].forEach(i=>{ const w=mb(i); if(!w) return; const [a,b,c,d]=w; f+=rect(a,b,c,d,'#fbfbfa','rx="2" stroke="#d1cdc6" stroke-width=".6"')+`<circle cx="${(a+c)/2}" cy="${(b+d)/2+1}" r="${(c-a)*.3}" fill="#c9d2d6" stroke="#9aa4a8" stroke-width="1"/>`; });
+  s+=`<g filter="url(#fSchK)" pointer-events="none">${f}</g>`;
+  // licht van lampen die aan zijn (zoals in een avondrender)
+  const lamps=CONFIG.rooms.flatMap(r=>r.lamps||[]);
+  // muren (buiten dik, binnen dun) + pomphuis-muren
+  const mur=P3.muren.concat(ph?[[ph[0],ph[1],ph[2],ph[1],1],[ph[2],ph[1],ph[2],ph[3],1],[ph[0],ph[3],ph[2],ph[3],1],[ph[0],ph[1],ph[0],ph[3],1]]:[]);
+  s+=`<g filter="url(#fSch)" pointer-events="none" stroke-linecap="square">`+mur.map(([a,b,c,d,o])=>ph&&o&&a>=ph[0]&&a<=ph[2]&&b>=ph[1]&&b<=ph[3]?'':`<path d="M${a} ${b}L${c} ${d}" stroke="${o?'#2a2420':'#3a322b'}" stroke-width="${o?9:5}"/>`).join('')+`</g>`;
+  // ramen op de plek van de rolluiken
+  CONFIG.rolluiken.items.forEach(r=>{ if(!r.plek) return; const [a,b,c,d]=r.plek;
+    s+=`<path d="M${a} ${b}L${c} ${d}" stroke="#d6ecf4" stroke-width="5" pointer-events="none"/><path d="M${a} ${b}L${c} ${d}" stroke="#7fa6b6" stroke-width="1" pointer-events="none"/>`; });
+  // nacht: alles donkerder, dan het lamplicht erbovenop
+  if(night) s+=rect(vx-2000,vy-2000,vx+vw+2000,vy+vh+2000,'#0b1322','opacity=".5" pointer-events="none"');
+  s+=`<g pointer-events="none" style="mix-blend-mode:screen">`+lamps.filter(l=>st(l.id)?.state==='on').map(l=>`<circle cx="${l.at[0]}" cy="${l.at[1]}" r="${night?95:45}" fill="url(#fLicht)" opacity="${night?1:.55}"/>`).join('')+`</g>`;
+  // kamers aanklikbaar (onzichtbaar vlak, rand bij selectie)
+  CONFIG.rooms.forEach(r=>{ const sel=selRoom===r.id;
+    s+=`<g class="room" data-id="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)}"><polygon class="edge" points="${pts(polyOf(r))}" fill="${sel?'#b05c3b':'#fff'}" fill-opacity="${sel?.14:.001}" stroke="${sel?'#e08a5c':'none'}" stroke-width="${sel?4:0}"/></g>`; });
+  // maatlijnen in mm (boven en links), zoals op een bouwtekening
+  const mm=l=>(Math.round(l*1000/PF.perM/50)*50).toLocaleString('nl-NL').replace(/\./g,''), lc=night?'#c9c3b5':'#ece6da', fsD=compact?17:11;
+  const dim=(a,b,pos,hor)=>{ const t=mm(b-a), m=(a+b)/2, tk=5; let g='';
+    if(hor) g+=`<path d="M${a} ${pos}H${b}M${a} ${pos-tk}V${pos+tk}M${b} ${pos-tk}V${pos+tk}" stroke="${lc}" stroke-width="1"/><text x="${m}" y="${pos-4}" text-anchor="middle" style="font:500 ${fsD}px Inter;fill:${lc}" paint-order="stroke" stroke="#2f3b25" stroke-width="3">${t}</text>`;
+    else g+=`<path d="M${pos} ${a}V${b}M${pos-tk} ${a}H${pos+tk}M${pos-tk} ${b}H${pos+tk}" stroke="${lc}" stroke-width="1"/><text transform="translate(${pos-4} ${m}) rotate(-90)" text-anchor="middle" style="font:500 ${fsD}px Inter;fill:${lc}" paint-order="stroke" stroke="#2f3b25" stroke-width="3">${t}</text>`;
+    return g; };
+  s+=`<g pointer-events="none" opacity=".95">`+[[22,178],[178,330],[330,405],[405,565]].map(([a,b])=>dim(a,b,-24,1)).join('')+dim(22,565,-52,1)
+    +[[10,154],[154,207],[207,418]].map(([a,b])=>dim(a,b,-22,0)).join('')+dim(10,418,-48,0)+`</g>`;
+  // kamernamen en temperatuur (wit, zoals op de render)
+  const fsN=compact?22:13.5, fsT=compact?24:17;
+  CONFIG.rooms.forEach(r=>{ const lb=P3.lab[r.id]||[r.rect[0]+r.rect[2]/2,r.rect[1]+r.rect[3]/2], t=roomTemp(r), hasT=t!=null&&!isNaN(t);
+    const nl=compact&&r.name.length>11&&r.name.includes(' ')?[r.name.slice(0,r.name.indexOf(' ')),r.name.slice(r.name.indexOf(' ')+1)]:[r.name], y0=lb[1]-(hasT?4:-4)-(nl.length-1)*fsN*1.1+(nl.length>1&&!hasT?fsN*.5:0);
+    nl.forEach((v,i)=>{ s+=`<text x="${lb[0]+(nl.length>1?8:0)}" y="${y0+i*fsN*1.1}" text-anchor="middle" style="font:600 ${fsN}px Inter;fill:#fff;letter-spacing:.4px" paint-order="stroke" stroke="#00000080" stroke-width="4" stroke-linejoin="round" pointer-events="none">${esc(v)}</text>`; });
+    if(hasT) s+=`<text x="${lb[0]}" y="${lb[1]+fsT}" text-anchor="middle" style="font:800 ${fsT}px 'Bricolage Grotesque';fill:#fff" paint-order="stroke" stroke="#00000080" stroke-width="4" stroke-linejoin="round" pointer-events="none">${num(t)}°</text>`; });
+  s+=`<text x="${(pool[0]+pool[2])/2}" y="${(pool[1]+pool[3])/2+5}" text-anchor="middle" style="font:600 ${fsN}px Inter;fill:#fff" paint-order="stroke" stroke="#0b5a8088" stroke-width="4" pointer-events="none">Zwembad</text>`;
+  s+=`<text x="${(deck[0]+deck[2])/2}" y="${deck[3]-22}" text-anchor="middle" style="font:600 ${compact?18:12}px Inter;fill:#fff" paint-order="stroke" stroke="#00000070" stroke-width="4" pointer-events="none">Terras</text>`;
+  if(ph) s+=`<text x="${(ph[0]+ph[2])/2}" y="${ph[3]+(compact?22:15)}" text-anchor="middle" style="font:600 ${compact?17:11}px Inter;fill:#fff" paint-order="stroke" stroke="#00000080" stroke-width="4" pointer-events="none">Pomphuis</text>`;
+  // buiten en stroom, rechtsonder
+  const out=CONFIG.buitenSensor?val(CONFIG.buitenSensor):parseFloat(st(CONFIG.buiten)?.attributes?.outdoor_temperature), pw=val(CONFIG.power), fi=compact?20:13;
+  [[`Buiten ${out==null||isNaN(out)?'–':num(out)+'°'}`,0],[`Stroom nu ${pw==null?'–':pw>=1000?num(pw/1000,1)+' kW':num(pw,0)+' W'}`,1]].forEach(([t,i])=>{
+    s+=`<text x="${vx+vw-10}" y="${vy+vh-14-(1-i)*fi*1.4}" text-anchor="end" style="font:${i?600:700} ${fi}px Inter;fill:${i?'#ffd2b0':'#fff'}" paint-order="stroke" stroke="#2f3b25" stroke-width="4" pointer-events="none">${esc(t)}</text>`; });
+  // rolluiken: nummer buiten de muur, groen = open, rood = dicht, grijs = niet gekoppeld (tik = omhoog/omlaag)
+  const r0=compact?15:9.5, sc=.54*r0/11;
+  CONFIG.rolluiken.items.forEach(r=>{ if(!r.plek) return; const e=st(r.id), [a,b,c,d]=r.plek, p=parseFloat(e?.attributes?.current_position);
+    const open=isNaN(p)?e?.state==='open':p>0, half=!isNaN(p)&&p>0&&p<100, col=!e||e.state==='unavailable'?'#a89884':open?'#4f7342':'#a6412e';
+    const vert=a===c, mx=(a+c)/2, my=(b+d)/2, o=compact?24:17, lx=vert?mx+(mx>300?o:-o):mx, ly=vert?my:my+(my>200?o:-o);
+    s+=`<g class="rl" data-rl="${esc(r.id)}" style="cursor:${e?'pointer':'default'}"><title>${esc(`Rolluik ${r.nr} · ${r.name}: ${!e?'nog niet gekoppeld':half?Math.round(p)+'% open':open?'open':'dicht'}${e?' (tik om '+(open?'te sluiten':'te openen')+')':''}`)}</title>`
+      +`<path d="M${a} ${b}L${c} ${d}" stroke="${col}" stroke-width="3" opacity=".9"${half?' stroke-dasharray="5 4"':''}/>`
+      +`<circle cx="${lx}" cy="${ly}" r="${r0*.85}" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${lx}" y="${ly+r0*.36}" text-anchor="middle" style="font:700 ${compact?14:10}px Inter;fill:#fff;pointer-events:none">${r.nr}</text></g>`; });
+  // lampen en apparaten: groen = aan, rood = uit, grijs = niet gekoppeld
+  const mark=(at,col,cls,attr,tt,ic)=>`<g class="${cls}" ${attr}><title>${esc(tt)}</title><circle cx="${at[0]}" cy="${at[1]}" r="${r0}" fill="${col}" stroke="#fff" stroke-width="2"/>`
+    +`<path d="${ICONS[ic]}" transform="translate(${(at[0]-12*sc).toFixed(1)},${(at[1]-12*sc).toFixed(1)}) scale(${sc.toFixed(3)})" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/></g>`;
+  let mk='';
+  lamps.forEach(l=>{ const le=st(l.id), on=le?.state==='on';
+    mk+=mark(l.at, !le||le.state==='unavailable'?'#a89884':on?'#4f7342':'#a6412e', 'lamp', `data-lamp="${esc(l.id)}"`, `${l.name}${le?' · '+(on?'aan':'uit')+' (tik om te schakelen)':' · niet gekoppeld'}`, 'lamp'); });
+  CONFIG.devices.forEach(d=>{ const e=d.pool?(CONFIG.pool&&st(CONFIG.pool)):(d.entity&&st(d.entity)), tap=d.entity&&!d.pool&&d.icon!=='thermo'&&!d.info;
+    const on=e&&!['off','unavailable','idle','standby','paused','power_off','sleep','unknown'].includes(e.state);
+    mk+=mark(d.at, !e||e.state==='unavailable'?'#a89884':on?'#4f7342':'#a6412e', tap?'dev':'', `data-ent="${esc(tap?d.entity:'')}" style="${tap?'cursor:pointer':''}"`, `${d.name}${e?' · '+e.state:''}${tap?' (tik om te schakelen)':''}`, d.icon); });
+  s+=`<g style="filter:drop-shadow(0 1.5px 1.5px #00000066)">${mk}</g>`;
+  s+=rolLegenda(vx+10,vy+vh-12,compact?14:11,'#2f3b25','#f2ede4');
+  el.innerHTML=s;
+}
 // 19 dec (Rick): legenda rolluiken linksonder in de plattegrond, klein
 function rolLegenda(x,yOnder,fs,halo,ink){ const R=CONFIG.rolluiken.items, lh=fs*1.45, r=fs*.62, y0=yOnder-(R.length-1)*lh;
   return `<g class="rleg" pointer-events="none">`+R.map((it,i)=>{ const y=y0+i*lh;
@@ -1102,7 +1242,7 @@ const planClick=e=>{
     return call('cover',open?'close_cover':'open_cover',{entity_id:id},()=>{ c.attributes.current_position=open?0:100; c.state=open?'closed':'open'; }); }
   const lp=e.target.closest('.lamp'); if(lp){ toggleLamp(lp.dataset.lamp); return; } const dv=e.target.closest('.dev'); if(dv&&dv.dataset.ent){ toggleDev(dv.dataset.ent); return; } const g=e.target.closest('.room'); if(g) openRoom(g.dataset.id); };
 const planKey=e=>{ const g=e.target.closest('.room'); if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRoom(g.dataset.id);} };
-[svg,$('hs3')].forEach(el=>{ el.addEventListener('click',planClick); el.addEventListener('keydown',planKey); });
+[svg,$('hs3'),$('hsF')].forEach(el=>{ el.addEventListener('click',planClick); el.addEventListener('keydown',planKey); });
 
 function openRoom(id){
   selRoom=id; const r=CONFIG.rooms.find(x=>x.id===id), e=r.climate&&st(r.climate), t=roomTemp(r);
