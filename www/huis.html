@@ -1284,8 +1284,13 @@ function radioBron(z,list){ const n=x=>String(x||'').toLowerCase().replace(/[^a-
   return list.find(x=>n(x)===k) || list.filter(x=>n(x).includes(k)).sort((a,b)=>a.length-b.length)[0] || null; }
 function radioLogos(){ (CONFIG.radio?.zenders||[]).forEach(z=>{ if(!z.img) return; const im=new Image(); im.onload=()=>{ LOGO[z.img]=true; radio(); }; im.src=z.img; }); }   // logo's naast huis.html (in HA: /config/www/radio_*.jpg)
 function radio(){ const R=CONFIG.radio, el=$('radApps'); if(!R||!el) return;
-  const e=st(R.mp), list=e?.attributes?.source_list, src=e?.attributes?.source||'', tvSrc=Array.isArray(list)?list.find(x=>/^tv$/i.test(x)):(S.live?null:'TV'), opTv=/^tv$/i.test(src), pl=e?.state==='playing'&&!opTv;   // 19 dec: TV-geluid via de Arc telt niet als radio
-  const zs=R.zenders.map(z=>({...z,bron:radioBron(z,list)})), act=zs.find(z=>pl&&z.bron&&z.bron===src);
+  const e=st(R.mp), A=e?.attributes||{}, list=A.source_list, src=A.source||'', tvSrc=Array.isArray(list)?list.find(x=>/^tv$/i.test(x)):(S.live?null:'TV');
+  // 19 dec: TV-geluid herkennen aan wat de Sonos echt speelt (htastream = TV-ingang), niet alleen aan het bronlabel:
+  // na TV-geluid bleef source soms op 'TV' staan terwijl er radio speelde, waardoor het paneel 'uit' zei.
+  const cid=String(A.media_content_id||''), opTv=cid?/htastream|x-rincon:|spdif|hdmi/i.test(cid):/^tv$/i.test(src), pl=e?.state==='playing'&&!opTv;
+  const zs=R.zenders.map(z=>({...z,bron:radioBron(z,list)}));
+  const nn=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,''), kan=nn(A.media_channel||A.media_title||'');
+  const act=pl?(zs.find(z=>z.bron&&z.bron===src) || zs.filter(z=>kan&&(kan===nn(z.bron||z.name)||kan.includes(nn(z.name)))).sort((a,b)=>nn(b.name).length-nn(a.name).length)[0]):null;
   $('radNow').textContent= e?(pl?(act?act.name:(e.attributes?.media_title||src||'speelt')):'uit'):'nog niet gekoppeld';
   const speel=bron=>call('media_player','select_source',{entity_id:R.mp,source:bron},()=>{ if(e){ e.state='playing'; e.attributes.source=bron; } });
   const tb=$('radTv'); tb.disabled=!e||!tvSrc; tb.className='in'+(opTv&&e?.state==='playing'?' on':'');
