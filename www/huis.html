@@ -1024,7 +1024,11 @@ function draw3D(){
   CONFIG.rolluiken.items.forEach(r=>{ if(!r.plek) return; const e=st(r.id), [a,b,c,d]=r.plek, p=parseFloat(e?.attributes?.current_position);
     const open=isNaN(p)?e?.state==='open':p>0, half=!isNaN(p)&&p>0&&p<100, col=!e||e.state==='unavailable'?'#a89884':open?'#4f7342':'#a6412e';
     const q=a===c?rect(a-5,Math.min(b,d),c+5,Math.max(b,d)):rect(Math.min(a,c),b-5,Math.max(a,c),d+5);
-    s+=`<g class="rl" data-rl="${esc(r.id)}"><title>${esc(`Rolluik ${r.nr} · ${r.name}: ${!e?'nog niet gekoppeld':half?Math.round(p)+'% open':open?'open':'dicht'}${e?' (tik om '+(open?'te sluiten':'te openen')+')':''}`)}</title><polygon points="${Q(q,H+.6)}" fill="${col}" stroke="#fff" stroke-width="1.5"${half?' opacity=".7"':''}/></g>`; });
+    s+=`<g class="rl" data-rl="${esc(r.id)}"><title>${esc(`Rolluik ${r.nr} · ${r.name}: ${!e?'nog niet gekoppeld':half?Math.round(p)+'% open':open?'open':'dicht'}${e?' (tik om '+(open?'te sluiten':'te openen')+')':''}`)}</title><polygon points="${Q(q,H+.6)}" fill="${col}" stroke="#fff" stroke-width="1.5"${half?' opacity=".7"':''}/>`
+      // 19 dec (Rick): nummer bij elk rolluik, net buiten de muur (zoals in 2D)
+      +(()=>{ const vert=a===c, mx=(a+c)/2, my=(b+d)/2, o=compact?24:20, lx=vert?mx+(mx>300?o:-o):mx, ly=vert?my:my+(my>200?o:-o), pt=P(lx,ly,H), rr=compact?11:8;
+        return `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${rr}" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${pt[0].toFixed(1)}" y="${(pt[1]+rr*.42).toFixed(1)}" text-anchor="middle" style="font:700 ${compact?13:10}px Inter;fill:#fff;pointer-events:none">${r.nr}</text>`; })()
+      +`</g>`; });
   // kamernamen en temperatuur
   const fsN=compact?21:13.5, fsT=compact?25:19, halo=night?'#1b2431cc':'#f6f1e7';
   CONFIG.rooms.forEach(r=>{ const lb=P3.lab[r.id]||[r.rect[0]+r.rect[2]/2,r.rect[1]+r.rect[3]/2], c=P(lb[0],lb[1],0), t=roomTemp(r), hasT=t!=null&&!isNaN(t);
