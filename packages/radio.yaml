@@ -75,7 +75,7 @@ script:
     sequence:
       - action: script.radio_zender
         data:
-          zender: "100% NL Non-Stop"
+          zender: "100% NL"   # 19 dec: zo heet de Sonos-favoriet (Rick)
 
   radio_radio_538:
     alias: "Radio · 538"
