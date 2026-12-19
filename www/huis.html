@@ -103,6 +103,10 @@ header h1{font-size:clamp(26px,4vw,40px);font-weight:800;color:#8a4a2e}
 .p-radio{background:#e8efe9;border-color:#b9cfc3;--pc:#2f6b5e;--pc2:#245448}
 .app .nf{position:absolute;top:8px;left:10px;font:600 11px Inter;opacity:.9}
 #radTv,.zb{min-height:44px;min-width:0;padding:6px 12px;font:600 14px Inter}
+#volDn,#volUp{min-width:44px;font-size:20px;padding:0 10px}
+#radTv{white-space:nowrap}
+@media(max-width:420px){.pnl .pt .act .in{flex:none;min-width:0}#volDn,#volUp{min-width:40px;padding:0 6px}#radTv{padding:6px 8px}}
+.volv{min-width:28px;text-align:center;color:#F6F1E7;font:600 15px Inter}
 .p-rol{background:#f2e9da;border-color:#d8c3a5;--pc:#836947;--pc2:#5e4a30}
 .rgrp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:820px){.rgrp{grid-template-columns:1fr}}
@@ -180,7 +184,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
   <div class="apps" id="tvApps"></div>
   <div class="ins" id="tvIns"></div>
 </section>
-<section id="s-radio" class="wrap pnl p-radio"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l12-5M8 15h.01M15 14.5a2 2 0 1 0 0 .01"/></svg></span><h2>Radio woonkamer</h2><span class="sub" id="radNow"></span><span class="act"><button class="in" id="radTv" title="Sonos terug naar het geluid van de TV">TV-geluid</button></span></div>
+<section id="s-radio" class="wrap pnl p-radio"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l12-5M8 15h.01M15 14.5a2 2 0 1 0 0 .01"/></svg></span><h2>Radio woonkamer</h2><span class="sub" id="radNow"></span><span class="act"><button class="in zb" id="volDn" aria-label="Zachter" title="Zachter">−</button><span class="volv" id="volV"></span><button class="in zb" id="volUp" aria-label="Harder" title="Harder">+</button><button class="in" id="radTv" title="Sonos terug naar het geluid van de TV">TV-geluid</button></span></div>
   <div class="apps" id="radApps"></div>
 </section>
 <section id="s-veil" class="wrap pnl p-veil"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg></span><h2>Beveiliging</h2><span class="sub" id="alSub"></span></div>
@@ -1293,6 +1297,10 @@ function radio(){ const R=CONFIG.radio, el=$('radApps'); if(!R||!el) return;
   const act=pl?(zs.find(z=>z.bron&&z.bron===src) || zs.filter(z=>kan&&(kan===nn(z.bron||z.name)||kan.includes(nn(z.name)))).sort((a,b)=>nn(b.name).length-nn(a.name).length)[0]):null;
   $('radNow').textContent= e?(pl?(act?act.name:(e.attributes?.media_title||src||'speelt')):'uit'):'nog niet gekoppeld';
   const speel=bron=>call('media_player','select_source',{entity_id:R.mp,source:bron},()=>{ if(e){ e.state='playing'; e.attributes.source=bron; } });
+  // 19 dec: volume van de Sonos (de TV-afstandsbediening regelt het niet zolang er radio speelt)
+  { const v=Math.round(100*(+A.volume_level||0)); $('volV').textContent=e?v:'–';
+    const zet=d=>{ if(!e) return; const nv=Math.max(0,Math.min(1,(+A.volume_level||0)+d)); call('media_player','volume_set',{entity_id:R.mp,volume_level:+nv.toFixed(2)},()=>{ A.volume_level=nv; }); };
+    $('volDn').disabled=!e; $('volUp').disabled=!e; $('volDn').onclick=()=>zet(-.04); $('volUp').onclick=()=>zet(.04); }
   const tb=$('radTv'); tb.disabled=!e||!tvSrc; tb.className='in'+(opTv&&e?.state==='playing'?' on':'');
   tb.onclick=()=>tvSrc&&call('script','turn_on',{entity_id:'script.tv_geluid'},()=>{ if(e){ e.attributes.source=tvSrc; e.state='playing'; } });
   // 19 dec (Rick): geen Aan/Uit-knop; een tik op een zender zet de Sonos vanzelf op die zender
