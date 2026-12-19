@@ -9,7 +9,8 @@
 #  Wijziging in dit bestand vraagt een HERSTART (cloud herlaadt niet).
 #  Daarna in Google Home: "Apparaten synchroniseren" of "Hey Google,
 #  synchroniseer mijn apparaten".
-#  Spraak (testen): "Hey Google, Welterusten" / "activeer Welterusten",
+#  Spraak: "Hey Google, Slapen" / "Hey Google, Opstaan" (Welterusten en Goedemorgen
+#  zijn ingebouwde Google-routines en komen niet bij HA aan; 19 dec),
 #  "zet de airco aan", "zet de kerstboom uit", "Licht uit".
 # =====================================================================
 
@@ -38,11 +39,11 @@ cloud:
         - switch.espresso_volautomaat_power
     entity_config:
       script.welterusten:
-        name: Welterusten
-        aliases: [Goodnight, Alles uit]
+        name: Slapen                         # 19 dec: Google claimt "Welterusten" zelf
+        aliases: [Naar bed]
       script.goedemorgen:
-        name: Goedemorgen
-        aliases: [Goodmorning, Alles aan]
+        name: Opstaan                        # 19 dec: Google claimt "Goedemorgen" zelf
+        aliases: [Wakker worden]
       script.licht_aan:
         name: Licht aan
       script.licht_uit:
@@ -84,8 +85,8 @@ cloud:
     filter:
       include_entities: *spraak_entiteiten
     entity_config:
-      script.welterusten:          { name: Welterusten }
-      script.goedemorgen:          { name: Goedemorgen }
+      script.welterusten:          { name: Slapen }
+      script.goedemorgen:          { name: Opstaan }
       script.licht_aan:            { name: Licht aan }
       script.licht_uit:            { name: Licht uit }
       script.tv_woonkamer_sbs6:    { name: SBS6 }
