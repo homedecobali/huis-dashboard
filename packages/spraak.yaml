@@ -12,6 +12,8 @@
 #  Spraak: "Hey Google, Slapen" / "Hey Google, Opstaan" (Welterusten en Goedemorgen
 #  zijn ingebouwde Google-routines en komen niet bij HA aan; 19 dec),
 #  "zet de airco aan", "zet de kerstboom uit", "Licht uit".
+#  Rolluiken (zodra de Shellys erin zitten): "woonkamer links op 50 procent",
+#  "rolluik 1 open", "rolluiken woonkamer dicht", "alle rolluiken omlaag".
 # =====================================================================
 
 cloud:
@@ -37,6 +39,16 @@ cloud:
         - climate.heating_circuit_hc1_hc1
         # koffiemachine: alleen aan/uit (Home Connect), nooit koffie zetten
         - switch.espresso_volautomaat_power
+        # rolluiken (rolluiken.yaml, Shellys nog niet gemonteerd; ontbrekende entiteiten slaat Google over)
+        - cover.rolluik_1
+        - cover.rolluik_2
+        - cover.rolluik_3
+        - cover.rolluik_4
+        - cover.rolluik_5
+        - cover.rolluik_6
+        - cover.rolluiken_woonkamer
+        - cover.rolluiken_eetkamer
+        - cover.alle_rolluiken
     entity_config:
       script.welterusten:
         name: Slapen                         # 19 dec: Google claimt "Welterusten" zelf
@@ -79,6 +91,40 @@ cloud:
       switch.espresso_volautomaat_power:
         name: Koffiemachine
         room: Keuken
+      # rolluiken: naam + nummer als bijnaam (Rick, 19 dec)
+      cover.rolluik_1:
+        name: Woonkamer links
+        aliases: [Rolluik 1]
+        room: Woonkamer
+      cover.rolluik_2:
+        name: Woonkamer smal links
+        aliases: [Rolluik 2]
+        room: Woonkamer
+      cover.rolluik_3:
+        name: Woonkamer breed
+        aliases: [Rolluik 3]
+        room: Woonkamer
+      cover.rolluik_4:
+        name: Woonkamer smal rechts
+        aliases: [Rolluik 4]
+        room: Woonkamer
+      cover.rolluik_5:
+        name: Eetkamer rechts
+        aliases: [Rolluik 5]
+        room: Eetkamer
+      cover.rolluik_6:
+        name: Eetkamer boven
+        aliases: [Rolluik 6]
+        room: Eetkamer
+      cover.rolluiken_woonkamer:
+        name: Rolluiken woonkamer
+        room: Woonkamer
+      cover.rolluiken_eetkamer:
+        name: Rolluiken eetkamer
+        room: Eetkamer
+      cover.alle_rolluiken:
+        name: Alle rolluiken
+        aliases: [Rolluiken]
 
   # Alexa: zelfde lijst. Doet niets tot de Alexa-skill "Home Assistant" gekoppeld is.
   alexa:
@@ -99,3 +145,12 @@ cloud:
       climate.daikinap74904:                    { name: Airco }
       climate.heating_circuit_hc1_hc1:          { name: Verwarming }
       switch.espresso_volautomaat_power:        { name: Koffiemachine }
+      cover.rolluik_1:                          { name: Woonkamer links }
+      cover.rolluik_2:                          { name: Woonkamer smal links }
+      cover.rolluik_3:                          { name: Woonkamer breed }
+      cover.rolluik_4:                          { name: Woonkamer smal rechts }
+      cover.rolluik_5:                          { name: Eetkamer rechts }
+      cover.rolluik_6:                          { name: Eetkamer boven }
+      cover.rolluiken_woonkamer:                { name: Rolluiken woonkamer }
+      cover.rolluiken_eetkamer:                 { name: Rolluiken eetkamer }
+      cover.alle_rolluiken:                     { name: Alle rolluiken }
