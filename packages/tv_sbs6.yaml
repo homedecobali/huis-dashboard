@@ -13,6 +13,7 @@
 #  "Hey Google, TV aan" → dit SBS6-script (via script.turn_on, zodat Google
 #  niet op het script van ruim een minuut hoeft te wachten).
 #  "Hey Google, TV uit" → TV woonkamer uit. Staat aan zodra de TV aan is.
+#  "Hey Google, TV-geluid" → script.tv_geluid: Sonos Arc van radio terug naar de TV.
 # =====================================================================
 
 template:
@@ -29,6 +30,16 @@ template:
             target: { entity_id: media_player.tv_woonkamer }
 
 script:
+  tv_geluid:                                    # 19 dec: Sonos Arc terug naar het TV-geluid (na radio)
+    alias: "TV-geluid · Sonos terug naar de TV"
+    icon: mdi:television-speaker
+    mode: single
+    sequence:
+      - action: media_player.select_source
+        target: { entity_id: media_player.woonkamer_woonkamer }
+        data:
+          source: TV
+
   tv_woonkamer_sbs6:
     alias: "TV woonkamer · NLZiet op SBS6"
     icon: mdi:television-classic

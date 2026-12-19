@@ -34,6 +34,8 @@ cloud:
         - script.licht_uit
         # "TV aan/uit" (tv_sbs6.yaml): aan = NLZiet op SBS6
         - switch.tv_woonkamer_spraak
+        # Sonos terug naar het TV-geluid (tv_sbs6.yaml)
+        - script.tv_geluid
         # lampen (Smart Life via Tuya)
         - switch.lamp_woonkamer_linksonder_socket
         - switch.lamp_woonkamer_linksboven_socket
@@ -71,6 +73,9 @@ cloud:
         name: TV
         aliases: [TV woonkamer, Televisie]
         room: Woonkamer
+      script.tv_geluid:
+        name: TV-geluid
+        aliases: [TV geluid, Geluid van de TV]
       switch.lamp_woonkamer_linksonder_socket:
         name: Lamp woonkamer linksonder
         room: Woonkamer
@@ -145,6 +150,7 @@ cloud:
       script.licht_aan:            { name: Licht aan }
       script.licht_uit:            { name: Licht uit }
       switch.tv_woonkamer_spraak:  { name: TV }
+      script.tv_geluid:            { name: TV-geluid }
       switch.lamp_woonkamer_linksonder_socket:  { name: Lamp woonkamer linksonder }
       switch.lamp_woonkamer_linksboven_socket:  { name: Lamp woonkamer linksboven }
       switch.lamp_woonkamer_rechtsonder_socket: { name: Kerstboom }
