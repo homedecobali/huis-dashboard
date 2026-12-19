@@ -105,11 +105,13 @@ cloud:
         aliases: [100% NL, Honderd procent NL]
       switch.radio_radio_538:
         name: Radio 538
+        aliases: [538, Vijf drie acht]
       switch.radio_sky_radio_christmas:
         name: Sky Radio Christmas
         aliases: [Kerstradio]
       switch.radio_qmusic:
         name: Qmusic
+        aliases: [Q Music, Q-music, Kjoe music]
       switch.radio_radio_10:
         name: Radio 10
       switch.lamp_woonkamer_linksonder_socket:
