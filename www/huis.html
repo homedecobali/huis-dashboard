@@ -988,7 +988,7 @@ const P3 = {
     [375,418,565,418,1],[178,395,375,395,1],[178,395,178,418,1],[22,418,178,418,1],[22,10,22,418,1],[375,395,375,418,1],
     [22,153,178,153,0],[178,25,178,208,0],[330,25,330,155,0],[405,25,405,155,0],[22,208,178,208,0],[375,205,375,395,0],[375,205,565,205,0],[375,296,565,296,0]],
   // meubels alleen voor de sfeer: [x1,y1,x2,y2,hoogte,kleur]  >>> AANPASSEN waar ze echt staan (of leeg laten) <<<
-  meubels: [[182,30,200,150,14,'#4a423b'],[200,30,302,48,14,'#4a423b'],[302,30,326,142,30,'#8a6a4a'],[200,140,282,166,14,'#4a423b'],[445,78,525,128,11,'#efe9df'],
+  meubels: [[182,30,200,150,14,'#4a423b'],[200,30,302,48,14,'#4a423b'],[302,30,326,142,30,'#8a6a4a'],[200,140,282,166,14,'#4a423b'],[460,63,510,143,11,'#efe9df'],
     [205,255,236,396,10,'#e6dccb'],[130,364,206,396,10,'#e6dccb'],[126,286,170,330,6,'#a07a52'],[268,262,356,372,1,'#b0905f'],[470,318,558,396,10,'#f3efe8'],
     [500,211,558,240,10,'#ffffff'],[28,15,172,33,20,'#e9dcc8'],[27,157,51,179,14,'#ffffff'],[27,182,51,204,14,'#ffffff']]   // 19 dec: woonkamer, keuken en eetkamer naar Rick's foto's
 };
@@ -1158,9 +1158,9 @@ function drawFoto(){
   f+=R(394,40,403,120,'#4e3a2a')+[50,62,74,86,98,110].map(y=>`<path d="M394 ${y}H403" stroke="#2a2018" stroke-width="1"/>`).join('');
   // eetkamer: tafel, 5 stoelen, hanglamp met 5 lampjes, rieten vloerlamp in de hoek
   { const st=(x,y,w,h)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="3" fill="#8b8784"/>`;
-    [470,500].forEach(x=>{ f+=st(x,70,16,11)+st(x,136,16,11); }); f+=st(434,103,11,16);
-    f+=R(445,78,525,128,'#efe9df','rx="2"')+R(449,82,521,124,'none','stroke="#d8cfc0" stroke-width="1"')+`<ellipse cx="470" cy="98" rx="14" ry="5" fill="#8a5a2e"/>`;
-    f+=R(455,100,515,106,'none','stroke="#1f1b18" stroke-width="1.2"')+[461,473,485,497,509].map(x=>`<circle cx="${x}" cy="103" r="2.2" fill="#ffe2a8"/>`).join('');
+    [88,118].forEach(y=>{ f+=st(452,y,11,16)+st(518,y,11,16); });   // 19 dec (Rick): tafel kwart slag gedraaid, geen stoel aan de kopse kant
+    f+=R(460,63,510,143,'#efe9df','rx="2"')+R(464,67,506,139,'none','stroke="#d8cfc0" stroke-width="1"')+`<ellipse cx="485" cy="84" rx="5" ry="14" fill="#8a5a2e"/>`;
+    f+=R(482,73,488,133,'none','stroke="#1f1b18" stroke-width="1.2"')+[79,91,103,115,127].map(y=>`<circle cx="485" cy="${y}" r="2.2" fill="#ffe2a8"/>`).join('');
     f+=`<circle cx="544" cy="184" r="11" fill="#8a6440"/><circle cx="544" cy="184" r="7" fill="#c49a68"/>`; }
   // woonkamer: TV met soundbar, palm, houten vloerlamp + loungestoel, hoekbank met chaise, salontafel, sidetable achter de bank, jute kleed en spiegel
   f+=R(24,266,29,328,'#0e0e0e')+R(29.5,282,33,312,'#1d1d1d');
@@ -1194,7 +1194,7 @@ function drawFoto(){
   CONFIG.rolluiken.items.forEach(r=>{ if(!r.plek) return; const [a,b,c,d]=r.plek;
     s+=`<path d="M${a} ${b}L${c} ${d}" stroke="#d6ecf4" stroke-width="5" pointer-events="none"/><path d="M${a} ${b}L${c} ${d}" stroke="#7fa6b6" stroke-width="1" pointer-events="none"/>`; });
   // nacht: alles donkerder, dan het lamplicht erbovenop
-  if(night) s+=rect(vx-2000,vy-2000,vx+vw+2000,vy+vh+2000,'#0b1322','opacity=".5" pointer-events="none"');
+  if(night) s+=rect(vx-2000,vy-2000,vx+vw+2000,vy+vh+2000,'#0b1322','opacity=".22" pointer-events="none"');
   s+=`<g pointer-events="none" style="mix-blend-mode:screen">`+lamps.filter(l=>st(l.id)?.state==='on').map(l=>`<circle cx="${l.at[0]}" cy="${l.at[1]}" r="${night?95:45}" fill="url(#fLicht)" opacity="${night?1:.55}"/>`).join('')+`</g>`;
   // kamers aanklikbaar (onzichtbaar vlak, rand bij selectie)
   CONFIG.rooms.forEach(r=>{ const sel=selRoom===r.id;
@@ -1209,7 +1209,7 @@ function drawFoto(){
     +[[10,154],[154,207],[207,418]].map(([a,b])=>dim(a,b,-22,0)).join('')+dim(10,418,-48,0)+`</g>`;
   // kamernamen en temperatuur (wit, zoals op de render)
   const fsN=compact?22:13.5, fsT=compact?24:17;
-  CONFIG.rooms.forEach(r=>{ const lb=({eet:[485,160]})[r.id]||P3.lab[r.id]||[r.rect[0]+r.rect[2]/2,r.rect[1]+r.rect[3]/2], t=roomTemp(r), hasT=t!=null&&!isNaN(t);
+  CONFIG.rooms.forEach(r=>{ const lb=({eet:[485,176]})[r.id]||P3.lab[r.id]||[r.rect[0]+r.rect[2]/2,r.rect[1]+r.rect[3]/2], t=roomTemp(r), hasT=t!=null&&!isNaN(t);
     const nl=compact&&r.name.length>11&&r.name.includes(' ')?[r.name.slice(0,r.name.indexOf(' ')),r.name.slice(r.name.indexOf(' ')+1)]:[r.name], y0=lb[1]-(hasT?4:-4)-(nl.length-1)*fsN*1.1+(nl.length>1&&!hasT?fsN*.5:0);
     nl.forEach((v,i)=>{ s+=`<text x="${lb[0]+(nl.length>1?8:0)}" y="${y0+i*fsN*1.1}" text-anchor="middle" style="font:600 ${fsN}px Inter;fill:#fff;letter-spacing:.4px" paint-order="stroke" stroke="#00000080" stroke-width="4" stroke-linejoin="round" pointer-events="none">${esc(v)}</text>`; });
     if(hasT) s+=`<text x="${lb[0]}" y="${lb[1]+fsT}" text-anchor="middle" style="font:800 ${fsT}px 'Bricolage Grotesque';fill:#fff" paint-order="stroke" stroke="#00000080" stroke-width="4" stroke-linejoin="round" pointer-events="none">${num(t)}°</text>`; });
