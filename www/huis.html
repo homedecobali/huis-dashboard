@@ -1352,7 +1352,8 @@ function sysmon(){ const L=Object.keys(S.ents).filter(k=>k.startsWith('sensor.')
     temp:f(k=>dc(k)==='temperature'||/temperat/.test(t(k))),
     mem:f(k=>u(k)==='%'&&/memory|geheugen/.test(t(k))&&!/swap/.test(t(k))),
     disk:f(k=>u(k)==='%'&&/disk|schijf/.test(t(k))),
-    boot:f(k=>dc(k)==='timestamp'&&/boot|opstart|start/.test(t(k))) }; }
+    boot:f(k=>dc(k)==='timestamp'&&/boot|opstart|start/.test(t(k)))
+      || Object.keys(S.ents).find(k=>k.startsWith('sensor.')&&/uptime/i.test(k)&&(st(k).attributes?.device_class||'')==='timestamp') }; }   // 19 dec: geen Last boot bij Rick → integratie Uptime (sensor.uptime)
 function diag(){ const el=$('diag'); if(!el) return; const M=sysmon(), v=k=>k?parseFloat(st(k).state):null;
   const card=(l,val,sub,warn)=>`<div class="nc${warn?' warn':''}"><div class="l">${l}</div><div class="v">${val}</div><div class="s">${sub}</div></div>`;
   const any=Object.values(M).some(Boolean);
