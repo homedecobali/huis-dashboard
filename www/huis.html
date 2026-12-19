@@ -988,9 +988,9 @@ const P3 = {
     [375,418,565,418,1],[178,395,375,395,1],[178,395,178,418,1],[22,418,178,418,1],[22,10,22,418,1],[375,395,375,418,1],
     [22,153,178,153,0],[178,25,178,208,0],[330,25,330,155,0],[405,25,405,155,0],[22,208,178,208,0],[375,205,375,395,0],[375,205,565,205,0],[375,296,565,296,0]],
   // meubels alleen voor de sfeer: [x1,y1,x2,y2,hoogte,kleur]  >>> AANPASSEN waar ze echt staan (of leeg laten) <<<
-  meubels: [[182,29,326,48,14,'#efe6d8'],[222,116,292,140,14,'#efe6d8'],[445,78,525,128,11,'#c9a27a'],
-    [236,252,262,352,12,'#c2ae96'],[150,282,200,322,6,'#c9a27a'],[470,318,558,396,10,'#f3efe8'],
-    [500,211,558,240,10,'#ffffff'],[28,15,172,33,20,'#e9dcc8'],[27,157,51,179,14,'#ffffff'],[27,182,51,204,14,'#ffffff']]
+  meubels: [[182,30,200,150,14,'#4a423b'],[200,30,302,48,14,'#4a423b'],[302,30,326,142,30,'#8a6a4a'],[200,140,282,166,14,'#4a423b'],[445,78,525,128,11,'#efe9df'],
+    [205,255,236,396,10,'#e6dccb'],[130,364,206,396,10,'#e6dccb'],[126,286,170,330,6,'#a07a52'],[268,262,356,372,1,'#b0905f'],[470,318,558,396,10,'#f3efe8'],
+    [500,211,558,240,10,'#ffffff'],[28,15,172,33,20,'#e9dcc8'],[27,157,51,179,14,'#ffffff'],[27,182,51,204,14,'#ffffff']]   // 19 dec: woonkamer, keuken en eetkamer naar Rick's foto's
 };
 let planView = (()=>{ const v=store.get('huis_plan'); return ['2d','3d','foto'].includes(v) ? v : (matchMedia('(min-width:701px)').matches ? '3d' : '2d'); })();
 function setPlanView(v, teken){ planView=v; store.set('huis_plan',v); $('house')?.classList.toggle('v3', v==='3d'); $('house')?.classList.toggle('vF', v==='foto');
@@ -1144,29 +1144,52 @@ function drawFoto(){
   s+=`</g>`;
   // overdekt terras in de nis voor de woonkamer
   s+=rect(178,395,375,418,'url(#fDek)');
-  // meubels (sfeer; plekken uit P3.meubels)
-  const M=P3.meubels, mb=i=>M[i]||null; let f='';
-  const k=mb(0); if(k){ const [a,b,c,d]=k; f+=rect(a,b,c,d,'#ebe6de','stroke="#cfc7ba" stroke-width=".8"')+rect(a+58,b+4,a+80,d-4,'#b9c0c4','rx="3"')+rect(c-36,b+3,c-8,d-3,'#2b2a29','rx="2"')
-    +[0,1].flatMap(i=>[0,1].map(j=>`<circle cx="${c-29+i*14}" cy="${b+7.5+j*10}" r="3.2" fill="none" stroke="#666" stroke-width="1"/>`)).join(''); }
-  const ei=mb(1); if(ei){ const [a,b,c,d]=ei; f+=rect(a,b,c,d,'#3d3732','rx="2"')+[0,1,2,3].map(i=>`<circle cx="${a+10+i*(c-a-20)/3}" cy="${d+9}" r="5.5" fill="#7a5a3e"/>`).join(''); }
-  const ta=mb(2); if(ta){ const [a,b,c,d]=ta, st=(x,y)=>`<rect x="${x-7}" y="${y-5}" width="14" height="10" rx="3" fill="#d9ccb6"/>`;
-    [0,1,2].forEach(i=>{ const x=a+14+i*(c-a-28)/2; f+=st(x,b-6)+st(x,d+6); }); f+=`<rect x="${a-12}" y="${(b+d)/2-7}" width="10" height="14" rx="3" fill="#d9ccb6"/><rect x="${c+2}" y="${(b+d)/2-7}" width="10" height="14" rx="3" fill="#d9ccb6"/>`;
-    f+=rect(a,b,c,d,'#6b4a2f','rx="2"')+`<path d="M${a+4} ${(b+d)/2}H${c-4}" stroke="#7d5838" stroke-width="1"/>`; }
-  const ka=mb(4); if(ka){ const [a,b,c,d]=ka; f+=rect(a-34,b-22,c+38,d+22,'#9c8a73','rx="4" opacity=".75"')+rect(a-30,b-18,c+34,d+18,'none','rx="3" stroke="#bba98f" stroke-width="1"')+rect(a,b,c,d,'#5a4636','rx="8"'); }
-  const so=mb(3); if(so){ const [a,b,c,d]=so; f+=rect(a,b,c,d,'#8b8478','rx="5"')+rect(c-8,b,c,d,'#6f695f','rx="4"')+rect(a,b,c,b+8,'#6f695f','rx="4"')+rect(a,d-8,c,d,'#6f695f','rx="4"')
-    +`<path d="M${a+2} ${b+(d-b)/3}H${c-8}M${a+2} ${b+2*(d-b)/3}H${c-8}" stroke="#77716a" stroke-width="1"/>`; }
-  f+=rect(24,262,34,332,'#3b3029','rx="1.5"')+rect(26.5,272,29.5,322,'#0e0e0e');   // tv-meubel + TV woonkamer
-  const be=mb(5); if(be){ const [a,b,c,d]=be; f+=rect(a,b,c,d,'#5d4632','rx="3"')+rect(a+4,b+4,c-4,d-4,'#f3eee6','rx="3"')+rect(c-20,b+8,c-7,(b+d)/2-3,'#fffdf8','rx="3"')+rect(c-20,(b+d)/2+3,c-7,d-8,'#fffdf8','rx="3"')
-    +rect(a+4,b+4,c-26,d-4,'#d4c7b4','rx="2"')+`<path d="M${c-40} ${b+4}V${d-4}" stroke="#bfae96" stroke-width="1.2"/>`+rect(c-16,b-16,c,b-4,'#6b4a2f','rx="2"')+rect(c-16,d+4,c,d+16,'#6b4a2f','rx="2"'); }
-  const ba=mb(6); if(ba){ const [a,b,c,d]=ba; f+=rect(a,b,c,d,'#ffffff','rx="12"')+rect(a+4,b+4,c-4,d-4,'#a9dcec','rx="9"')+`<ellipse cx="392" cy="283" rx="6" ry="8" fill="#fff" stroke="#cfcac2"/>`+rect(382,214,410,226,'#f4f1ec','rx="2"')+`<ellipse cx="396" cy="220" rx="7" ry="4" fill="#c9d2d6"/>`; }
-  const kk=mb(7); if(kk){ const [a,b,c,d]=kk; f+=rect(a,b,c,d,'#e3d6c1','stroke="#c9b89c" stroke-width=".8"'); for(let x=a+24;x<c;x+=24) f+=`<path d="M${x} ${b}V${d}" stroke="#c9b89c" stroke-width=".8"/>`; }
-  [8,9].forEach(i=>{ const w=mb(i); if(!w) return; const [a,b,c,d]=w; f+=rect(a,b,c,d,'#fbfbfa','rx="2" stroke="#d1cdc6" stroke-width=".6"')+`<circle cx="${(a+c)/2}" cy="${(b+d)/2+1}" r="${(c-a)*.3}" fill="#c9d2d6" stroke="#9aa4a8" stroke-width="1"/>`; });
+  // meubels naar de foto's van 19 dec (woonkamer, keuken, hal, eetkamer); kleedkamer, waskamer, badkamer en slaapkamer nog sfeer
+  const R=(x1,y1,x2,y2,c,ex='')=>rect(x1,y1,x2,y2,c,ex); let f='';
+  // keuken: fornuis + afzuigkap links, spoelbak onder het raam, hoge kasten + koelkast rechts, schiereiland met 2 barkrukken
+  f+=R(182,30,200,150,'#2f2b28')+R(200,30,302,48,'#2f2b28')+R(182,30,200,150,'none','stroke="#5a4a3a" stroke-width=".8"');
+  f+=R(183,72,199,110,'#9aa0a3','rx="1.5"')+[78,90,102].flatMap(y=>[187,195].map(x=>`<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#3a3a3a" stroke-width="1.1"/>`)).join('');
+  f+=R(238,31,270,46,'#f7f6f2','rx="2"')+R(241,34,253,44,'#dfe5e8','rx="2"')+R(255,34,267,44,'#dfe5e8','rx="2"');
+  f+=R(302,30,326,110,'#6e5038')+`<path d="M302 57H326M302 84H326" stroke="#4e3826" stroke-width=".8"/>`+R(304,112,326,142,'#b7bcbf','rx="1.5"')+`<path d="M315 112V142" stroke="#8d9396" stroke-width=".8"/>`;
+  f+=R(200,140,282,166,'#3a3632','rx="1.5"')+`<path d="M204 146H278" stroke="#55504a" stroke-width=".6"/>`;
+  [216,246].forEach(x=>{ f+=`<circle cx="${x}" cy="${174}" r="7" fill="#e6dfd2"/><path d="M${x-6} ${177}a6 6 0 0 0 12 0" fill="none" stroke="#cfc6b6" stroke-width="2"/>`; });
+  f+=`<circle cx="292" cy="160" r="5.5" fill="#a9adb0" stroke="#7d8184"/>`;
+  // hal: schoenenrek in de nis
+  f+=R(394,40,403,120,'#4e3a2a')+[50,62,74,86,98,110].map(y=>`<path d="M394 ${y}H403" stroke="#2a2018" stroke-width="1"/>`).join('');
+  // eetkamer: tafel, 5 stoelen, hanglamp met 5 lampjes, rieten vloerlamp in de hoek
+  { const st=(x,y,w,h)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="3" fill="#8b8784"/>`;
+    [470,500].forEach(x=>{ f+=st(x,70,16,11)+st(x,136,16,11); }); f+=st(434,103,11,16);
+    f+=R(445,78,525,128,'#efe9df','rx="2"')+R(449,82,521,124,'none','stroke="#d8cfc0" stroke-width="1"')+`<ellipse cx="470" cy="98" rx="14" ry="5" fill="#8a5a2e"/>`;
+    f+=R(455,100,515,106,'none','stroke="#1f1b18" stroke-width="1.2"')+[461,473,485,497,509].map(x=>`<circle cx="${x}" cy="103" r="2.2" fill="#ffe2a8"/>`).join('');
+    f+=`<circle cx="544" cy="184" r="11" fill="#8a6440"/><circle cx="544" cy="184" r="7" fill="#c49a68"/>`; }
+  // woonkamer: TV met soundbar, palm, houten vloerlamp + loungestoel, hoekbank met chaise, salontafel, sidetable achter de bank, jute kleed en spiegel
+  f+=R(24,266,29,328,'#0e0e0e')+R(29.5,282,33,312,'#1d1d1d');
+  f+=`<circle cx="48" cy="244" r="9" fill="#a89a86"/>`+[0,1,2,3,4,5,6].map(i=>{ const a=i/7*Math.PI*2; return `<path d="M48 244L${(48+Math.cos(a)*20).toFixed(1)} ${(244+Math.sin(a)*20).toFixed(1)}" stroke="#4d6b33" stroke-width="3.5" stroke-linecap="round"/>`; }).join('');
+  f+=`<circle cx="40" cy="400" r="9" fill="#7a5a3a"/><circle cx="78" cy="378" r="14" fill="#d9d0c2"/><circle cx="78" cy="378" r="9" fill="#cbbfac"/>`;
+  f+=R(205,255,236,396,'#e8e0d0','rx="5"')+R(228,255,236,396,'#d7cdbb','rx="4"')+R(130,364,206,396,'#e8e0d0','rx="5"')+R(130,388,206,396,'#d7cdbb','rx="3"')
+    +R(205,255,236,262,'#d7cdbb','rx="3"')+`<path d="M206 300H228M206 340H228M168 365V388" stroke="#cbbfac" stroke-width="1"/>`;
+  f+=R(126,286,170,330,'#a07a52','rx="1"')+R(126,286,170,330,'none','stroke="#2b2622" stroke-width="2"')+`<circle cx="148" cy="308" r="7" fill="#d9d2c4"/>`;
+  f+=R(239,292,249,372,'#6b4a2f','rx="1"')+`<circle cx="196" cy="242" r="8" fill="#b68f60"/>`;
+  f+=R(268,262,356,372,'#b0905f','rx="2"')+R(272,266,352,368,'none','stroke="#c9a978" stroke-width="1" stroke-dasharray="2 2"');
+  f+=R(366,262,372,358,'#4a3626')+R(367.5,265,370.5,355,'#c9d6dc');
+  f+=R(32,213,90,226,'#2a2420')+R(34,214,88,225,'#ece6dc');   // bankje bij de deur naar de waskamer
+  // kleedkamer, waskamer, badkamer, slaapkamer (nog geen foto's)
+  f+=R(28,15,172,33,'#e3d6c1','stroke="#c9b89c" stroke-width=".8"'); for(let x=52;x<172;x+=24) f+=`<path d="M${x} 15V33" stroke="#c9b89c" stroke-width=".8"/>`;
+  [[27,157,51,179],[27,182,51,204]].forEach(([a,b,c,d])=>{ f+=R(a,b,c,d,'#fbfbfa','rx="2" stroke="#d1cdc6" stroke-width=".6"')+`<circle cx="${(a+c)/2}" cy="${(b+d)/2+1}" r="${(c-a)*.3}" fill="#c9d2d6" stroke="#9aa4a8" stroke-width="1"/>`; });
+  { const [a,b,c,d]=[470,318,558,396]; f+=R(a,b,c,d,'#5d4632','rx="3"')+R(a+4,b+4,c-4,d-4,'#f3eee6','rx="3"')+R(c-20,b+8,c-7,(b+d)/2-3,'#fffdf8','rx="3"')+R(c-20,(b+d)/2+3,c-7,d-8,'#fffdf8','rx="3"')
+    +R(a+4,b+4,c-26,d-4,'#d4c7b4','rx="2"')+R(c-16,b-16,c,b-4,'#6b4a2f','rx="2"')+R(c-16,d+4,c,d+16,'#6b4a2f','rx="2"'); }
+  f+=R(500,211,558,240,'#ffffff','rx="12"')+R(504,215,554,236,'#a9dcec','rx="9"')+`<ellipse cx="392" cy="283" rx="6" ry="8" fill="#fff" stroke="#cfcac2"/>`+R(382,214,410,226,'#f4f1ec','rx="2"');
   s+=`<g filter="url(#fSchK)" pointer-events="none">${f}</g>`;
   // licht van lampen die aan zijn (zoals in een avondrender)
   const lamps=CONFIG.rooms.flatMap(r=>r.lamps||[]);
   // muren (buiten dik, binnen dun) + pomphuis-muren
   const mur=P3.muren.concat(ph?[[ph[0],ph[1],ph[2],ph[1],1],[ph[2],ph[1],ph[2],ph[3],1],[ph[0],ph[3],ph[2],ph[3],1],[ph[0],ph[1],ph[0],ph[3],1]]:[]);
-  s+=`<g filter="url(#fSch)" pointer-events="none" stroke-linecap="square">`+mur.map(([a,b,c,d,o])=>ph&&o&&a>=ph[0]&&a<=ph[2]&&b>=ph[1]&&b<=ph[3]?'':`<path d="M${a} ${b}L${c} ${d}" stroke="${o?'#2a2420':'#3a322b'}" stroke-width="${o?9:5}"/>`).join('')+`</g>`;
+  // openingen uit de foto's (19 dec): boogdeur woonkamer → waskamer, voordeur in de hal
+  const gat=[[22,208,178,208,132,166],[178,25,405,25,346,386]], knip=w=>{ const g=gat.find(x=>x.slice(0,4).join()===w.slice(0,4).join()); if(!g) return [w];
+    return [[w[0],w[1],g[4],w[3],w[4]],[g[5],w[1],w[2],w[3],w[4]]]; };
+  s+=`<g filter="url(#fSch)" pointer-events="none" stroke-linecap="square">`+mur.flatMap(knip).map(([a,b,c,d,o])=>ph&&o&&a>=ph[0]&&a<=ph[2]&&b>=ph[1]&&b<=ph[3]?'':`<path d="M${a} ${b}L${c} ${d}" stroke="${o?'#2a2420':'#3a322b'}" stroke-width="${o?9:5}"/>`).join('')+`</g>`;
+  s+=`<g pointer-events="none" fill="none" stroke="#3a322b" stroke-width="1"><path d="M166 208L166 178" stroke-width="2"/><path d="M166 178A30 30 0 0 0 136 208" stroke-dasharray="3 2"/><path d="M386 25L386 63" stroke-width="2.5"/><path d="M386 63A38 38 0 0 1 348 25" stroke-dasharray="3 2"/></g>`;
+  s+=`<path d="M232 25H276" stroke="#d6ecf4" stroke-width="5" pointer-events="none"/><path d="M232 25H276" stroke="#7fa6b6" stroke-width="1" pointer-events="none"/>`;   // keukenraam boven de spoelbak
   // ramen op de plek van de rolluiken
   CONFIG.rolluiken.items.forEach(r=>{ if(!r.plek) return; const [a,b,c,d]=r.plek;
     s+=`<path d="M${a} ${b}L${c} ${d}" stroke="#d6ecf4" stroke-width="5" pointer-events="none"/><path d="M${a} ${b}L${c} ${d}" stroke="#7fa6b6" stroke-width="1" pointer-events="none"/>`; });
@@ -1186,7 +1209,7 @@ function drawFoto(){
     +[[10,154],[154,207],[207,418]].map(([a,b])=>dim(a,b,-22,0)).join('')+dim(10,418,-48,0)+`</g>`;
   // kamernamen en temperatuur (wit, zoals op de render)
   const fsN=compact?22:13.5, fsT=compact?24:17;
-  CONFIG.rooms.forEach(r=>{ const lb=P3.lab[r.id]||[r.rect[0]+r.rect[2]/2,r.rect[1]+r.rect[3]/2], t=roomTemp(r), hasT=t!=null&&!isNaN(t);
+  CONFIG.rooms.forEach(r=>{ const lb=({eet:[485,160]})[r.id]||P3.lab[r.id]||[r.rect[0]+r.rect[2]/2,r.rect[1]+r.rect[3]/2], t=roomTemp(r), hasT=t!=null&&!isNaN(t);
     const nl=compact&&r.name.length>11&&r.name.includes(' ')?[r.name.slice(0,r.name.indexOf(' ')),r.name.slice(r.name.indexOf(' ')+1)]:[r.name], y0=lb[1]-(hasT?4:-4)-(nl.length-1)*fsN*1.1+(nl.length>1&&!hasT?fsN*.5:0);
     nl.forEach((v,i)=>{ s+=`<text x="${lb[0]+(nl.length>1?8:0)}" y="${y0+i*fsN*1.1}" text-anchor="middle" style="font:600 ${fsN}px Inter;fill:#fff;letter-spacing:.4px" paint-order="stroke" stroke="#00000080" stroke-width="4" stroke-linejoin="round" pointer-events="none">${esc(v)}</text>`; });
     if(hasT) s+=`<text x="${lb[0]}" y="${lb[1]+fsT}" text-anchor="middle" style="font:800 ${fsT}px 'Bricolage Grotesque';fill:#fff" paint-order="stroke" stroke="#00000080" stroke-width="4" stroke-linejoin="round" pointer-events="none">${num(t)}°</text>`; });
