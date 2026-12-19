@@ -81,6 +81,8 @@ header h1{font-size:clamp(26px,4vw,40px);font-weight:800;color:#8a4a2e}
 <style>
 .view{display:none} .view.on{display:block}
 .vnav{display:flex;gap:6px}
+.devlink{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-top:4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:var(--sh-btn)}
+.devlink:is(:hover,:focus-visible){box-shadow:0 0 0 3px var(--warm);outline:none}
 .vnav a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .vnav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .vt{padding-top:14px} .vt h2{font-size:clamp(26px,3.4vw,36px)} .vt p{margin:2px 0 0;font-size:14px}
@@ -252,7 +254,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 </section>
 </div>
 <div class="view" id="v-config">
-<section class="wrap vt"><h2>Configuratie</h2><p class=mute>Instellingen en de staat van het systeem.</p></section>
+<section class="wrap vt" style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><h2>Configuratie</h2><p class=mute>Instellingen en de staat van het systeem.</p></div><a class="devlink" id="devLink" href="/developer-tools/state" title="Ontwikkelaarshulpmiddelen in Home Assistant" aria-label="Ontwikkelaarshulpmiddelen in Home Assistant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></a></section>
 <!-- 18 dec (Rick): paneel Verbinding met knop Verbinden weg; het dashboard verbindt vanzelf (status: Live in de kop) -->
 <section class="wrap pnl p-thk">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Thuiskomst en vertrek</h2></div>
@@ -1569,6 +1571,7 @@ setInterval(()=>{ if(S.live){ hourly().then(render); } else { demo(); render(); 
 }
 </script>
 <script>/* In Home Assistant (/local/): buitenplan-knop naar /local/buiten.html */
+if(!location.pathname.startsWith('/local/')){ const d=document.getElementById('devLink'); if(d){ d.href='https://home.vanhoeven.com/developer-tools/state'; d.target='_blank'; d.rel='noopener'; } }
 if(location.pathname.startsWith('/local/')) document.querySelectorAll('a[href*="GgwxNjzJr1szSTukKaBf8e"]').forEach(a=>{ a.href='/local/buiten.html'; a.removeAttribute('target'); });</script>
 </body>
 </html>
