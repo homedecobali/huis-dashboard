@@ -10,7 +10,8 @@
 #  NLZiet (laden) of tussen de knoppen aanpassen.
 #
 #  Spraak (19 dec): schakelaar switch.tv_woonkamer_spraak, in Google "TV".
-#  "Hey Google, TV aan" → dit SBS6-script (via script.turn_on, zodat Google
+#  "Hey Google, TV aan" → TV uit: dit SBS6-script; TV al aan: Sonos terug op TV-geluid (19 dec).
+#  (oud:) "Hey Google, TV aan" → dit SBS6-script (via script.turn_on, zodat Google
 #  niet op het script van ruim een minuut hoeft te wachten).
 #  "Hey Google, TV uit" → TV woonkamer uit. Staat aan zodra de TV aan is.
 #  "Hey Google, TV-geluid" → script.tv_geluid: Sonos Arc van radio terug naar de TV.
@@ -24,8 +25,18 @@ template:
         icon: mdi:television
         state: "{{ is_state('media_player.tv_woonkamer', 'on') }}"
         turn_on:
-          - action: script.turn_on
-            target: { entity_id: script.tv_woonkamer_sbs6 }
+          # 19 dec: staat de TV al aan, dan alleen de Sonos terug op het TV-geluid
+          # (Google stuurt "TV-geluid aan" vaak naar deze schakelaar). Anders: TV aan met NLZiet op SBS6.
+          - if:
+              - condition: state
+                entity_id: media_player.tv_woonkamer
+                state: "on"
+            then:
+              - action: script.turn_on
+                target: { entity_id: script.tv_geluid }
+            else:
+              - action: script.turn_on
+                target: { entity_id: script.tv_woonkamer_sbs6 }
         turn_off:
           - action: media_player.turn_off
             target: { entity_id: media_player.tv_woonkamer }
