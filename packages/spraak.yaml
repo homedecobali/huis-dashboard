@@ -11,7 +11,13 @@
 #  synchroniseer mijn apparaten".
 #  Spraak: "Hey Google, Slapen" / "Hey Google, Opstaan" (Welterusten en Goedemorgen
 #  zijn ingebouwde Google-routines en komen niet bij HA aan; 19 dec),
-#  "zet de airco aan", "zet de kerstboom uit", "Licht uit".
+#  "zet de airco aan", "zet de verwarming op 19 graden", "zet de kerstboom uit", "Licht uit".
+#  Let op (19 dec): zeg "verwarming", niet "thermostaat"; bij "thermostaat"
+#  kiest Google het apparaat in de ruimte van de Nest (de airco).
+#  TV (19 dec): "TV aan" = TV woonkamer aan met NLZiet op SBS6 (schakelaar
+#  switch.tv_woonkamer_spraak in tv_sbs6.yaml), "TV uit" = uit. Werkt alleen als
+#  geen ander Google-apparaat "TV" heet: de Sonos-tegel "TV Woonkamer" in
+#  Google Home hernoemen naar "Soundbar TV".
 #  Rolluiken (zodra de Shellys erin zitten): "woonkamer links op 50 procent",
 #  "rolluik 1 open", "rolluiken woonkamer dicht", "alle rolluiken omlaag".
 # =====================================================================
@@ -27,6 +33,8 @@ cloud:
         - script.licht_uit
         # TV woonkamer naar SBS6 (tv_sbs6.yaml)
         - script.tv_woonkamer_sbs6
+        # "TV aan/uit" (tv_sbs6.yaml): aan = NLZiet op SBS6
+        - switch.tv_woonkamer_spraak
         # lampen (Smart Life via Tuya)
         - switch.lamp_woonkamer_linksonder_socket
         - switch.lamp_woonkamer_linksboven_socket
@@ -62,6 +70,10 @@ cloud:
         name: Licht uit
       script.tv_woonkamer_sbs6:
         name: SBS6
+      switch.tv_woonkamer_spraak:
+        name: TV
+        aliases: [TV woonkamer, Televisie]
+        room: Woonkamer
       switch.lamp_woonkamer_linksonder_socket:
         name: Lamp woonkamer linksonder
         room: Woonkamer
@@ -136,6 +148,7 @@ cloud:
       script.licht_aan:            { name: Licht aan }
       script.licht_uit:            { name: Licht uit }
       script.tv_woonkamer_sbs6:    { name: SBS6 }
+      switch.tv_woonkamer_spraak:  { name: TV }
       switch.lamp_woonkamer_linksonder_socket:  { name: Lamp woonkamer linksonder }
       switch.lamp_woonkamer_linksboven_socket:  { name: Lamp woonkamer linksboven }
       switch.lamp_woonkamer_rechtsonder_socket: { name: Kerstboom }
