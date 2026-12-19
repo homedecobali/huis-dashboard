@@ -624,32 +624,9 @@ html.dark .mh-hero{background:linear-gradient(150deg,#4E3A2A,#3B2A1E 55%,#2A1F16
 @media(max-width:700px){.pnl .pt .act{order:3;margin-left:auto}.pnl .pt .sub{order:4;flex-basis:100%;font-size:13px}.pnl .pt{gap:6px 10px!important}}
 </style>
 <style>
-/* 19 dec (Rick): ook in de nachtstand panelen in zandkleur, inhoud in de dagkleuren; kopbalk blijft donker */
-html.dark .pnl{--panel:#DCCAAA;--ink:#3B2A1E;--mute:#6B5644;--card:#F6F1E7;--line:#C7B08C;--bg2:#EFE4D2;color:var(--ink);
-  --sh-card:inset 0 1px 0 #ffffffd0,0 1px 2px #3a2a1a14,0 6px 16px -6px #3a2a1a33;--sh-btn:inset 0 1px 0 #ffffffb0,inset 0 -1px 0 #00000014,0 1px 2px #0000001c,0 3px 8px -3px #0000002e;--gl-btn:linear-gradient(180deg,#ffffff40,#ffffff00 55%,#0000000d)}
-html.dark .pnl .vt h2,html.dark .pnl h3{color:var(--ink)}
-html.dark .pnl .tg:not(.on){background:#F1DDD5;color:#8E3424;border-color:#DDB2A5}
-html.dark .pnl .sn.aan,html.dark .pnl .al.aan:not(.on){background:#E3E6D3;color:#3F5A33;border-color:#B9C29A}
-html.dark .pnl .sn.uit,html.dark .pnl .al.uit:not(.on){background:#F1DDD5;color:#8E3424;border-color:#DDB2A5}
-html.dark .pnl .thsum{background:#EFE4D2}
-html.dark .pnl .bars .b.fut{background:#D8C3A5!important}
-html.dark .pnl .cam .ph,html.dark .pnl .cam img,html.dark .pnl .gal img,html.dark .pnl .gal .ph2{background:#E2D3B8}
-html.dark .pnl .cams.thumbs .cam .cap{background:#F2E9DA;border-color:#D8C3A5;color:#5A3D28}
-html.dark .pnl .cams.thumbs .cam div.n a{color:#5A3D28}
-html.dark .pnl .kcol h3,html.dark .pnl .rdet summary{color:var(--pc2)}
-html.dark .pnl .kpi .big,html.dark .pnl .yrbig,html.dark .pnl .nc .v{text-shadow:none}
-html.dark .pnl select{color:var(--ink);background:var(--card)}
-html.dark .pnl .sc{box-shadow:var(--sh-card)}
-html.dark #mhScn .sc{background:#F6F1E7;border-color:#C7B08C;color:#3B2A1E;box-shadow:0 1px 2px #0003}
-html.dark #mhScn .sc small{color:#6B5644}
-html.dark .mt{background:color-mix(in srgb,var(--pc) 14%,#E8DAC0);border-color:color-mix(in srgb,var(--pc) 35%,#DCCAAA);background-image:none;color:#3B2A1E}
-html.dark .mt .mn b{color:color-mix(in srgb,var(--pc) 70%,#3B2A1E)}
-html.dark .mt .mn small{color:#6B5644}
-html.dark .mt .bd.off{background:#F1DDD5;border-color:#DDB2A5;color:#8E3424}
-html.dark .mt .bd.go{color:var(--pc)}
-html.dark .mt .mr button{background:#F6F1E7;border-color:#C7B08C}
-html.dark .mh-go button{background:color-mix(in srgb,var(--pc) 14%,#E8DAC0);border-color:color-mix(in srgb,var(--pc) 35%,#DCCAAA);color:color-mix(in srgb,var(--pc) 70%,#3B2A1E)}
-html.dark .mh-gol{color:#C2AE96}
+/* 19 dec (Rick): in de nachtstand alleen de achtergrond van de panelen in zandkleur; knoppen en tegels blijven zoals ze waren */
+html.dark .pnl{--panel:#DCCAAA}
+html.dark .pnl>.mute,html.dark .pnl .rdet summary,html.dark .pnl .alst{color:#3B2A1E}
 </style>
 <script>
 {
@@ -931,6 +908,10 @@ function drawHouse(){
     s+=`<rect x="${qx}" y="${qy}" width="${75*K}" height="${53*K}" fill="#f6f1e7"/>`;
     [[330,159,330,205],[405,159,405,199],[334,155,401,155],[182,209,371,209]].forEach(([a,b,c,d])=>{ const [x1,y1]=P2(a,b),[x2,y2]=P2(c,d);
       s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f6f1e7" stroke-width="7"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#a4763f" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"/>`; }); }
+  // 19 dec (Rick): pomphuisje van het zwembad, getekend als een kamer rond de pomp
+  { const pd=CONFIG.devices.find(d=>d.pool); if(pd){ const B=22, px=OX+(pd.at[0]-B)*K, py=OY+(pd.at[1]-B)*K, w=2*B*K;
+    s+=`<rect x="${px}" y="${py}" width="${w}" height="${w}" fill="#f6f1e7" opacity=".85"/><rect class="edge" x="${px}" y="${py}" width="${w}" height="${w}" fill="none" stroke="#a4763f" stroke-width="5"/>`
+      +`<text x="${px+w/2}" y="${py+w+16}" text-anchor="middle" class="rname" style="font-size:11px">Pomphuis</text>`; } }
   // levende energiestroom: van de meter naar elk apparaat dat nu stroom gebruikt (geschat)
   // 18 dec (Rick): geen geschatte stroomlijnen meer in live; echte meting komt met de Shellys
   { const mxF=hb[0]+hb[2]+40, my=282, loads=S.live?[]:loadsNow();
@@ -1019,8 +1000,12 @@ function draw3D(){
   const lamps=CONFIG.rooms.flatMap(r=>r.lamps||[]);
   s+=`<g clip-path="url(#huis3)" pointer-events="none">`+lamps.filter(l=>st(l.id)?.state==='on').map(l=>{ const c=P(l.at[0],l.at[1],0), R=night?105:50;
     return `<ellipse cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" rx="${R}" ry="${(R*T).toFixed(1)}" fill="url(#lit3)" opacity="${night?1:.6}"/>`; }).join('')+`</g>`;
+  // 19 dec (Rick): pomphuisje rond de pomp
+  const pd3=CONFIG.devices.find(d=>d.pool), PB=22, ph=pd3?[pd3.at[0]-PB,pd3.at[1]-PB,pd3.at[0]+PB,pd3.at[1]+PB]:null;
+  if(ph) s+=`<polygon points="${Q(rect(...ph),0)}" fill="${nf('#f3e6cf')}"/>`;
+  const mur3=P3.muren.concat(ph?[[ph[0],ph[1],ph[2],ph[1],1],[ph[2],ph[1],ph[2],ph[3],1],[ph[0],ph[3],ph[2],ph[3],1],[ph[0],ph[1],ph[0],ph[3],1]]:[]);
   // muren en meubels als blokken, van achter naar voor
-  const boxes=P3.muren.map(([x1,y1,x2,y2,out])=>({x1:Math.min(x1,x2)-TH/2,y1:Math.min(y1,y2)-TH/2,x2:Math.max(x1,x2)+TH/2,y2:Math.max(y1,y2)+TH/2,h:H,
+  const boxes=mur3.map(([x1,y1,x2,y2,out])=>({x1:Math.min(x1,x2)-TH/2,y1:Math.min(y1,y2)-TH/2,x2:Math.max(x1,x2)+TH/2,y2:Math.max(y1,y2)+TH/2,h:H,
       top:night?'#5a4e44':(out?'#fdf3e2':'#f6f1e7'), s:night?'#3c342d':(out?'#e4c7a0':'#ead6b8'), e:night?'#322b25':(out?'#d3ae80':'#dcc09a'), lijn:night?'#7a6a5a':'#d9a37a'}))
     .concat(P3.meubels.map(([x1,y1,x2,y2,h,c])=>({x1,y1,x2,y2,h,top:nf(c),s:nf(shade(c,.88)),e:nf(shade(c,.78)),lijn:''})))
     .sort((a,b)=>(a.y2+(a.x1+a.x2)/2*.33)-(b.y2+(b.x1+b.x2)/2*.33));
@@ -1038,6 +1023,7 @@ function draw3D(){
   CONFIG.rooms.forEach(r=>{ const lb=P3.lab[r.id]||[r.rect[0]+r.rect[2]/2,r.rect[1]+r.rect[3]/2], c=P(lb[0],lb[1],0), t=roomTemp(r), hasT=t!=null&&!isNaN(t);
     s+=`<text x="${c[0].toFixed(1)}" y="${(c[1]-(hasT?6:-4)).toFixed(1)}" text-anchor="middle" style="font:700 ${fsN}px Inter;fill:${night?'#ffd9b0':'#8a4a2e'};letter-spacing:.3px" paint-order="stroke" stroke="${halo}" stroke-width="5" stroke-linejoin="round" pointer-events="none">${esc(r.name)}</text>`;
     if(hasT) s+=`<text x="${c[0].toFixed(1)}" y="${(c[1]+fsT-2).toFixed(1)}" text-anchor="middle" style="font:800 ${fsT}px 'Bricolage Grotesque';fill:${night?'#f2e9da':'#3b2a1e'}" paint-order="stroke" stroke="${halo}" stroke-width="4" stroke-linejoin="round" pointer-events="none">${num(t)}°</text>`; });
+  if(ph){ const c=P((ph[0]+ph[2])/2,ph[3]+14,0); s+=`<text x="${c[0].toFixed(1)}" y="${(c[1]+8).toFixed(1)}" text-anchor="middle" style="font:700 ${compact?18:12}px Inter;fill:${night?'#ffd9b0':'#8a4a2e'}" paint-order="stroke" stroke="${halo}" stroke-width="4" stroke-linejoin="round" pointer-events="none">Pomphuis</text>`; }
   // buiten en stroom, linksboven
   const out=CONFIG.buitenSensor?val(CONFIG.buitenSensor):parseFloat(st(CONFIG.buiten)?.attributes?.outdoor_temperature), pw=val(CONFIG.power), fi=compact?22:15;
   [[`Buiten ${out==null||isNaN(out)?'–':num(out)+'°'}`,0],[`Stroom nu ${pw==null?'–':pw>=1000?num(pw/1000,1)+' kW':num(pw,0)+' W'}`,1]].forEach(([t,i])=>{
