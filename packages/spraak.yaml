@@ -194,7 +194,7 @@ cloud:
       script.zender_volgende:      { name: Volgende zender }
       script.zender_vorige:        { name: Vorige zender }
       script.radio_sky_radio:       { name: Sky Radio }
-      script.radio_radio_10_love_songs:{ name: Radio 10 Love Songs }
+      script.radio_radio_10_love_songs: { name: Radio 10 Love Songs }
       script.radio_100_nl_non_stop:      { name: 100% NL Non-Stop }
       script.radio_radio_538:       { name: Radio 538 }
       script.radio_sky_radio_christmas: { name: Sky Radio Christmas }
