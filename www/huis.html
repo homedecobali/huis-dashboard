@@ -176,11 +176,11 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
   <div class="scenes" id="scenes"></div>
   <div class="snel" id="snel"></div>
 </section>
-<section id="s-tv" class="wrap pnl p-tv"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg></span><h2>TV woonkamer</h2><span class="sub" id="tvNow"></span><span class="act"><button class="tg" id="tvPw">Uit</button></span></div>
+<section id="s-tv" class="wrap pnl p-tv"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg></span><h2>TV woonkamer</h2><span class="sub" id="tvNow"></span></div>
   <div class="apps" id="tvApps"></div>
   <div class="ins" id="tvIns"></div>
 </section>
-<section id="s-radio" class="wrap pnl p-radio"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l12-5M8 15h.01M15 14.5a2 2 0 1 0 0 .01"/></svg></span><h2>Radio woonkamer</h2><span class="sub" id="radNow"></span><span class="act"><button class="in" id="radTv" title="Sonos terug naar het geluid van de TV">TV-geluid</button><button class="tg" id="radPw">Uit</button></span></div>
+<section id="s-radio" class="wrap pnl p-radio"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l12-5M8 15h.01M15 14.5a2 2 0 1 0 0 .01"/></svg></span><h2>Radio woonkamer</h2><span class="sub" id="radNow"></span><span class="act"><button class="in" id="radTv" title="Sonos terug naar het geluid van de TV">TV-geluid</button></span></div>
   <div class="apps" id="radApps"></div>
 </section>
 <section id="s-veil" class="wrap pnl p-veil"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg></span><h2>Beveiliging</h2><span class="sub" id="alSub"></span></div>
@@ -1270,8 +1270,7 @@ function tvStart(){ const T=CONFIG.tvStart, el=$('tvApps'); if(!T||!el) return;
   const e=st(T.tv), on=e?.state==='on', src=on?(e.attributes?.source||''):'';
   const list=e?.attributes?.source_list, ins=(S.live&&Array.isArray(list))?T.ingangen.filter(s=>list.includes(s)):T.ingangen;
   $('tvNow').textContent= e?(on?(src||'aan'):'uit'):'nog niet gekoppeld';
-  const pw=$('tvPw'); pw.className='tg'+(on?' on':''); pw.textContent=on?'Aan':'Uit'; pw.disabled=!e;
-  pw.onclick=()=>on?call('media_player','turn_off',{entity_id:T.tv},()=>{e.state='off'}):tvAanStart();
+  // 19 dec (Rick): geen Aan/Uit-knop meer; een tik op een app zet de TV vanzelf aan
   el.innerHTML=T.apps.map(a=>{ const [c1,c2]=a.col.split(','), act=on&&src===a.bron;
     const lg=LOGO[a.img], bg=(lg?`url('${esc(T.logoMap+a.img)}') center/cover no-repeat,`:'')+`linear-gradient(135deg,${c1},${c2})`;
     return `<button class="app${act?' on':''}${lg?' logo':''}" data-bron="${esc(a.bron)}" style="background:${bg}" aria-label="${esc(a.name)} starten">${act?'<span class="nu">nu</span>':''}<b>${esc(a.name)}</b></button>`; }).join('');
@@ -1285,12 +1284,10 @@ function radio(){ const R=CONFIG.radio, el=$('radApps'); if(!R||!el) return;
   const e=st(R.mp), list=e?.attributes?.source_list, src=e?.attributes?.source||'', tvSrc=Array.isArray(list)?list.find(x=>/^tv$/i.test(x)):(S.live?null:'TV'), opTv=/^tv$/i.test(src), pl=e?.state==='playing'&&!opTv;   // 19 dec: TV-geluid via de Arc telt niet als radio
   const zs=R.zenders.map(z=>({...z,bron:radioBron(z,list)})), act=zs.find(z=>pl&&z.bron&&z.bron===src);
   $('radNow').textContent= e?(pl?(act?act.name:(e.attributes?.media_title||src||'speelt')):'uit'):'nog niet gekoppeld';
-  const pw=$('radPw'); pw.className='tg'+(pl?' on':''); pw.textContent=pl?'Aan':'Uit'; pw.disabled=!e;
   const speel=bron=>call('media_player','select_source',{entity_id:R.mp,source:bron},()=>{ if(e){ e.state='playing'; e.attributes.source=bron; } });
   const tb=$('radTv'); tb.disabled=!e||!tvSrc; tb.className='in'+(opTv&&e?.state==='playing'?' on':'');
   tb.onclick=()=>tvSrc&&call('script','turn_on',{entity_id:'script.tv_geluid'},()=>{ if(e){ e.attributes.source=tvSrc; e.state='playing'; } });
-  const std=zs.find(z=>z.name===R.standaard);
-  pw.onclick=()=>pl?call('media_player','media_pause',{entity_id:R.mp},()=>{e.state='paused'}):(std?.bron&&speel(std.bron));
+  // 19 dec (Rick): geen Aan/Uit-knop; een tik op een zender zet de Sonos vanzelf op die zender
   el.innerHTML=zs.map((z,j)=>{ const [c1,c2]=z.col.split(','), on=act===z;
     return `<button class="app${on?' on':''}" data-rz="${j}" ${z.bron?'':'disabled'} style="background:linear-gradient(135deg,${c1},${c2})" aria-label="${esc(z.name)} afspelen">${on?'<span class="nu">nu</span>':''}${z.bron?'':'<span class="nf">niet gevonden</span>'}<b>${esc(z.name)}</b></button>`; }).join('');
   el.querySelectorAll('[data-rz]').forEach(b=>b.onclick=()=>{ const z=zs[+b.dataset.rz]; z.bron&&speel(z.bron); }); }
