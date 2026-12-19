@@ -100,6 +100,8 @@ header h1{font-size:clamp(26px,4vw,40px);font-weight:800;color:#8a4a2e}
 .p-tuin{background:#f2e9da;border-color:#d8c3a5;--pc:#4f7342;--pc2:#4e4e2c} .p-tuin .tuin{margin-top:0}
 .p-veil{background:#f2e9da;border-color:#d8c3a5;--pc:#6b4a33;--pc2:#5a3d28} .p-veil .cams{margin-top:0}
 .p-tv{background:#f2e9da;border-color:#d8c3a5;--pc:#6e4a52;--pc2:#5a3a42}
+.p-radio{background:#e8efe9;border-color:#b9cfc3;--pc:#2f6b5e;--pc2:#245448}
+.app .nf{position:absolute;top:8px;left:10px;font:600 11px Inter;opacity:.9}
 .p-rol{background:#f2e9da;border-color:#d8c3a5;--pc:#836947;--pc2:#5e4a30}
 .rgrp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:820px){.rgrp{grid-template-columns:1fr}}
@@ -176,6 +178,9 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section id="s-tv" class="wrap pnl p-tv"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg></span><h2>TV woonkamer</h2><span class="sub" id="tvNow"></span><span class="act"><button class="tg" id="tvPw">Uit</button></span></div>
   <div class="apps" id="tvApps"></div>
   <div class="ins" id="tvIns"></div>
+</section>
+<section id="s-radio" class="wrap pnl p-radio"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l12-5M8 15h.01M15 14.5a2 2 0 1 0 0 .01"/></svg></span><h2>Radio woonkamer</h2><span class="sub" id="radNow"></span><span class="act"><button class="tg" id="radPw">Uit</button></span></div>
+  <div class="apps" id="radApps"></div>
 </section>
 <section id="s-veil" class="wrap pnl p-veil"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg></span><h2>Beveiliging</h2><span class="sub" id="alSub"></span></div>
   <div class="alarm" id="alarm"></div>
@@ -486,7 +491,7 @@ dialog input{width:100%;font:16px Inter;padding:10px 12px;border-radius:10px;bor
   #v-bediening.on{display:flex;flex-direction:column}
   #mh{display:contents}
   #mhHero,#mhScn,#mhTiles,.mh-gol,#mhGo{margin-left:12px;margin-right:12px}
-  #mhHero{order:1;margin-top:8px} #s-plan{order:2} #mhScn{order:3} #s-tv{order:4} #mhTiles{order:5} .mh-gol{order:6} #mhGo{order:7}
+  #mhHero{order:1;margin-top:8px} #s-plan{order:2} #mhScn{order:3} #s-tv{order:4} #s-radio{order:4} #mhTiles{order:5} .mh-gol{order:6} #mhGo{order:7}
   #s-veil{order:8} #s-rol{order:9} #s-ene{order:10} #s-tuin{order:11} #s-deur{order:12}
   #v-bediening>.pnl{width:calc(100% - 24px)}
 }
@@ -618,7 +623,7 @@ header h1,html.dark header h1{color:var(--ink)!important;letter-spacing:-1px;tex
 .pnl .pt .ti{box-shadow:0 0 0 2px #F6F1E7!important;background-image:none!important}
 .pnl .pt .hbtn{background:#F6F1E7;color:#3B2A1E;border-color:#F6F1E7}
 .p-scn{--pc:#A8553A;--pc2:#8A4A2E}.p-ene{--pc:#8A6332;--pc2:#6B4A20}.p-tuin{--pc:#66653A;--pc2:#4E4E2C}.p-veil{--pc:#6B4A33;--pc2:#5A3D28}
-.p-tv{--pc:#6E4A52;--pc2:#5A3A42}.p-rol{--pc:#836947;--pc2:#5E4A30}.p-plan{--pc:#A4763F;--pc2:#6B4A33}.p-tip{--pc:#B05C3B;--pc2:#8A4A2E}
+.p-tv{--pc:#6E4A52;--pc2:#5A3A42}.p-radio{--pc:#2F6B5E;--pc2:#245448}.p-rol{--pc:#836947;--pc2:#5E4A30}.p-plan{--pc:#A4763F;--pc2:#6B4A33}.p-tip{--pc:#B05C3B;--pc2:#8A4A2E}
 .p-thk{--pc:#66653A;--pc2:#4E4E2C}.p-sys{--pc:#75604D;--pc2:#4E3A2A}
 html.dark .p-sys{--pc:#8A7660}
 .mt.t-tuin{--pc:#66653A}.mh-go button[style*="4f7342"]{--pc:#66653A!important}
@@ -702,6 +707,19 @@ const CONFIG = {
     {id:'goedemorgen', name:'Opstaan', sub:'3 lampen, koffie, airco en TV (SBS6)', icon:'sun',  col:'#b05c3b', script:'script.goedemorgen'},
     {id:'welterusten', name:'Slapen', sub:'alles uit, TV slaapkamer aan (SBS6)', icon:'moon', col:'#6b4a33', script:'script.welterusten'}
   ],
+  // Radio woonkamer (19 dec, Rick): Sonos Arc speelt een Sonos-favoriet via select_source.
+  // Zender wordt live in source_list van de Sonos gezocht (exacte naam eerst, anders de
+  // kortste naam die de zoekterm bevat). Niet gevonden = grijs met "niet gevonden".
+  radio: { mp:'media_player.woonkamer_woonkamer', standaard:'Sky Radio',
+    zenders:[
+      {name:'Sky Radio',           col:'#0a5bd3,#062f78'},
+      {name:'Radio 10 Love Songs', col:'#e5006d,#7a0038'},
+      {name:'Sky Radio Non-Stop',  col:'#00a3e0,#0a4a8a'},
+      {name:'538',                 col:'#ff4b00,#9e2a00'},
+      {name:'Veronica',            col:'#7b2cbf,#3c0d6b'},
+      {name:'Qmusic',              col:'#d4001a,#6b000d'},
+      {name:'Radio 10',            col:'#f2a400,#9c5c00'}
+    ] },
   // TV-startscherm woonkamer (packages/tv.yaml → script.tv_woonkamer_start).
   // bron = exacte naam uit source_list van de TV (gecontroleerd 17 dec).
   tvStart: { tv:'media_player.tv_woonkamer', script:'script.tv_woonkamer_start',
@@ -820,7 +838,7 @@ function demo(){
   set(CONFIG.kostDag, (((eDag+potDag)*1.0511269632+.02663)*1.21).toFixed(2));
   set(CONFIG.kostMaand, kM.toFixed(2)); set(CONFIG.besparing, (oud-kM).toFixed(2));
   setD('climate.daikinap74904','heat',{current_temperature:21.5,temperature:22,hvac_action:'heating',friendly_name:'Daikin woonkamer'});
-  setD('media_player.woonkamer_woonkamer','paused',{friendly_name:'Sonos woonkamer',volume_level:.2,media_title:'Sky Radio',media_artist:'Livestation'});
+  setD('media_player.woonkamer_woonkamer','paused',{friendly_name:'Sonos woonkamer',volume_level:.2,media_title:'Sky Radio',media_artist:'Livestation',source:'Sky Radio',source_list:['TV','Sky Radio','Radio 10 Love Songs','Sky Radio Non-Stop','Radio 538','Veronica','Qmusic','Radio 10']});
   setD('media_player.tv_woonkamer','on',{friendly_name:'LG TV woonkamer',source:'NLZIET',volume_level:.15});
   setD('media_player.tv_slaapkamer','off',{friendly_name:'LG TV master bedroom',source:'HDMI 1',volume_level:.1});
   setD('switch.espresso_volautomaat_power','off',{friendly_name:'Espresso (Siemens EQ.9)'});
@@ -1259,6 +1277,20 @@ function tvStart(){ const T=CONFIG.tvStart, el=$('tvApps'); if(!T||!el) return;
   $('tvIns').innerHTML=ins.map(i=>`<button class="in${on&&src===i?' on':''}" data-bron="${esc(i)}">${esc(i)}</button>`).join('');
   document.querySelectorAll('#tvApps [data-bron],#tvIns [data-bron]').forEach(b=>b.onclick=()=>{ const bron=b.dataset.bron;
     call('script','turn_on',{entity_id:T.script,variables:{bron}},()=>{ if(e){ e.state='on'; e.attributes.source=bron; } }); }); }
+function radioBron(z,list){ const n=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,''), k=n(z.name);
+  if(!Array.isArray(list)) return S.live?null:z.name;
+  return list.find(x=>n(x)===k) || list.filter(x=>n(x).includes(k)).sort((a,b)=>a.length-b.length)[0] || null; }
+function radio(){ const R=CONFIG.radio, el=$('radApps'); if(!R||!el) return;
+  const e=st(R.mp), list=e?.attributes?.source_list, pl=e?.state==='playing', src=e?.attributes?.source||'';
+  const zs=R.zenders.map(z=>({...z,bron:radioBron(z,list)})), act=zs.find(z=>pl&&z.bron&&z.bron===src);
+  $('radNow').textContent= e?(pl?(act?act.name:(e.attributes?.media_title||src||'speelt')):'uit'):'nog niet gekoppeld';
+  const pw=$('radPw'); pw.className='tg'+(pl?' on':''); pw.textContent=pl?'Aan':'Uit'; pw.disabled=!e;
+  const speel=bron=>call('media_player','select_source',{entity_id:R.mp,source:bron},()=>{ if(e){ e.state='playing'; e.attributes.source=bron; } });
+  const std=zs.find(z=>z.name===R.standaard);
+  pw.onclick=()=>pl?call('media_player','media_pause',{entity_id:R.mp},()=>{e.state='paused'}):(std?.bron&&speel(std.bron));
+  el.innerHTML=zs.map((z,j)=>{ const [c1,c2]=z.col.split(','), on=act===z;
+    return `<button class="app${on?' on':''}" data-rz="${j}" ${z.bron?'':'disabled'} style="background:linear-gradient(135deg,${c1},${c2})" aria-label="${esc(z.name)} afspelen">${on?'<span class="nu">nu</span>':''}${z.bron?'':'<span class="nf">niet gevonden</span>'}<b>${esc(z.name)}</b></button>`; }).join('');
+  el.querySelectorAll('[data-rz]').forEach(b=>b.onclick=()=>{ const z=zs[+b.dataset.rz]; z.bron&&speel(z.bron); }); }
 function runScene(id,btn){ const c=CONFIG.scenes.find(x=>x.id===id); if(!c) return;
   btn&&btn.classList.add('done'); setTimeout(()=>btn&&btn.classList.remove('done'),1500);
   if(S.live) return send({type:'call_service',domain:'script',service:'turn_on',service_data:{entity_id:c.script}});
@@ -1329,7 +1361,7 @@ function mhome(){ const H=$('mhTiles'); if(!H) return;
   H.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{ const x=T[+b.dataset.mt]; if(x.go) return naarPaneel(x.go); x.f&&x.f(); });
   H.querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>$('rol')?.querySelector(`[data-rid="cover.alle_rolluiken"][data-rs="${b.dataset.mr}"]`)?.click());
   const G=$('mhGo'); if(!G.dataset.ok){ G.dataset.ok='1';
-    G.innerHTML=[['s-plan','Plattegrond','#a4763f'],['s-tv','TV-apps','#6e4a52'],['s-veil',"Beveiliging",'#6b4a33'],['s-rol','Rolluiken apart','#836947'],['s-tuin','Tuin','#4f7342'],['s-deur','Voordeur','#6b4a33']]
+    G.innerHTML=[['s-plan','Plattegrond','#a4763f'],['s-tv','TV-apps','#6e4a52'],['s-radio','Radio','#2f6b5e'],['s-veil',"Beveiliging",'#6b4a33'],['s-rol','Rolluiken apart','#836947'],['s-tuin','Tuin','#4f7342'],['s-deur','Voordeur','#6b4a33']]
       .map(([id,n,c])=>`<button data-go="${id}" style="--pc:${c}"><i></i>${esc(n)}</button>`).join('');
     G.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>naarPaneel(b.dataset.go)); } }
 
@@ -1360,7 +1392,7 @@ function render(){
   const nx=nextSwitch(d); $('nxt').textContent= nx? `${fmtT(nx.t)} → ${nx.p}`:'–';
   $('hNow').textContent= pe==='valle'?'nu het goedkoopst':pe==='punta'?'nu het duurst':'nu middelduur';
   $('hNowS').textContent= pe==='valle'?'Goed moment voor wasmachine, vaatwasser en poolpomp.':`Valle (dal) begint ${nextValle(d)}. Grote verbruikers kunnen tot dan wachten.`;
-  tips(pe,pw,by,tot); drawHouse(); if($('net')) net(); opslag(); diag(); if($('thk')) thuiskomst(); tuin(); rolluiken(); tvStart(); alarm(); camsCapture(); mhome();
+  tips(pe,pw,by,tot); drawHouse(); if($('net')) net(); opslag(); diag(); if($('thk')) thuiskomst(); tuin(); rolluiken(); tvStart(); radio(); alarm(); camsCapture(); mhome();
 }
 function nextValle(d){ for(let i=0;i<72;i++){ const t=new Date(d); t.setMinutes(0,0,0); t.setHours(d.getHours()+i); if(periodOf(t.getHours(),isWd(t))==='valle') return i===0?'nu':(t.getDate()===d.getDate()?'om ':'morgen om ')+fmtT(t);} return 'later'; }
 
