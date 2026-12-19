@@ -430,6 +430,12 @@ html.dark .kcol h3{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 .kr.off>span{opacity:.6}
 .kr b{display:block;font-weight:600;font-size:14.5px;line-height:1.25} .kr small{display:block;color:var(--mute);font-size:12.5px;line-height:1.25}
 .tg.sm{min-width:56px;min-height:34px;font-size:14px;padding:0 10px}
+/* 19 dec (Rick): schuifje zonder tekst, groen = aan (rechts), rood = uit (links) */
+.sw{position:relative;flex:none;width:50px;height:28px;border-radius:99px;border:0;padding:0;background:#a6412e;cursor:pointer;box-shadow:inset 0 1px 3px #0003;transition:background-color .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .15s}
+.sw.on{background:#4f7342} .sw.on::after{left:25px}
+.sw:disabled{opacity:.45;cursor:not-allowed}
+.sw:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring)}
 .kcol .thq{margin-top:8px;font-size:14px} .kcol .thsum{margin-top:8px;font-size:13.5px}
 .tuin{display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:10px;margin-top:12px}
 @media(max-width:820px){.tuin{grid-template-columns:1fr}}
@@ -1181,25 +1187,18 @@ function showView(){ let v=location.hash.slice(1); if(!['advies','config','diag'
   document.querySelectorAll('.vnav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v)); }
 addEventListener('hashchange',()=>{ showView(); scrollTo(0,0); });
 function thuiskomst(){ const T=CONFIG.thuiskomst, cond=T[0], acts=T.slice(1), ce=st(cond.id), leeg=ce?.state==='on';
-  const zin=l=>l.length>1?l.slice(0,-1).join(', ')+' en '+l.at(-1):l[0];
-  const kort=t=>{const n=t.name.replace(/ aan$/,''); return /^TV/.test(n)?'de '+n:'de '+n.charAt(0).toLowerCase()+n.slice(1);};
-  const on=acts.filter(t=>st(t.id)?.state==='on');
-  const sum=on.length? `Nu: als jij of Ingrid ${leeg?'in een leeg huis ':''}thuiskomt, ${on.length>1||/^Lampen/.test(on[0].name)?'gaan':'gaat'} ${zin(on.map(kort))} aan${on.some(t=>t.id.endsWith('_licht'))?' (de lampen alleen als het donker is)':''}.` : 'Nu: er staat niets aan, dus bij thuiskomst gebeurt er niets.';
   // Vertrek: iedereen 15 min weg (packages/aanwezigheid.yaml). inv = de helper betekent "laten aan", dus Ja = helper uit
   const V=CONFIG.vertrek, vm=st(V.aan), vOn=vm?.state==='on', vJa=t=>{ const e=st(t.id); return !!e&&(t.inv?e.state!=='on':e.state==='on'); };
   // 19 dec (Rick): vertrek werkt net als thuiskomst: per apparaat Aan/Uit = gaat het uit bij vertrek. De hoofdschakelaar
   // (afwezig_alles_uit) loopt vanzelf mee: aan zodra er iets op Aan staat, uit als alles op Uit staat.
   const vEff=t=>vOn&&vJa(t), vUit=V.items.filter(vEff);
-  const vsum=!vm?'Nog niet gekoppeld.':vUit.length?`Nu: als iedereen 15 minuten weg is, ${vUit.length>1||/lampen/.test(vUit[0].kort)?'gaan':'gaat'} ${zin(vUit.map(t=>t.kort))} uit.`:'Nu: er staat niets aan, dus bij vertrek gebeurt er niets.';
-  const row=(name,sub,o,attr,dis,ja)=>`<div class="kr${o?'':' off'}"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span><button class="tg sm${o?' on':''}" ${attr} ${dis?'disabled':''}>${o?(ja?'Ja':'Aan'):(ja?'Nee':'Uit')}</button></div>`;
+  const row=(name,sub,o,attr,dis,ja)=>`<div class="kr${o?'':' off'}"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span><button class="sw${o?' on':''}" role="switch" aria-checked="${o}" aria-label="${esc(name)}" ${attr} ${dis?'disabled':''}></button></div>`;
   $('thk').innerHTML=`<div class="kgrid">
    <div class="kcol"><h3>Thuiskomst</h3><p class="kq">Als jij of Ingrid thuiskomt, gaat dit aan:</p>
      ${acts.map(t=>{const e=st(t.id); return row(t.name.replace(/ aan$/,''),t.sub,e?.state==='on',`data-ib="${esc(t.id)}"`,!e,false);}).join('')}
-     <div class="thq"><span>Ook als de ander al thuis is?</span><span class="seg"><button data-c="off" class="${leeg?'':'on'}">Ja</button><button data-c="on" class="${leeg?'on':''}">Nee</button></span></div>
-     <div class="thsum">${esc(sum)}</div></div>
+     <div class="thq"><span>Ook als de ander al thuis is?</span><span class="seg"><button data-c="off" class="${leeg?'':'on'}">Ja</button><button data-c="on" class="${leeg?'on':''}">Nee</button></span></div></div>
    <div class="kcol"><h3>Vertrek</h3><p class="kq">Als iedereen 15 minuten weg is, gaat dit uit:</p>
-     ${V.items.map(t=>row(t.name.replace(/ uit$/,''),t.sub,vEff(t),`data-vi="${esc(t.id)}"`,!st(t.id)||!vm,false)).join('')}
-     <div class="thsum">${esc(vsum)}</div></div></div>`;
+     ${V.items.map(t=>row(t.name.replace(/ uit$/,''),t.sub,vEff(t),`data-vi="${esc(t.id)}"`,!st(t.id)||!vm,false)).join('')}</div></div>`;
   $('thk').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ if(!ce||(b.dataset.c==='on')===leeg) return;
     call('input_boolean','toggle',{entity_id:cond.id},()=>{ce.state=leeg?'off':'on'}); setTimeout(thuiskomst,50); });
   $('thk').querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>{ const id=b.dataset.ib, e=st(id); if(!e) return;
