@@ -1,0 +1,50 @@
+# =====================================================================
+#  Voordeur · UniFi Access (UA Pro 'Entree' met camera)
+#  Aanbellen → foto van de UA Pro bewaren als naslag.
+#  De deur gaat nooit automatisch of op afstand open: button.voordeur_unlock
+#  wordt nergens gebruikt. Geen meldingen.
+#  Foto's: /config/www/aanbellen/JJJJ-MM-DD_UU-MM-SS.jpg
+#  (zitten in de nachtelijke back-up op de QNAP; bekijken via Media).
+#
+#  Entiteit-ID's gecontroleerd op 17 dec: event.voordeur_doorbell,
+#  image.voordeur_thumbnail.
+#  19 dec: via GitHub in packages gezet (stond er nog niet in). Trigger
+#  aangepast: ook de eerste keer aanbellen na een herstart of stroomuitval
+#  van de hub telt (eerst werd 'van unavailable' overgeslagen). Alleen een
+#  foto als het bel-event echt nieuw is (minder dan 15 s oud), dus geen
+#  foto bij het terugkomen van de verbinding.
+#  Vooraf nodig (eenmalig):
+#  - map /config/www/aanbellen bestaan (www mag standaard, geen allowlist nodig)
+#  - media_dirs in configuration.yaml (werkt niet binnen een package):
+#      homeassistant:
+#        media_dirs:
+#          local: /media
+#          aanbellen: /config/www/aanbellen
+# =====================================================================
+
+automation:
+  - id: voordeur_aanbellen_foto
+    alias: "Voordeur · aanbellen → foto bewaren"
+    mode: queued
+    max: 5
+    triggers:
+      - trigger: state
+        entity_id: event.voordeur_doorbell
+        not_to: [unavailable, unknown]
+    conditions:
+      - condition: template                         # alleen een vers bel-event
+        value_template: >-
+          {% set t = as_datetime(trigger.to_state.state) %}
+          {{ t is not none and (now() - t).total_seconds() < 15 }}
+    actions:
+      - delay: "00:00:02"                             # beeld laten bijwerken
+      - action: image.snapshot
+        target:
+          entity_id: image.voordeur_thumbnail
+        data:
+          filename: "/config/www/aanbellen/{{ now().strftime('%Y-%m-%d_%H-%M-%S') }}.jpg"
+      - action: logbook.log
+        data:
+          name: Voordeur
+          message: "Er werd aangebeld, foto bewaard."
+          entity_id: event.voordeur_doorbell
