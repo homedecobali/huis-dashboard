@@ -1265,7 +1265,10 @@ function ppl(){ const el=$('ppl'); if(!el) return;
 const planClick=e=>{
   const rl=e.target.closest('.rl'); if(rl){ const id=rl.dataset.rl, c=st(id); if(!c) return; const p=parseFloat(c.attributes?.current_position), open=isNaN(p)?c.state==='open':p>0;
     return call('cover',open?'close_cover':'open_cover',{entity_id:id},()=>{ c.attributes.current_position=open?0:100; c.state=open?'closed':'open'; }); }
-  const lp=e.target.closest('.lamp'); if(lp){ toggleLamp(lp.dataset.lamp); return; } const dv=e.target.closest('.dev'); if(dv&&dv.dataset.ent){ toggleDev(dv.dataset.ent); return; } const g=e.target.closest('.room'); if(g) openRoom(g.dataset.id); };
+  const lp=e.target.closest('.lamp'); if(lp){ toggleLamp(lp.dataset.lamp); return; } const dv=e.target.closest('.dev'); if(dv&&dv.dataset.ent){ toggleDev(dv.dataset.ent); return; } const g=e.target.closest('.room'); if(g) openRoom(g.dataset.id); else if(selRoom) closeRoom(); };
+// 19 dec (Rick): kamerpaneel sluiten met Esc of door ergens anders op de plattegrond te klikken
+function closeRoom(){ selRoom=null; $('rp').classList.remove('on'); drawHouse(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&selRoom&&!document.querySelector('dialog[open]')) closeRoom(); });
 const planKey=e=>{ const g=e.target.closest('.room'); if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRoom(g.dataset.id);} };
 [svg,$('hs3'),$('hsF')].forEach(el=>{ el.addEventListener('click',planClick); el.addEventListener('keydown',planKey); });
 /* 19 dec (Rick): zoomen op de Foto-plattegrond met de schuif; ingezoomd verschuif je het beeld door te slepen */
@@ -1310,7 +1313,7 @@ function openRoom(id){
     h+=`<div class="ctl"><span>Volume</span><span class="v">${vol}</span><span class="stp"><button data-a="vd" aria-label="Zachter">−</button><button data-a="vu" aria-label="Harder">+</button></span></div>`; }
   if(!e && !mp && !dr && !tv && !cf && !(r.lamps||[]).length) h+=`<p class="mute" style="font-size:14px">Hier is nog geen apparaat gekoppeld.</p>`;
   $('rp').innerHTML=h; $('rp').classList.add('on'); drawHouse();
-  $('rx').onclick=()=>{selRoom=null;$('rp').classList.remove('on');drawHouse();};
+  $('rx').onclick=closeRoom;
   $('rp').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(r,b.dataset.a));
   $('rp').querySelectorAll('[data-lamp]').forEach(b=>b.onclick=()=>toggleLamp(b.dataset.lamp));
 }
