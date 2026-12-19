@@ -19,6 +19,8 @@
 #  switch.tv_woonkamer_spraak in tv_sbs6.yaml), "TV uit" = uit. Werkt alleen als
 #  geen ander Google-apparaat "TV" heet: de Sonos-tegel "TV Woonkamer" in
 #  Google Home hernoemen naar "Soundbar TV".
+#  Radio (19 dec): "Hey Google, Sky Radio" / "Radio 538" / "Qmusic" ... (radio.yaml),
+#  "Hey Google, TV-geluid" (aan) zet de Arc terug op de TV.
 #  Rolluiken (zodra de Shellys erin zitten): "woonkamer links op 50 procent",
 #  "rolluik 1 open", "rolluiken woonkamer dicht", "alle rolluiken omlaag".
 # =====================================================================
@@ -39,6 +41,14 @@ cloud:
         # zender omhoog/omlaag op de TV woonkamer (tv_sbs6.yaml)
         - script.zender_volgende
         - script.zender_vorige
+        # radiozenders op de Sonos (radio.yaml)
+        - script.radio_sky_radio
+        - script.radio_radio_10_love_songs
+        - script.radio_sky_radio_non_stop
+        - script.radio_radio_538
+        - script.radio_veronica
+        - script.radio_qmusic
+        - script.radio_radio_10
         # lampen (Smart Life via Tuya)
         - switch.lamp_woonkamer_linksonder_socket
         - switch.lamp_woonkamer_linksboven_socket
@@ -78,13 +88,34 @@ cloud:
         room: Woonkamer
       script.tv_geluid:
         name: TV-geluid
-        aliases: [TV geluid, Geluid van de TV]
+        aliases: [TV-geluid aan, TV geluid, Geluid van de TV]
       script.zender_volgende:
         name: Volgende zender
         aliases: [Zender omhoog]
       script.zender_vorige:
         name: Vorige zender
         aliases: [Zender omlaag]
+      script.radio_sky_radio:
+        name: Sky Radio
+        aliases: [Sky Radio aan]
+      script.radio_radio_10_love_songs:
+        name: Radio 10 Love Songs
+        aliases: [Radio 10 Love Songs aan]
+      script.radio_sky_radio_non_stop:
+        name: Sky Radio Non-Stop
+        aliases: [Sky Radio Non-Stop aan]
+      script.radio_radio_538:
+        name: Radio 538
+        aliases: [Radio 538 aan]
+      script.radio_veronica:
+        name: Radio Veronica
+        aliases: [Radio Veronica aan]
+      script.radio_qmusic:
+        name: Qmusic
+        aliases: [Qmusic aan]
+      script.radio_radio_10:
+        name: Radio 10
+        aliases: [Radio 10 aan]
       switch.lamp_woonkamer_linksonder_socket:
         name: Lamp woonkamer linksonder
         room: Woonkamer
@@ -162,6 +193,13 @@ cloud:
       script.tv_geluid:            { name: TV-geluid }
       script.zender_volgende:      { name: Volgende zender }
       script.zender_vorige:        { name: Vorige zender }
+      script.radio_sky_radio:       { name: Sky Radio }
+      script.radio_radio_10_love_songs:{ name: Radio 10 Love Songs }
+      script.radio_sky_radio_non_stop:{ name: Sky Radio Non-Stop }
+      script.radio_radio_538:       { name: Radio 538 }
+      script.radio_veronica:        { name: Radio Veronica }
+      script.radio_qmusic:          { name: Qmusic }
+      script.radio_radio_10:        { name: Radio 10 }
       switch.lamp_woonkamer_linksonder_socket:  { name: Lamp woonkamer linksonder }
       switch.lamp_woonkamer_linksboven_socket:  { name: Lamp woonkamer linksboven }
       switch.lamp_woonkamer_rechtsonder_socket: { name: Kerstboom }

@@ -1,0 +1,114 @@
+# =====================================================================
+#  Radio woonkamer · spraak (19 dec)
+#  "Hey Google, Sky Radio" (of "... Sky Radio aan") → Sonos Arc speelt die zender.
+#  Werkt alleen voor zenders die in de Sonos-favorieten staan. De naam wordt
+#  live gezocht in source_list van media_player.woonkamer_woonkamer: eerst exact,
+#  anders de kortste favoriet die de naam bevat (zelfde regel als het dashboard).
+#  Niet gevonden = er gebeurt niets (melding in het logboek).
+#  Zichtbaar voor Google via spraak.yaml (herstart HA + "synchroniseer mijn apparaten").
+#  Let op: kaapt Google een zendernaam zelf (speelt hij iets via zijn eigen radio),
+#  dan de naam in spraak.yaml aanpassen, zoals bij Slapen/Opstaan.
+# =====================================================================
+
+script:
+  radio_zender:
+    alias: "Radio woonkamer · zender (Sonos-favoriet)"
+    icon: mdi:radio
+    mode: restart
+    fields:
+      zender:
+        name: Zender
+        description: "Naam (of deel van de naam) van een Sonos-favoriet"
+        required: true
+        example: "Sky Radio"
+        selector:
+          text:
+    variables:
+      lijst: "{{ state_attr('media_player.woonkamer_woonkamer', 'source_list') or [] }}"
+      bron: >-
+        {%- set n = zender | lower | regex_replace('[^a-z0-9]', '') -%}
+        {%- set ns = namespace(exact='', best='') -%}
+        {%- for s in lijst -%}
+          {%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}
+          {%- if k == n -%}{%- set ns.exact = s -%}
+          {%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ ns.exact if ns.exact else ns.best }}
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ bron == '' }}"
+        then:
+          - action: logbook.log
+            data:
+              name: Radio woonkamer
+              message: "Zender '{{ zender }}' staat niet in de Sonos-favorieten."
+          - stop: Zender niet gevonden
+      - action: media_player.select_source
+        target: { entity_id: media_player.woonkamer_woonkamer }
+        data:
+          source: "{{ bron }}"
+
+  radio_sky_radio:
+    alias: "Radio · Sky Radio"
+    icon: mdi:radio
+    mode: restart
+    sequence:
+      - action: script.radio_zender
+        data:
+          zender: "Sky Radio"
+
+  radio_radio_10_love_songs:
+    alias: "Radio · Radio 10 Love Songs"
+    icon: mdi:radio
+    mode: restart
+    sequence:
+      - action: script.radio_zender
+        data:
+          zender: "Radio 10 Love Songs"
+
+  radio_sky_radio_non_stop:
+    alias: "Radio · Sky Radio Non-Stop"
+    icon: mdi:radio
+    mode: restart
+    sequence:
+      - action: script.radio_zender
+        data:
+          zender: "Sky Radio Non-Stop"
+
+  radio_radio_538:
+    alias: "Radio · 538"
+    icon: mdi:radio
+    mode: restart
+    sequence:
+      - action: script.radio_zender
+        data:
+          zender: "538"
+
+  radio_veronica:
+    alias: "Radio · Veronica"
+    icon: mdi:radio
+    mode: restart
+    sequence:
+      - action: script.radio_zender
+        data:
+          zender: "Veronica"
+
+  radio_qmusic:
+    alias: "Radio · Qmusic"
+    icon: mdi:radio
+    mode: restart
+    sequence:
+      - action: script.radio_zender
+        data:
+          zender: "Qmusic"
+
+  radio_radio_10:
+    alias: "Radio · Radio 10"
+    icon: mdi:radio
+    mode: restart
+    sequence:
+      - action: script.radio_zender
+        data:
+          zender: "Radio 10"
