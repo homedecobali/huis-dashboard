@@ -1353,12 +1353,14 @@ function sysmon(){ const L=Object.keys(S.ents).filter(k=>k.startsWith('sensor.')
     mem:f(k=>u(k)==='%'&&/memory|geheugen/.test(t(k))&&!/swap/.test(t(k))),
     disk:f(k=>u(k)==='%'&&/disk|schijf/.test(t(k))),
     boot:f(k=>dc(k)==='timestamp'&&/boot|opstart|start/.test(t(k)))
-      || Object.keys(S.ents).find(k=>k.startsWith('sensor.')&&/uptime/i.test(k)&&(st(k).attributes?.device_class||'')==='timestamp') }; }   // 19 dec: geen Last boot bij Rick → integratie Uptime (sensor.uptime)
+      || L.find(k=>/uptime/.test(t(k))) || Object.keys(S.ents).find(k=>k.startsWith('sensor.')&&/uptime/i.test(k)) }; }   // 19 dec: geen Last boot bij Rick → integratie Uptime (sensor.uptime)
 function diag(){ const el=$('diag'); if(!el) return; const M=sysmon(), v=k=>k?parseFloat(st(k).state):null;
   const card=(l,val,sub,warn)=>`<div class="nc${warn?' warn':''}"><div class="l">${l}</div><div class="v">${val}</div><div class="s">${sub}</div></div>`;
   const any=Object.values(M).some(Boolean);
   $('diagSub').textContent= any?'':'Systeemmonitor nog niet gekoppeld';
-  const cpu=v(M.cpu), tp=v(M.temp), mem=v(M.mem), dk=v(M.disk), bt=M.boot?new Date(st(M.boot).state):null;
+  const cpu=v(M.cpu), tp=v(M.temp), mem=v(M.mem), dk=v(M.disk), bt=M.boot?(()=>{ const e=st(M.boot), n=parseFloat(e.state), u=(e.attributes?.unit_of_measurement||'').toLowerCase();
+    if(isNaN(n)||/[-:T]/.test(e.state)) return new Date(e.state);   // tijdstip
+    const f=u.startsWith('d')?864e5:u.startsWith('h')||u==='u'?36e5:u.startsWith('min')?6e4:1e3; return new Date(Date.now()-n*f); })():null;   // of een duur (s/min/h/d)
   const sinds=bt&&!isNaN(bt)?Math.floor((Date.now()-bt)/864e5):null;
   el.innerHTML=[
     card('Processor', cpu==null||isNaN(cpu)?'–':num(cpu,0)+'%', cpu>85?'Erg druk':'gebruik nu', cpu>85),
