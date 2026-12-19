@@ -68,14 +68,14 @@ script:
         data:
           zender: "Radio 10 Love Songs"
 
-  radio_sky_radio_non_stop:
-    alias: "Radio · Sky Radio Non-Stop"
+  radio_100_nl_non_stop:
+    alias: "Radio · 100% NL Non-Stop"
     icon: mdi:radio
     mode: restart
     sequence:
       - action: script.radio_zender
         data:
-          zender: "Sky Radio Non-Stop"
+          zender: "100% NL Non-Stop"
 
   radio_radio_538:
     alias: "Radio · 538"

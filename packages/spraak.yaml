@@ -44,7 +44,7 @@ cloud:
         # radiozenders op de Sonos (radio.yaml)
         - script.radio_sky_radio
         - script.radio_radio_10_love_songs
-        - script.radio_sky_radio_non_stop
+        - script.radio_100_nl_non_stop
         - script.radio_radio_538
         - script.radio_veronica
         - script.radio_qmusic
@@ -101,9 +101,9 @@ cloud:
       script.radio_radio_10_love_songs:
         name: Radio 10 Love Songs
         aliases: [Radio 10 Love Songs aan]
-      script.radio_sky_radio_non_stop:
-        name: Sky Radio Non-Stop
-        aliases: [Sky Radio Non-Stop aan]
+      script.radio_100_nl_non_stop:
+        name: 100% NL Non-Stop
+        aliases: [100% NL, Honderd procent NL, 100% NL aan]
       script.radio_radio_538:
         name: Radio 538
         aliases: [Radio 538 aan]
@@ -195,7 +195,7 @@ cloud:
       script.zender_vorige:        { name: Vorige zender }
       script.radio_sky_radio:       { name: Sky Radio }
       script.radio_radio_10_love_songs:{ name: Radio 10 Love Songs }
-      script.radio_sky_radio_non_stop:{ name: Sky Radio Non-Stop }
+      script.radio_100_nl_non_stop:      { name: 100% NL Non-Stop }
       script.radio_radio_538:       { name: Radio 538 }
       script.radio_veronica:        { name: Radio Veronica }
       script.radio_qmusic:          { name: Qmusic }
