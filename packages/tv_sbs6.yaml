@@ -14,6 +14,7 @@
 #  niet op het script van ruim een minuut hoeft te wachten).
 #  "Hey Google, TV uit" → TV woonkamer uit. Staat aan zodra de TV aan is.
 #  "Hey Google, TV-geluid" → script.tv_geluid: Sonos Arc van radio terug naar de TV.
+#  "Hey Google, volgende zender" / "vorige zender" → CHANNELUP / CHANNELDOWN (19 dec, test in NLZiet).
 # =====================================================================
 
 template:
@@ -39,6 +40,32 @@ script:
         target: { entity_id: media_player.woonkamer_woonkamer }
         data:
           source: TV
+
+  zender_volgende:                              # 19 dec: kanaal omhoog (page up op de afstandsbediening), test
+    alias: "TV woonkamer · volgende zender"
+    icon: mdi:chevron-up
+    mode: queued
+    sequence:
+      - condition: state
+        entity_id: media_player.tv_woonkamer
+        state: "on"
+      - action: webostv.button
+        data:
+          entity_id: media_player.tv_woonkamer
+          button: CHANNELUP
+
+  zender_vorige:                                # 19 dec: kanaal omlaag (page down op de afstandsbediening), test
+    alias: "TV woonkamer · vorige zender"
+    icon: mdi:chevron-down
+    mode: queued
+    sequence:
+      - condition: state
+        entity_id: media_player.tv_woonkamer
+        state: "on"
+      - action: webostv.button
+        data:
+          entity_id: media_player.tv_woonkamer
+          button: CHANNELDOWN
 
   tv_woonkamer_sbs6:
     alias: "TV woonkamer · NLZiet op SBS6"

@@ -36,6 +36,9 @@ cloud:
         - switch.tv_woonkamer_spraak
         # Sonos terug naar het TV-geluid (tv_sbs6.yaml)
         - script.tv_geluid
+        # zender omhoog/omlaag op de TV woonkamer (tv_sbs6.yaml)
+        - script.zender_volgende
+        - script.zender_vorige
         # lampen (Smart Life via Tuya)
         - switch.lamp_woonkamer_linksonder_socket
         - switch.lamp_woonkamer_linksboven_socket
@@ -76,6 +79,12 @@ cloud:
       script.tv_geluid:
         name: TV-geluid
         aliases: [TV geluid, Geluid van de TV]
+      script.zender_volgende:
+        name: Volgende zender
+        aliases: [Zender omhoog]
+      script.zender_vorige:
+        name: Vorige zender
+        aliases: [Zender omlaag]
       switch.lamp_woonkamer_linksonder_socket:
         name: Lamp woonkamer linksonder
         room: Woonkamer
@@ -151,6 +160,8 @@ cloud:
       script.licht_uit:            { name: Licht uit }
       switch.tv_woonkamer_spraak:  { name: TV }
       script.tv_geluid:            { name: TV-geluid }
+      script.zender_volgende:      { name: Volgende zender }
+      script.zender_vorige:        { name: Vorige zender }
       switch.lamp_woonkamer_linksonder_socket:  { name: Lamp woonkamer linksonder }
       switch.lamp_woonkamer_linksboven_socket:  { name: Lamp woonkamer linksboven }
       switch.lamp_woonkamer_rechtsonder_socket: { name: Kerstboom }

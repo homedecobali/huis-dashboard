@@ -102,7 +102,7 @@ header h1{font-size:clamp(26px,4vw,40px);font-weight:800;color:#8a4a2e}
 .p-tv{background:#f2e9da;border-color:#d8c3a5;--pc:#6e4a52;--pc2:#5a3a42}
 .p-radio{background:#e8efe9;border-color:#b9cfc3;--pc:#2f6b5e;--pc2:#245448}
 .app .nf{position:absolute;top:8px;left:10px;font:600 11px Inter;opacity:.9}
-#radTv{min-height:44px;min-width:0;padding:6px 12px;font:600 14px Inter}
+#radTv,.zb{min-height:44px;min-width:0;padding:6px 12px;font:600 14px Inter}
 .p-rol{background:#f2e9da;border-color:#d8c3a5;--pc:#836947;--pc2:#5e4a30}
 .rgrp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:820px){.rgrp{grid-template-columns:1fr}}
@@ -176,7 +176,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
   <div class="scenes" id="scenes"></div>
   <div class="snel" id="snel"></div>
 </section>
-<section id="s-tv" class="wrap pnl p-tv"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg></span><h2>TV woonkamer</h2><span class="sub" id="tvNow"></span></div>
+<section id="s-tv" class="wrap pnl p-tv"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg></span><h2>TV woonkamer</h2><span class="sub" id="tvNow"></span><span class="act"><button class="in zb" id="zVor" title="Vorige zender (page down)" aria-label="Vorige zender">‹ Zender</button><button class="in zb" id="zVol" title="Volgende zender (page up)" aria-label="Volgende zender">Zender ›</button></span></div>
   <div class="apps" id="tvApps"></div>
   <div class="ins" id="tvIns"></div>
 </section>
@@ -1271,6 +1271,8 @@ function tvStart(){ const T=CONFIG.tvStart, el=$('tvApps'); if(!T||!el) return;
   const list=e?.attributes?.source_list, ins=(S.live&&Array.isArray(list))?T.ingangen.filter(s=>list.includes(s)):T.ingangen;
   $('tvNow').textContent= e?(on?(src||'aan'):'uit'):'nog niet gekoppeld';
   // 19 dec (Rick): geen Aan/Uit-knop meer; een tik op een app zet de TV vanzelf aan
+  // zender omhoog/omlaag (script.zender_volgende / zender_vorige, alleen als de TV aan is)
+  [['zVor','script.zender_vorige'],['zVol','script.zender_volgende']].forEach(([id,sc])=>{ const b=$(id); if(!b) return; b.disabled=!on; b.onclick=()=>call('script','turn_on',{entity_id:sc}); });
   el.innerHTML=T.apps.map(a=>{ const [c1,c2]=a.col.split(','), act=on&&src===a.bron;
     const lg=LOGO[a.img], bg=(lg?`url('${esc(T.logoMap+a.img)}') center/cover no-repeat,`:'')+`linear-gradient(135deg,${c1},${c2})`;
     return `<button class="app${act?' on':''}${lg?' logo':''}" data-bron="${esc(a.bron)}" style="background:${bg}" aria-label="${esc(a.name)} starten">${act?'<span class="nu">nu</span>':''}<b>${esc(a.name)}</b></button>`; }).join('');
