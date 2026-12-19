@@ -87,13 +87,13 @@ script:
           zender: "538"
 
   radio_veronica:
-    alias: "Radio · Veronica"
+    alias: "Radio · Radio Veronica"
     icon: mdi:radio
     mode: restart
     sequence:
       - action: script.radio_zender
         data:
-          zender: "Veronica"
+          zender: "Radio Veronica"
 
   radio_qmusic:
     alias: "Radio · Qmusic"
