@@ -874,7 +874,7 @@ function roomTemp(r){ if(r.tempVan){ const te=st(r.tempVan); return te?parseFloa
   const e=r.climate&&st(r.climate); return e?parseFloat(e.attributes?.current_temperature):(r.sensor?val(r.sensor):null); }
 function drawHouse(){
   if(planView==='3d'){ ppl(); return draw3D(); }
-  const OX=330, OY=12, K=0.95, R=r=>r.map((v,i)=>i<2?(i?OY:OX)+v*K:v*K);
+  const OX=230, OY=12, K=0.95, R=r=>r.map((v,i)=>i<2?(i?OY:OX)+v*K:v*K);
   const now=new Date(), el=sunElev(now), night=el<0;
   const out = CONFIG.buitenSensor ? val(CONFIG.buitenSensor) : parseFloat(st(CONFIG.buiten)?.attributes?.outdoor_temperature);
   let s=`<defs><radialGradient id="lit"><stop offset="0" stop-color="#ffcf5c" stop-opacity=".75"/><stop offset="1" stop-color="#fff1b8" stop-opacity="0"/></radialGradient></defs>`;
@@ -884,8 +884,8 @@ function drawHouse(){
   s+=`<text x="92" y="44" class="rsub">Buiten</text><text x="92" y="68" class="rtemp" style="font-size:20px">${out==null||isNaN(out)?'–':num(out)+'°'}</text>`;
   // zwembad (onder het huis, op afstand)
   const pool=CONFIG.pool&&st(CONFIG.pool);
-  s+=`<rect x="479" y="452" width="260" height="130" rx="10" fill="#2bb8ea" stroke="#fff" stroke-width="4"/><rect x="491" y="464" width="236" height="106" rx="6" fill="#6fd3f5" opacity=".6"/>`;
-  s+=`<text x="493" y="484" class="rname">Zwembad</text>`;
+  s+=`<rect x="${OX+140}" y="452" width="260" height="130" rx="10" fill="#2bb8ea" stroke="#fff" stroke-width="4"/><rect x="${OX+152}" y="464" width="236" height="106" rx="6" fill="#6fd3f5" opacity=".6"/>`;
+  s+=`<text x="${OX+154}" y="484" class="rname">Zwembad</text>`;   // 19 dec (Rick): onder het midden van het huis
   // huis
   const hb=R([0,0,570,420]);
   s+=`<rect x="${hb[0]-6}" y="${hb[1]-6}" width="${hb[2]+12}" height="${hb[3]+12}" fill="#e2d3b8" rx="4"/>`;
@@ -996,13 +996,16 @@ function draw3D(){
   const tcol=t=>{ if(t==null||isNaN(t)) return '#f6f1e7'; const k=Math.max(0,Math.min(1,(t-16)/10)), c1=[150,210,240], c2=[255,190,120], b=hx('#f6f1e7');
     return toHex(c1.map((v,i)=>(v+(c2[i]-v)*k+b[i])/2)); };
   const L=compact?[-15,-25,655,480]:[-45,-40,665,800], lp=rect(...L).map(([x,y])=>P(x,y,0));
-  const xs=lp.map(p=>p[0]), ys=lp.map(p=>p[1]), mnX=Math.min(...xs), mnY=Math.min(...ys)-60;
-  el3.setAttribute('viewBox',[mnX,mnY,Math.max(...xs)-mnX,Math.max(...ys)-mnY].map(v=>v.toFixed(0)).join(' '));
+  const xs=lp.map(p=>p[0]), ys=lp.map(p=>p[1]), vbW=Math.max(...xs)-Math.min(...xs), mnY=Math.min(...ys)-60;
+  // 19 dec (Rick): huis in het midden, links en rechts evenveel ruimte
+  const hxs=[[22,10],[565,10],[565,418],[22,418]].map(([x,y])=>P(x,y,0)[0]), mnX=(Math.min(...hxs)+Math.max(...hxs))/2-vbW/2;
+  el3.setAttribute('viewBox',[mnX,mnY,vbW,Math.max(...ys)-mnY].map(v=>v.toFixed(0)).join(' '));
   const ground=night?'#3f5546':'#d3cca6'; el3.style.background=ground;
   let s=`<defs><radialGradient id="lit3"><stop offset="0" stop-color="#ffd36b"/><stop offset=".4" stop-color="#ffc24a" stop-opacity=".5"/><stop offset="1" stop-color="#ffc24a" stop-opacity="0"/></radialGradient><clipPath id="huis3"><polygon points="${Q(rect(22,10,565,418),0)}"/></clipPath></defs>`;
   s+=`<polygon points="${S2(lp)}" fill="${ground}"/><polygon points="${Q(rect(8,-4,579,432),0)}" fill="${night?'#3a3833':'#efe2c8'}"/>`;
   // zwembad, verzonken
-  if(!compact){ const [x1,y1,x2,y2]=P3.pool, d=-10;
+  if(!compact){ let [x1,y1,x2,y2]=P3.pool; const d=-10;
+    { const hc=P(293.5,214,0)[0], cy=(y1+y2)/2; let dx=0; for(let i=0;i<4;i++) dx+=hc-P((x1+x2)/2+dx,cy,0)[0]; x1+=dx; x2+=dx; }   // 19 dec (Rick): zwembad onder het midden
     s+=`<polygon points="${Q(rect(x1-14,y1-14,x2+14,y2+14),0)}" fill="${night?'#4a5560':'#eef3f5'}"/><polygon points="${Q(rect(x1,y1,x2,y2),d)}" fill="${night?'#1e5f80':'#2bb8ea'}"/>`
       +`<polygon points="${S2([P(x1,y1,0),P(x2,y1,0),P(x2,y1,d),P(x1,y1,d)])}" fill="${night?'#2d6f8a':'#7fd3f2'}"/><polygon points="${S2([P(x1,y1,0),P(x1,y2,0),P(x1,y2,d),P(x1,y1,d)])}" fill="${night?'#28657e':'#5cc4ea'}"/>`
       +`<polygon points="${Q(rect(x1+14,y1+14,x2-14,y2-14),d)}" fill="#fff" opacity="${night?.08:.25}"/>`;
@@ -1121,7 +1124,7 @@ const TVS=['media_player.tv_woonkamer','media_player.tv_slaapkamer'], AIRCO='cli
 function tvAanStart(){ const T=CONFIG.tvStart, e=st(T.tv), bron=T.standaard;
   // TV aan = NLZiet op SBS6 (packages/tv_sbs6.yaml)
   call('script','turn_on',{entity_id:'script.tv_woonkamer_sbs6'},()=>{ if(e){ e.state='on'; e.attributes.source=bron; } }); }
-function loadsNow(){ const L=CONFIG.load, loads=[], OX=330, OY=12, K=0.95;
+function loadsNow(){ const L=CONFIG.load, loads=[], OX=230, OY=12, K=0.95;
   CONFIG.rooms.forEach(r=>(r.lamps||[]).forEach(l=>{ if(st(l.id)?.state==='on') loads.push({x:OX+l.at[0]*K,y:OY+l.at[1]*K,w:L.lamp,n:l.name}); }));
   CONFIG.devices.forEach(d=>{ const e=d.entity&&st(d.entity); let w=0;
     if(d.icon==='fridge') w=L.fridge;
