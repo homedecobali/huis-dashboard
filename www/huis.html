@@ -947,6 +947,7 @@ function drawHouse(){
   s+=`<path d="M1000 282 H${mx+44}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1s" repeatCount="indefinite"/></path>`;
   s+=`<text x="${mx}" y="342" class="rtemp" style="font-size:20px;fill:var(--warm)">${pw==null?'–':num(pw,0)+' W'}</text>`;
   if(pw!=null&&!S.live) s+=`<text x="${mx}" y="362" class="rsub">overig ± ${num(Math.max(0,pw-(S.flowSum||0)),0)} W</text>`;
+  s+=rolLegenda(14,586,11,'#f6f1e7','#3b2a1e');
   svg.innerHTML=s;
 }
 /* ---------- 3D-plattegrond (2,5D): zelfde CONFIG, kamers en entiteiten als de platte plattegrond ---------- */
@@ -982,7 +983,7 @@ function draw3D(){
   const shade=(h,f)=>toHex(hx(h).map(v=>v*f)), nf=c=>night?shade(c,.42):c;
   const tcol=t=>{ if(t==null||isNaN(t)) return '#f6f1e7'; const k=Math.max(0,Math.min(1,(t-16)/10)), c1=[150,210,240], c2=[255,190,120], b=hx('#f6f1e7');
     return toHex(c1.map((v,i)=>(v+(c2[i]-v)*k+b[i])/2)); };
-  const L=compact?[-15,-25,655,480]:[-45,-40,665,800], lp=rect(...L).map(([x,y])=>P(x,y,0));
+  const L=compact?[-15,-25,655,690]:[-45,-40,665,800], lp=rect(...L).map(([x,y])=>P(x,y,0));
   const xs=lp.map(p=>p[0]), ys=lp.map(p=>p[1]), vbW=Math.max(...xs)-Math.min(...xs), mnY=Math.min(...ys)-60;
   // 19 dec (Rick): huis in het midden, links en rechts evenveel ruimte
   const hxs=[[22,10],[565,10],[565,418],[22,418]].map(([x,y])=>P(x,y,0)[0]), mnX=(Math.min(...hxs)+Math.max(...hxs))/2-vbW/2;
@@ -1047,8 +1048,15 @@ function draw3D(){
     const on=e&&!['off','unavailable','idle','standby','paused','power_off','sleep','unknown'].includes(e.state);
     mark(d.at, !e||e.state==='unavailable'?'#a89884':on?'#4f7342':'#a6412e', tap?'dev':'', `data-ent="${esc(tap?d.entity:'')}"`, `${d.name}${e?' · '+e.state:''}${tap?' (tik om te schakelen)':''}`, d.icon); });
   s+=marks.sort((a,b)=>a.k-b.k).map(m=>m.h).join('');
+  s+=rolLegenda(mnX+18,Math.max(...ys)-14,compact?14:11,ground,night?'#f2e9da':'#3b2a1e');
   el3.innerHTML=s;
 }
+// 19 dec (Rick): legenda rolluiken linksonder in de plattegrond, klein
+function rolLegenda(x,yOnder,fs,halo,ink){ const R=CONFIG.rolluiken.items, lh=fs*1.45, r=fs*.62, y0=yOnder-(R.length-1)*lh;
+  return `<g class="rleg" pointer-events="none">`+R.map((it,i)=>{ const y=y0+i*lh;
+    return `<circle cx="${(x+r).toFixed(1)}" cy="${(y-fs*.34).toFixed(1)}" r="${r.toFixed(1)}" fill="#836947" stroke="#fff" stroke-width="1.2"/>`
+      +`<text x="${(x+r).toFixed(1)}" y="${(y-fs*.34+fs*.3).toFixed(1)}" text-anchor="middle" style="font:700 ${(fs*.82).toFixed(1)}px Inter;fill:#fff">${it.nr}</text>`
+      +`<text x="${(x+2*r+5).toFixed(1)}" y="${y.toFixed(1)}" style="font:600 ${fs}px Inter;fill:${ink}" paint-order="stroke" stroke="${halo}" stroke-width="3" stroke-linejoin="round">${esc(it.name)}</text>`; }).join('')+`</g>`; }
 const ICON_P={
  man:'<circle cx="12" cy="7" r="4"/><path d="M4.5 21v-2.5a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6V21z"/>',
  vrouw:'<circle cx="12" cy="6.5" r="4"/><path d="M9.2 11.8h5.6L19 21H5z"/>'};
