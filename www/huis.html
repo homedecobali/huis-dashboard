@@ -140,6 +140,8 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 /* 19 dec (Rick): derde weergave Foto */
 #hsF{display:none;max-height:min(82vh,920px)} .house.vF #hs,.house.vF #hs3{display:none} .house.vF #hsF{display:block}
 #hsF .room,#hsF .lamp,#hsF .dev,#hsF .rl{cursor:pointer}
+.zw{display:inline-flex;align-items:center;gap:6px;color:#F6F1E7} .zw[hidden]{display:none} .zw svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round} .zw input{width:130px;height:44px;accent-color:#F6F1E7;cursor:pointer}
+@media(max-width:420px){.zw input{width:96px}}
 #hs3 .room,#hs3 .lamp,#hs3 .dev,#hs3 .rl{cursor:pointer}
 .p-tip{background:#f2e9da;border-color:#d8c3a5;--pc:#b05c3b;--pc2:#8a4a2e}
 .p-thk{background:#f2e9da;border-color:#d8c3a5;--pc:#66653a;--pc2:#4e4e2c}
@@ -172,7 +174,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
   <div class="mh-gol">Meer bediening</div>
   <nav class="mh-go" id="mhGo" aria-label="Naar een paneel"></nav>
 </section>
-<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen · <b style="color:#4f7342">●</b> aan <b style="color:#a6412e">●</b> uit <b style="color:#a89884">●</b> niet gekoppeld</span><span class="act"><span class="pv" role="group" aria-label="Weergave plattegrond"><button data-pv="2d" aria-label="Plattegrond plat">2D</button><button data-pv="3d" aria-label="Plattegrond in 3D">3D</button><button data-pv="foto" aria-label="Plattegrond als foto">Foto</button></span></span></div>
+<section id="s-plan" class="wrap pnl p-plan"><div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h2>Plattegrond</h2><span class="sub">tik op een kamer om te bedienen · <b style="color:#4f7342">●</b> aan <b style="color:#a6412e">●</b> uit <b style="color:#a89884">●</b> niet gekoppeld</span><span class="act"><span class="pv" role="group" aria-label="Weergave plattegrond"><button data-pv="foto" aria-label="Plattegrond als foto">Foto</button><button data-pv="2d" aria-label="Plattegrond plat">2D</button></span><label class="zw" id="fZoomW" title="Inzoomen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg><input type="range" id="fZoom" min="100" max="400" step="10" value="100" aria-label="Inzoomen op de plattegrond"></label></span></div>
   <div class="house" id="house">
     <svg id="hs" viewBox="0 0 1000 600" role="img" aria-label="Plattegrond van het huis met kamers"></svg>
     <svg id="hs3" role="img" aria-label="3D-plattegrond van het huis met kamers"></svg>
@@ -992,8 +994,8 @@ const P3 = {
     [205,255,236,396,10,'#e6dccb'],[130,364,206,396,10,'#e6dccb'],[126,286,170,330,6,'#a07a52'],[268,262,356,372,1,'#b0905f'],[470,318,558,396,10,'#f3efe8'],
     [500,211,558,240,10,'#ffffff'],[28,15,172,33,20,'#e9dcc8'],[27,157,51,179,14,'#ffffff'],[27,182,51,204,14,'#ffffff']]   // 19 dec: woonkamer, keuken en eetkamer naar Rick's foto's
 };
-let planView = (()=>{ const v=store.get('huis_plan'); return ['2d','3d','foto'].includes(v) ? v : (matchMedia('(min-width:701px)').matches ? '3d' : '2d'); })();
-function setPlanView(v, teken){ planView=v; store.set('huis_plan',v); $('house')?.classList.toggle('v3', v==='3d'); $('house')?.classList.toggle('vF', v==='foto');
+let planView = 'foto';   // 19 dec (Rick): 3D weg, Foto is altijd de standaard bij openen
+function setPlanView(v, teken){ planView=v; store.set('huis_plan',v); $('house')?.classList.toggle('v3', v==='3d'); $('house')?.classList.toggle('vF', v==='foto'); { const zw=$('fZoomW'); if(zw) zw.hidden=v!=='foto'; }
   document.querySelectorAll('.pv button').forEach(b=>{ const on=b.dataset.pv===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
   if(teken) drawHouse(); }
 document.querySelectorAll('.pv button').forEach(b=>b.onclick=()=>setPlanView(b.dataset.pv,true));
@@ -1093,7 +1095,7 @@ function drawFoto(){
   const el=$('hsF'); if(!el) return;
   const compact=matchMedia('(max-width:700px)').matches, night=sunElev(new Date())<0;
   const VB=[-66,-80,760,880], [vx,vy,vw,vh]=VB;
-  el.setAttribute('viewBox',VB.join(' ')); el.style.background=night?'#1f2a1a':'#4a5e38';
+  fBox=VB; fView(); el.style.background=night?'#1f2a1a':'#4a5e38';
   let seed=11; const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; };
   const R4=(x1,y1,x2,y2)=>`${x1},${y1} ${x2},${y1} ${x2},${y2} ${x1},${y2}`;
   const rect=(x1,y1,x2,y2,f,extra='')=>`<rect x="${x1}" y="${y1}" width="${(x2-x1).toFixed(1)}" height="${(y2-y1).toFixed(1)}" fill="${f}" ${extra}/>`;
@@ -1266,6 +1268,22 @@ const planClick=e=>{
   const lp=e.target.closest('.lamp'); if(lp){ toggleLamp(lp.dataset.lamp); return; } const dv=e.target.closest('.dev'); if(dv&&dv.dataset.ent){ toggleDev(dv.dataset.ent); return; } const g=e.target.closest('.room'); if(g) openRoom(g.dataset.id); };
 const planKey=e=>{ const g=e.target.closest('.room'); if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRoom(g.dataset.id);} };
 [svg,$('hs3'),$('hsF')].forEach(el=>{ el.addEventListener('click',planClick); el.addEventListener('keydown',planKey); });
+/* 19 dec (Rick): zoomen op de Foto-plattegrond met de schuif; ingezoomd verschuif je het beeld door te slepen */
+let fBox=[-66,-80,760,880], fZ=1, fPan=[0,0], fDrag=null, fSleep=0;
+function fView(){ const el=$('hsF'); if(!el) return; const [vx,vy,vw,vh]=fBox, w=vw/fZ, h=vh/fZ;
+  fPan[0]=Math.max(-(vw-w)/2,Math.min((vw-w)/2,fPan[0])); fPan[1]=Math.max(-(vh-h)/2,Math.min((vh-h)/2,fPan[1]));
+  el.setAttribute('viewBox',[vx+(vw-w)/2+fPan[0],vy+(vh-h)/2+fPan[1],w,h].map(v=>v.toFixed(1)).join(' '));
+  el.style.touchAction=fZ>1?'none':''; el.style.cursor=fZ>1?'grab':''; }
+{ const zs=$('fZoom'), el=$('hsF');
+  if(zs) zs.oninput=()=>{ fZ=+zs.value/100; fView(); };
+  if(el){ el.addEventListener('pointerdown',e=>{ if(fZ>1) fDrag={x:e.clientX,y:e.clientY,p:[...fPan],ok:false}; });
+    el.addEventListener('pointermove',e=>{ if(!fDrag) return; const dx=e.clientX-fDrag.x, dy=e.clientY-fDrag.y;
+      if(!fDrag.ok&&Math.hypot(dx,dy)<6) return; fDrag.ok=true;
+      const r=el.getBoundingClientRect(), sc=Math.min(r.width/(fBox[2]/fZ),r.height/(fBox[3]/fZ));
+      fPan=[fDrag.p[0]-dx/sc,fDrag.p[1]-dy/sc]; fView(); });
+    el.addEventListener('pointerup',()=>{ if(fDrag?.ok) fSleep=Date.now(); fDrag=null; });
+    el.addEventListener('pointercancel',()=>{ fDrag=null; });
+    el.addEventListener('click',e=>{ if(Date.now()-fSleep<350){ e.stopPropagation(); e.preventDefault(); } },true); } }
 
 function openRoom(id){
   selRoom=id; const r=CONFIG.rooms.find(x=>x.id===id), e=r.climate&&st(r.climate), t=roomTemp(r);
