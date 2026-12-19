@@ -713,13 +713,13 @@ const CONFIG = {
   // kortste naam die de zoekterm bevat). Niet gevonden = grijs met "niet gevonden".
   radio: { mp:'media_player.woonkamer_woonkamer', standaard:'Sky Radio',
     zenders:[
-      {name:'Sky Radio',           col:'#0a5bd3,#062f78'},
-      {name:'Radio 10 Love Songs', col:'#e5006d,#7a0038'},
-      {name:'Sky Radio Non-Stop',  col:'#00a3e0,#0a4a8a'},
-      {name:'538',                 col:'#ff4b00,#9e2a00'},
-      {name:'Veronica',            col:'#7b2cbf,#3c0d6b'},
-      {name:'Qmusic',              col:'#d4001a,#6b000d'},
-      {name:'Radio 10',            col:'#f2a400,#9c5c00'}
+      {name:'Sky Radio', img:'radio_skyradio.jpg',           col:'#0a5bd3,#062f78'},
+      {name:'Radio 10 Love Songs', img:'radio_radio10love.jpg', col:'#e5006d,#7a0038'},
+      {name:'Sky Radio Non-Stop', img:'radio_skynonstop.jpg',  col:'#00a3e0,#0a4a8a'},
+      {name:'538', img:'radio_538.jpg',                 col:'#ff4b00,#9e2a00'},
+      {name:'Veronica', img:'radio_veronica.jpg',            col:'#7b2cbf,#3c0d6b'},
+      {name:'Qmusic', img:'radio_qmusic.jpg',              col:'#d4001a,#6b000d'},
+      {name:'Radio 10', img:'radio_radio10.jpg',            col:'#f2a400,#9c5c00'}
     ] },
   // TV-startscherm woonkamer (packages/tv.yaml → script.tv_woonkamer_start).
   // bron = exacte naam uit source_list van de TV (gecontroleerd 17 dec).
@@ -1282,6 +1282,7 @@ function tvStart(){ const T=CONFIG.tvStart, el=$('tvApps'); if(!T||!el) return;
 function radioBron(z,list){ const n=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,''), k=n(z.name);
   if(!Array.isArray(list)) return S.live?null:z.name;
   return list.find(x=>n(x)===k) || list.filter(x=>n(x).includes(k)).sort((a,b)=>a.length-b.length)[0] || null; }
+function radioLogos(){ (CONFIG.radio?.zenders||[]).forEach(z=>{ if(!z.img) return; const im=new Image(); im.onload=()=>{ LOGO[z.img]=true; radio(); }; im.src=z.img; }); }   // logo's naast huis.html (in HA: /config/www/radio_*.jpg)
 function radio(){ const R=CONFIG.radio, el=$('radApps'); if(!R||!el) return;
   const e=st(R.mp), list=e?.attributes?.source_list, src=e?.attributes?.source||'', tvSrc=Array.isArray(list)?list.find(x=>/^tv$/i.test(x)):(S.live?null:'TV'), opTv=/^tv$/i.test(src), pl=e?.state==='playing'&&!opTv;   // 19 dec: TV-geluid via de Arc telt niet als radio
   const zs=R.zenders.map(z=>({...z,bron:radioBron(z,list)})), act=zs.find(z=>pl&&z.bron&&z.bron===src);
@@ -1291,7 +1292,8 @@ function radio(){ const R=CONFIG.radio, el=$('radApps'); if(!R||!el) return;
   tb.onclick=()=>tvSrc&&call('script','turn_on',{entity_id:'script.tv_geluid'},()=>{ if(e){ e.attributes.source=tvSrc; e.state='playing'; } });
   // 19 dec (Rick): geen Aan/Uit-knop; een tik op een zender zet de Sonos vanzelf op die zender
   el.innerHTML=zs.map((z,j)=>{ const [c1,c2]=z.col.split(','), on=act===z;
-    return `<button class="app${on?' on':''}" data-rz="${j}" ${z.bron?'':'disabled'} style="background:linear-gradient(135deg,${c1},${c2})" aria-label="${esc(z.name)} afspelen">${on?'<span class="nu">nu</span>':''}${z.bron?'':'<span class="nf">niet gevonden</span>'}<b>${esc(z.name)}</b></button>`; }).join('');
+    const lg=LOGO[z.img], bg=(lg?`url('${esc(z.img)}') center/cover no-repeat,`:'')+`linear-gradient(135deg,${c1},${c2})`;
+    return `<button class="app${on?' on':''}${lg?' logo':''}" data-rz="${j}" ${z.bron?'':'disabled'} style="background:${bg}" aria-label="${esc(z.name)} afspelen">${on?'<span class="nu">nu</span>':''}${z.bron?'':'<span class="nf">niet gevonden</span>'}<b>${esc(z.name)}</b></button>`; }).join('');
   el.querySelectorAll('[data-rz]').forEach(b=>b.onclick=()=>{ const z=zs[+b.dataset.rz]; z.bron&&speel(z.bron); }); }
 function runScene(id,btn){ const c=CONFIG.scenes.find(x=>x.id===id); if(!c) return;
   btn&&btn.classList.add('done'); setTimeout(()=>btn&&btn.classList.remove('done'),1500);
@@ -1629,7 +1631,7 @@ function dagNacht(){ const set=m=>{ document.documentElement.classList.toggle('d
     document.querySelectorAll('.dn button').forEach(b=>{ b.classList.toggle('on',b.dataset.dn===m); b.setAttribute('aria-pressed',b.dataset.dn===m); }); };
   document.querySelectorAll('.dn button').forEach(b=>b.onclick=()=>set(b.dataset.dn));
   set(store.get('huis_modus')==='nacht'?'nacht':'dag'); }
-dagNacht(); showView(); months(); demo(); scenes(); tvLogos(); render(); cams(); net(); thuiskomst(); gallery();
+dagNacht(); showView(); months(); demo(); scenes(); tvLogos(); radioLogos(); render(); cams(); net(); thuiskomst(); gallery();
 if(IN_HA) $('lstat').textContent='Inloggen…';
 (async()=>{ const t=(await haCode())||(await haLogin());
   if(t){ S.auto=true; connect(location.origin,t); return; }
