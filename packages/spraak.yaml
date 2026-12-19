@@ -9,7 +9,7 @@
 #  Wijziging in dit bestand vraagt een HERSTART (cloud herlaadt niet).
 #  Daarna in Google Home: "Apparaten synchroniseren" of "Hey Google,
 #  synchroniseer mijn apparaten".
-#  Spraak: "Hey Google, Slapen" / "Hey Google, Opstaan" (Welterusten en Goedemorgen
+#  Spraak: "Hey Google, zet Nachtstand aan" (Welterusten, schakelaar) / "Hey Google, Opstaan" (Welterusten en Goedemorgen
 #  zijn ingebouwde Google-routines en komen niet bij HA aan; 19 dec),
 #  Geen losse zenderopdrachten zoals "SBS6" (Rick, 19 dec): alleen "TV aan".
 #  "zet de airco aan", "zet de verwarming op 19 graden", "zet de kerstboom uit", "Licht uit".
@@ -31,7 +31,7 @@ cloud:
     filter:
       include_entities: &spraak_entiteiten
         # scènes (scenes.yaml)
-        - script.welterusten
+        - switch.nachtstand           # Welterusten als schakelaar (scenes.yaml)
         - script.goedemorgen
         - script.licht_aan
         - script.licht_uit
@@ -73,9 +73,9 @@ cloud:
         - cover.rolluiken_eetkamer
         - cover.alle_rolluiken
     entity_config:
-      script.welterusten:
-        name: Slapen                         # 19 dec: Google claimt "Welterusten" zelf
-        aliases: [Naar bed]
+      switch.nachtstand:
+        name: Nachtstand                     # 19 dec: "Welterusten"/"Slapen" claimt Google zelf
+        aliases: [Bedtijd, Naar bed]
       script.goedemorgen:
         name: Opstaan                        # 19 dec: Google claimt "Goedemorgen" zelf
         aliases: [Wakker worden]
@@ -183,7 +183,7 @@ cloud:
     filter:
       include_entities: *spraak_entiteiten
     entity_config:
-      script.welterusten:          { name: Slapen }
+      switch.nachtstand:   { name: Nachtstand }
       script.goedemorgen:          { name: Opstaan }
       script.licht_aan:            { name: Licht aan }
       script.licht_uit:            { name: Licht uit }

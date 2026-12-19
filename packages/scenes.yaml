@@ -25,6 +25,21 @@ group:
       - switch.lamp_eetkamer_rechtsonder_socket
       - switch.lamp_eetkamer_rechtsboven_socket
 
+# 19 dec: spraakschakelaar voor Welterusten. Google pakt scripts als scène en zegt
+# "oké" zonder iets te doen; een schakelaar werkt wel (zoals bij de TV).
+# "Hey Google, zet Nachtstand aan" start script.welterusten. "Uit" doet niets.
+template:
+  - switch:
+      - name: "Nachtstand"
+        unique_id: welterusten_spraak            # entiteit: switch.nachtstand
+        icon: mdi:weather-night
+        state: "{{ is_state('group.alle_lampen', 'off') and not is_state('media_player.tv_woonkamer', 'on') }}"
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.welterusten }
+        turn_off:
+          - delay: "00:00:00"                   # bewust niets doen
+
 script:
   welterusten:
     alias: Welterusten
