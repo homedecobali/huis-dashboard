@@ -112,3 +112,131 @@ script:
       - action: script.radio_zender
         data:
           zender: "Radio 10"
+
+# 19 dec: schakelaars voor Google. Een script is voor Google een scène en reageert
+# niet op "zet ... aan" (Google zei "prima" maar startte niets). Een schakelaar wel,
+# net als de koffiemachine en de TV. "Hey Google, zet Sky Radio aan" → script.
+# Aan = deze zender speelt nu op de Sonos. Uit = Sonos pauzeren (alleen als deze zender speelt).
+template:
+  - switch:
+      - name: "Radio Sky Radio"
+        unique_id: radio_switch_sky_radio
+        icon: mdi:radio
+        state: >-
+          {%- set n = 'Sky Radio' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.radio_sky_radio }
+        turn_off:
+          - if:
+              - condition: template
+                value_template: >-
+                  {%- set n = 'Sky Radio' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+            then:
+              - action: media_player.media_pause
+                target: { entity_id: media_player.woonkamer_woonkamer }
+      - name: "Radio Radio 10 Love Songs"
+        unique_id: radio_switch_radio_10_love_songs
+        icon: mdi:radio
+        state: >-
+          {%- set n = 'Radio 10 Love Songs' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.radio_radio_10_love_songs }
+        turn_off:
+          - if:
+              - condition: template
+                value_template: >-
+                  {%- set n = 'Radio 10 Love Songs' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+            then:
+              - action: media_player.media_pause
+                target: { entity_id: media_player.woonkamer_woonkamer }
+      - name: "Radio 100% NL"
+        unique_id: radio_switch_100_nl_non_stop
+        icon: mdi:radio
+        state: >-
+          {%- set n = '100% NL' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.radio_100_nl_non_stop }
+        turn_off:
+          - if:
+              - condition: template
+                value_template: >-
+                  {%- set n = '100% NL' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+            then:
+              - action: media_player.media_pause
+                target: { entity_id: media_player.woonkamer_woonkamer }
+      - name: "Radio Radio 538"
+        unique_id: radio_switch_radio_538
+        icon: mdi:radio
+        state: >-
+          {%- set n = '538' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.radio_radio_538 }
+        turn_off:
+          - if:
+              - condition: template
+                value_template: >-
+                  {%- set n = '538' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+            then:
+              - action: media_player.media_pause
+                target: { entity_id: media_player.woonkamer_woonkamer }
+      - name: "Radio Sky Radio Christmas"
+        unique_id: radio_switch_sky_radio_christmas
+        icon: mdi:radio
+        state: >-
+          {%- set n = 'Sky Radio Christmas' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.radio_sky_radio_christmas }
+        turn_off:
+          - if:
+              - condition: template
+                value_template: >-
+                  {%- set n = 'Sky Radio Christmas' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+            then:
+              - action: media_player.media_pause
+                target: { entity_id: media_player.woonkamer_woonkamer }
+      - name: "Radio Qmusic"
+        unique_id: radio_switch_qmusic
+        icon: mdi:radio
+        state: >-
+          {%- set n = 'Qmusic' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.radio_qmusic }
+        turn_off:
+          - if:
+              - condition: template
+                value_template: >-
+                  {%- set n = 'Qmusic' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+            then:
+              - action: media_player.media_pause
+                target: { entity_id: media_player.woonkamer_woonkamer }
+      - name: "Radio Radio 10"
+        unique_id: radio_switch_radio_10
+        icon: mdi:radio
+        state: >-
+          {%- set n = 'Radio 10' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.radio_radio_10 }
+        turn_off:
+          - if:
+              - condition: template
+                value_template: >-
+                  {%- set n = 'Radio 10' | lower | regex_replace('[^a-z0-9]', '') -%}{%- set ns = namespace(exact='', best='') -%}{%- for s in (state_attr('media_player.woonkamer_woonkamer', 'source_list') or []) -%}{%- set k = s | lower | regex_replace('[^a-z0-9]', '') -%}{%- if k == n -%}{%- set ns.exact = s -%}{%- elif n in k and (ns.best == '' or (s | length) < (ns.best | length)) -%}{%- set ns.best = s -%}{%- endif -%}{%- endfor -%}{%- set b = ns.exact if ns.exact else ns.best -%}{{ is_state('media_player.woonkamer_woonkamer', 'playing') and b != '' and state_attr('media_player.woonkamer_woonkamer', 'source') == b }}
+            then:
+              - action: media_player.media_pause
+                target: { entity_id: media_player.woonkamer_woonkamer }
+      - name: "TV-geluid"
+        unique_id: radio_switch_tv_geluid
+        icon: mdi:television-speaker
+        state: "{{ (state_attr('media_player.woonkamer_woonkamer', 'source') or '') | lower == 'tv' }}"
+        turn_on:
+          - action: script.turn_on
+            target: { entity_id: script.tv_geluid }
+        turn_off:
+          - delay: "00:00:00"                      # TV-geluid kan niet "uit"; niets doen

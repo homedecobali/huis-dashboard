@@ -21,6 +21,7 @@
 #  Google Home hernoemen naar "Soundbar TV".
 #  Radio (19 dec): "Hey Google, Sky Radio" / "Radio 538" / "Qmusic" ... (radio.yaml),
 #  "Hey Google, TV-geluid" (aan) zet de Arc terug op de TV.
+#  Zeg "zet ... aan" (bv. "Hey Google, zet Sky Radio aan"); met "speel ..." pakt Google zijn eigen radio.
 #  Rolluiken (zodra de Shellys erin zitten): "woonkamer links op 50 procent",
 #  "rolluik 1 open", "rolluiken woonkamer dicht", "alle rolluiken omlaag".
 # =====================================================================
@@ -36,19 +37,19 @@ cloud:
         - script.licht_uit
         # "TV aan/uit" (tv_sbs6.yaml): aan = NLZiet op SBS6
         - switch.tv_woonkamer_spraak
-        # Sonos terug naar het TV-geluid (tv_sbs6.yaml)
-        - script.tv_geluid
+        # Sonos terug naar het TV-geluid: schakelaar uit radio.yaml
+        - switch.tv_geluid
         # zender omhoog/omlaag op de TV woonkamer (tv_sbs6.yaml)
         - script.zender_volgende
         - script.zender_vorige
-        # radiozenders op de Sonos (radio.yaml)
-        - script.radio_sky_radio
-        - script.radio_radio_10_love_songs
-        - script.radio_100_nl_non_stop
-        - script.radio_radio_538
-        - script.radio_sky_radio_christmas
-        - script.radio_qmusic
-        - script.radio_radio_10
+        # radiozenders op de Sonos: schakelaars uit radio.yaml (19 dec: scripts werkten niet met "zet ... aan")
+        - switch.radio_sky_radio
+        - switch.radio_radio_10_love_songs
+        - switch.radio_100_nl
+        - switch.radio_radio_538
+        - switch.radio_sky_radio_christmas
+        - switch.radio_qmusic
+        - switch.radio_radio_10
         # lampen (Smart Life via Tuya)
         - switch.lamp_woonkamer_linksonder_socket
         - switch.lamp_woonkamer_linksboven_socket
@@ -86,36 +87,31 @@ cloud:
         name: TV
         aliases: [TV woonkamer, Televisie]
         room: Woonkamer
-      script.tv_geluid:
+      switch.tv_geluid:
         name: TV-geluid
-        aliases: [TV-geluid aan, TV geluid, Geluid van de TV]
+        aliases: [TV geluid, Geluid van de TV]
       script.zender_volgende:
         name: Volgende zender
         aliases: [Zender omhoog]
       script.zender_vorige:
         name: Vorige zender
         aliases: [Zender omlaag]
-      script.radio_sky_radio:
+      switch.radio_sky_radio:
         name: Sky Radio
-        aliases: [Sky Radio aan]
-      script.radio_radio_10_love_songs:
+      switch.radio_radio_10_love_songs:
         name: Radio 10 Love Songs
-        aliases: [Radio 10 Love Songs aan]
-      script.radio_100_nl_non_stop:
+      switch.radio_100_nl:
         name: 100% NL Non-Stop
-        aliases: [100% NL, Honderd procent NL, 100% NL aan]
-      script.radio_radio_538:
+        aliases: [100% NL, Honderd procent NL]
+      switch.radio_radio_538:
         name: Radio 538
-        aliases: [Radio 538 aan]
-      script.radio_sky_radio_christmas:
+      switch.radio_sky_radio_christmas:
         name: Sky Radio Christmas
-        aliases: [Sky Radio Christmas aan, Kerstradio]
-      script.radio_qmusic:
+        aliases: [Kerstradio]
+      switch.radio_qmusic:
         name: Qmusic
-        aliases: [Qmusic aan]
-      script.radio_radio_10:
+      switch.radio_radio_10:
         name: Radio 10
-        aliases: [Radio 10 aan]
       switch.lamp_woonkamer_linksonder_socket:
         name: Lamp woonkamer linksonder
         room: Woonkamer
@@ -190,16 +186,16 @@ cloud:
       script.licht_aan:            { name: Licht aan }
       script.licht_uit:            { name: Licht uit }
       switch.tv_woonkamer_spraak:  { name: TV }
-      script.tv_geluid:            { name: TV-geluid }
+      switch.tv_geluid:            { name: TV-geluid }
       script.zender_volgende:      { name: Volgende zender }
       script.zender_vorige:        { name: Vorige zender }
-      script.radio_sky_radio:       { name: Sky Radio }
-      script.radio_radio_10_love_songs: { name: Radio 10 Love Songs }
-      script.radio_100_nl_non_stop:      { name: 100% NL Non-Stop }
-      script.radio_radio_538:       { name: Radio 538 }
-      script.radio_sky_radio_christmas: { name: Sky Radio Christmas }
-      script.radio_qmusic:          { name: Qmusic }
-      script.radio_radio_10:        { name: Radio 10 }
+      switch.radio_sky_radio:       { name: Sky Radio }
+      switch.radio_radio_10_love_songs: { name: Radio 10 Love Songs }
+      switch.radio_100_nl:      { name: 100% NL Non-Stop }
+      switch.radio_radio_538:       { name: Radio 538 }
+      switch.radio_sky_radio_christmas: { name: Sky Radio Christmas }
+      switch.radio_qmusic:          { name: Qmusic }
+      switch.radio_radio_10:        { name: Radio 10 }
       switch.lamp_woonkamer_linksonder_socket:  { name: Lamp woonkamer linksonder }
       switch.lamp_woonkamer_linksboven_socket:  { name: Lamp woonkamer linksboven }
       switch.lamp_woonkamer_rechtsonder_socket: { name: Kerstboom }
