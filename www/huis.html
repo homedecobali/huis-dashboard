@@ -27,8 +27,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--warm);outline-o
 
 /* ===== Dag/nacht ===== */
 .dn{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-.dn button{all:unset;cursor:pointer;width:40px;height:44px;display:grid;place-items:center;color:var(--mute)}
-.dn button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dn button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;color:var(--mute)}
+.dn button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dn button.on{background:var(--ink);color:var(--card)}
 .dn button:focus-visible{outline:2px solid var(--warm);outline-offset:-2px}
 html.dark{color-scheme:dark;--bg:#1e1712;--bg2:#241c16;--card:#2e241c;--line:#4a3b2e;--ink:#f2e9da;--mute:#c2ae96}
@@ -72,10 +72,10 @@ header h1{font-size:clamp(26px,4vw,40px);font-weight:800;color:#8a4a2e}
 </style>
 <header><div class="wrap">
   <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap"><div class="brand"><img class="logo" src="data:image/png;base64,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" alt="" width="48" height="48"><div><h1>Mijn huis</h1><div class="mute" id="sub">Benimar II · Rojales</div></div></div><div class="ppl" id="ppl"></div></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto">
-    <span class="pill"><span class="dot" id="ldot"></span><span id="lstat">Demo</span></span>
+  <div style="display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-left:auto">
+    <span class="pill" style="display:none"><span class="dot" id="ldot"></span><span id="lstat">Demo</span></span><!-- 19 dec (Rick): Live-knop weg -->
     <span class="dn" role="group" aria-label="Dag- of nachtscherm"><button data-dn="dag" title="Dagscherm" aria-label="Dagscherm"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10zM12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button><button data-dn="nacht" title="Nachtscherm" aria-label="Nachtscherm"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></span>
-    <nav class="vnav"><a href="#" data-v="bediening" title="Bediening" aria-label="Bediening"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></a><a href="#advies" data-v="advies" title="Aanbevelingen" aria-label="Aanbevelingen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></a><a href="#config" data-v="config" title="Configuratie" aria-label="Configuratie"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></nav>
+    <nav class="vnav" aria-label="Schermen"><a href="#" data-v="bediening" title="Bediening" aria-label="Bediening"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></a><a href="#config" data-v="config" title="Configuratie" aria-label="Configuratie"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></nav><nav class="vnav" aria-label="Analyse"><a href="#advies" data-v="advies" title="Aanbevelingen" aria-label="Aanbevelingen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></a><a href="#diag" data-v="diag" title="Mini-pc" aria-label="Mini-pc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10H7zM10 10h4v4h-4zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></a></nav>
   </div>
 </div></header>
 <style>
@@ -242,6 +242,13 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap pnl p-tuin">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 10v12M8.5 22h7M8 6h8l-1.5 4h-5zM12 2v4"/></svg></span><h2>Verbruik buitenlicht</h2></div>
   <div id="tuinVb"></div>
+</section>
+</div>
+<div class="view" id="v-diag">
+<section class="wrap vt"><h2>Mini-pc</h2><p class=mute>De GMKtec waar Home Assistant op draait (integratie Systeemmonitor).</p></section>
+<section class="wrap pnl p-sys">
+  <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 10h4v4h-4zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><h2>Gezondheid</h2><span class="sub" id="diagSub"></span></div>
+  <div class="net" id="diag" style="margin-top:0"></div>
 </section>
 </div>
 <div class="view" id="v-config">
@@ -818,6 +825,7 @@ function demo(){
     R.items.forEach(r=>{ const p=+S.ents[r.id].attributes.current_position; S.ents[r.id].state=p===0?'closed':'open'; });
     R.groepen.forEach(g=>{ const m=R.items.filter(r=>g.id==='cover.alle_rolluiken'||r.g===g.id).map(r=>+S.ents[r.id].attributes.current_position);
       const p=Math.round(m.reduce((a,b)=>a+b,0)/m.length); set(g.id,p===0?'closed':'open',{friendly_name:g.name,current_position:p}); }); }
+  if(!S.live){ const b=new Date(Date.now()-3.4*864e5); set('sensor.system_monitor_processor_use',7,{unit_of_measurement:'%',friendly_name:'System Monitor Processor use'}); set('sensor.system_monitor_processor_temperature',46,{unit_of_measurement:'°C',device_class:'temperature',friendly_name:'System Monitor Processor temperature'}); set('sensor.system_monitor_memory_usage',31,{unit_of_measurement:'%',friendly_name:'System Monitor Memory usage'}); set('sensor.system_monitor_disk_usage',18,{unit_of_measurement:'%',friendly_name:'System Monitor Disk usage /'}); set('sensor.system_monitor_last_boot',b.toISOString(),{device_class:'timestamp',friendly_name:'System Monitor Last boot'}); }
   { const O=CONFIG.opslag, o=new Date(Date.now()-86*864e5); set(O.fotos,214); set(O.oudste,o.toISOString().slice(0,10)); set(O.db,412); }
   { const N=CONFIG.netwerk; set(N.camOnline,6); set(N.qStatus,'good'); set(N.qTemp,41); set(N.qVol,62); }
   { const b=new Date(); b.setHours(3,12,0,0); if(b>new Date()) b.setDate(b.getDate()-1); set('sensor.backup_last_successful_automatic_backup',b.toISOString()); }
@@ -1148,7 +1156,7 @@ function rolluiken(){ const R=CONFIG.rolluiken, el=$('rol'); if(!R||!el) return;
       leden.forEach(m=>{ const e=st(m); if(e){ e.attributes.current_position=doel; e.state=doel?'open':'closed'; } });
       R.groepen.forEach(g=>{ const ge=st(g.id); if(!ge) return; const ps=R.items.filter(r=>g.id==='cover.alle_rolluiken'||r.g===g.id).map(r=>+st(r.id).attributes.current_position);
         ge.attributes.current_position=Math.round(ps.reduce((a,c)=>a+c,0)/ps.length); ge.state=ge.attributes.current_position?'open':'closed'; }); }); }); }
-function showView(){ let v=location.hash.slice(1); if(!['advies','config'].includes(v)) v='bediening';
+function showView(){ let v=location.hash.slice(1); if(!['advies','config','diag'].includes(v)) v='bediening';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('.vnav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v)); }
 addEventListener('hashchange',()=>{ showView(); scrollTo(0,0); });
@@ -1315,7 +1323,7 @@ function render(){
   const nx=nextSwitch(d); $('nxt').textContent= nx? `${fmtT(nx.t)} → ${nx.p}`:'–';
   $('hNow').textContent= pe==='valle'?'nu het goedkoopst':pe==='punta'?'nu het duurst':'nu middelduur';
   $('hNowS').textContent= pe==='valle'?'Goed moment voor wasmachine, vaatwasser en poolpomp.':`Valle (dal) begint ${nextValle(d)}. Grote verbruikers kunnen tot dan wachten.`;
-  tips(pe,pw,by,tot); drawHouse(); if($('net')) net(); opslag(); if($('thk')) thuiskomst(); tuin(); rolluiken(); tvStart(); alarm(); camsCapture(); mhome();
+  tips(pe,pw,by,tot); drawHouse(); if($('net')) net(); opslag(); diag(); if($('thk')) thuiskomst(); tuin(); rolluiken(); tvStart(); alarm(); camsCapture(); mhome();
 }
 function nextValle(d){ for(let i=0;i<72;i++){ const t=new Date(d); t.setMinutes(0,0,0); t.setHours(d.getHours()+i); if(periodOf(t.getHours(),isWd(t))==='valle') return i===0?'nu':(t.getDate()===d.getDate()?'om ':'morgen om ')+fmtT(t);} return 'later'; }
 
@@ -1336,6 +1344,28 @@ function tips(pe,pw,by,tot){
   $('tips').innerHTML=T.slice(0,3).map(([i,b,s])=>`<div class="tip"><div class="ic">${esc(i)}</div><div><b>${esc(b)}</b><span>${esc(s)}</span></div></div>`).join('');
 }
 
+/* ---------- Mini-pc (Systeemmonitor). Entiteiten worden gezocht op sensor.system_monitor_* ---------- */
+function sysmon(){ const L=Object.keys(S.ents).filter(k=>k.startsWith('sensor.system_monitor_'));
+  const t=k=>(k+' '+(st(k).attributes?.friendly_name||'')).toLowerCase(), u=k=>st(k).attributes?.unit_of_measurement||'', dc=k=>st(k).attributes?.device_class||'';
+  const f=fn=>L.find(fn);
+  return { cpu:f(k=>u(k)==='%'&&/processor|cpu/.test(t(k))&&!/temp/.test(t(k))),
+    temp:f(k=>dc(k)==='temperature'||/temperat/.test(t(k))),
+    mem:f(k=>u(k)==='%'&&/memory|geheugen/.test(t(k))&&!/swap/.test(t(k))),
+    disk:f(k=>u(k)==='%'&&/disk|schijf/.test(t(k))),
+    boot:f(k=>dc(k)==='timestamp'&&/boot|opstart|start/.test(t(k))) }; }
+function diag(){ const el=$('diag'); if(!el) return; const M=sysmon(), v=k=>k?parseFloat(st(k).state):null;
+  const card=(l,val,sub,warn)=>`<div class="nc${warn?' warn':''}"><div class="l">${l}</div><div class="v">${val}</div><div class="s">${sub}</div></div>`;
+  const any=Object.values(M).some(Boolean);
+  $('diagSub').textContent= any?'':'Systeemmonitor nog niet gekoppeld';
+  const cpu=v(M.cpu), tp=v(M.temp), mem=v(M.mem), dk=v(M.disk), bt=M.boot?new Date(st(M.boot).state):null;
+  const sinds=bt&&!isNaN(bt)?Math.floor((Date.now()-bt)/864e5):null;
+  el.innerHTML=[
+    card('Processor', cpu==null||isNaN(cpu)?'–':num(cpu,0)+'%', cpu>85?'Erg druk':'gebruik nu', cpu>85),
+    card('Temperatuur processor', tp==null||isNaN(tp)?'–':num(tp,0)+' °C', tp>80?'Te warm!':'onder 80 °C is goed', tp>80),
+    card('Geheugen', mem==null||isNaN(mem)?'–':num(mem,0)+'%', mem>90?'Bijna vol':'van 16 GB', mem>90),
+    card('Schijf', dk==null||isNaN(dk)?'–':num(dk,0)+'%', dk>85?'Bijna vol':'van 256 GB', dk>85),
+    card('Draait sinds', bt&&!isNaN(bt)?(sinds<1?'vandaag':sinds+' dag'+(sinds===1?'':'en')):'–', bt&&!isNaN(bt)?bt.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'laatste herstart', false)
+  ].join('')+(any?'':'<div class="mute" style="font-size:14px;grid-column:1/-1">Voeg in Home Assistant de integratie Systeemmonitor toe en zet daarin de sensoren voor processor, temperatuur, geheugen, schijf en laatste opstart aan.</div>'); }
 function opslag(){ const O=CONFIG.opslag, el=$('opslag'); if(!el||!O) return;
   const n=val(O.fotos), od=st(O.oudste)?.state, db=val(O.db), odd=od&&/^\d{4}-\d{2}-\d{2}$/.test(od)?new Date(od+'T12:00'):null;
   const card=(l,v,sub,warn)=>`<div class="nc${warn?' warn':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
