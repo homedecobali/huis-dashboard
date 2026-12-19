@@ -46,7 +46,7 @@ cloud:
         - script.radio_radio_10_love_songs
         - script.radio_100_nl_non_stop
         - script.radio_radio_538
-        - script.radio_veronica
+        - script.radio_sky_radio_christmas
         - script.radio_qmusic
         - script.radio_radio_10
         # lampen (Smart Life via Tuya)
@@ -107,9 +107,9 @@ cloud:
       script.radio_radio_538:
         name: Radio 538
         aliases: [Radio 538 aan]
-      script.radio_veronica:
-        name: Radio Veronica
-        aliases: [Radio Veronica aan]
+      script.radio_sky_radio_christmas:
+        name: Sky Radio Christmas
+        aliases: [Sky Radio Christmas aan, Kerstradio]
       script.radio_qmusic:
         name: Qmusic
         aliases: [Qmusic aan]
@@ -197,7 +197,7 @@ cloud:
       script.radio_radio_10_love_songs:{ name: Radio 10 Love Songs }
       script.radio_100_nl_non_stop:      { name: 100% NL Non-Stop }
       script.radio_radio_538:       { name: Radio 538 }
-      script.radio_veronica:        { name: Radio Veronica }
+      script.radio_sky_radio_christmas: { name: Sky Radio Christmas }
       script.radio_qmusic:          { name: Qmusic }
       script.radio_radio_10:        { name: Radio 10 }
       switch.lamp_woonkamer_linksonder_socket:  { name: Lamp woonkamer linksonder }

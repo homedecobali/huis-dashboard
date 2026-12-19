@@ -86,14 +86,14 @@ script:
         data:
           zender: "538"
 
-  radio_veronica:
-    alias: "Radio · Radio Veronica"
+  radio_sky_radio_christmas:                    # 19 dec: in plaats van Radio Veronica (speelt ook in de Sonos-app niet)
+    alias: "Radio · Sky Radio Christmas"
     icon: mdi:radio
     mode: restart
     sequence:
       - action: script.radio_zender
         data:
-          zender: "Radio Veronica"
+          zender: "Sky Radio Christmas"
 
   radio_qmusic:
     alias: "Radio · Qmusic"
