@@ -1,6 +1,8 @@
 # =====================================================================
 #  Voordeur · UniFi Access (UA Pro 'Entree' met camera)
-#  Aanbellen → foto van de UA Pro bewaren als naslag.
+#  Aanbellen → foto van de UA Pro bewaren als naslag, plus (19 dec) een scherpe
+#  foto van de Protect-camera Frontdoor (camera.frontdoor_high_resolution_channel,
+#  ID opgegeven door Rick): JJJJ-MM-DD_UU-MM-SS_camera.jpg.
 #  De deur gaat nooit automatisch of op afstand open: button.voordeur_unlock
 #  wordt nergens gebruikt. Geen meldingen.
 #  Foto's: /config/www/aanbellen/JJJJ-MM-DD_UU-MM-SS.jpg
@@ -40,12 +42,20 @@ automation:
           {% set t = as_datetime(trigger.to_state.state) %}
           {{ t is not none and (now() - t).total_seconds() < 15 }}
     actions:
-      - delay: "00:00:02"                             # beeld laten bijwerken
+      - variables:
+          ts: "{{ now().strftime('%Y-%m-%d_%H-%M-%S') }}"
+      - action: camera.snapshot                       # 19 dec: scherpe foto Protect-camera Frontdoor
+        continue_on_error: true                       # mislukt deze, dan toch de UA Pro-foto
+        target:
+          entity_id: camera.frontdoor_high_resolution_channel
+        data:
+          filename: "/config/www/aanbellen/{{ ts }}_camera.jpg"
+      - delay: "00:00:02"                             # beeld UA Pro laten bijwerken
       - action: image.snapshot
         target:
           entity_id: image.voordeur_thumbnail
         data:
-          filename: "/config/www/aanbellen/{{ now().strftime('%Y-%m-%d_%H-%M-%S') }}.jpg"
+          filename: "/config/www/aanbellen/{{ ts }}.jpg"
       - action: logbook.log
         data:
           name: Voordeur
