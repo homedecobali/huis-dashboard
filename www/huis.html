@@ -728,11 +728,11 @@ const CONFIG = {
   ],
   // Vertrek: iedereen 15 min weg (packages/aanwezigheid.yaml). inv:true = helper betekent "laten aan" (standaard dus wel uitzetten)
   vertrek: { aan:'input_boolean.afwezig_alles_uit', items:[
-    {id:'input_boolean.vertrek_airco_laten',    inv:true, name:'Airco uit',             sub:'Daikin woonkamer', kort:'de airco'},
-    {id:'input_boolean.vertrek_koffie_laten',   inv:true, name:'Koffiemachine uit',     sub:'Siemens EQ.9', kort:'de koffiemachine'},
-    {id:'input_boolean.vertrek_tv_slaap_laten', inv:true, name:'TV master bedroom uit', sub:'LG 55"', kort:'de TV in de master bedroom'},
+    // 19 dec (Rick): zelfde volgorde als Thuiskomst; TV master bedroom niet meer op het scherm (helper vertrek_tv_slaap_laten blijft in HA zoals hij staat)
     {id:'input_boolean.vertrek_tv_woon_uit',              name:'TV woonkamer uit',      sub:'LG 65"', kort:'de TV woonkamer'},
-    {id:'input_boolean.vertrek_lampen_uit',               name:'Lampen uit',            sub:'woonkamer en eetkamer', kort:'de lampen'} ] },
+    {id:'input_boolean.vertrek_koffie_laten',   inv:true, name:'Koffiemachine uit',     sub:'Siemens EQ.9', kort:'de koffiemachine'},
+    {id:'input_boolean.vertrek_lampen_uit',               name:'Lampen uit',            sub:'woonkamer en eetkamer', kort:'de lampen'},
+    {id:'input_boolean.vertrek_airco_laten',    inv:true, name:'Airco uit',             sub:'Daikin woonkamer', kort:'de airco'} ] },
   aanbellen: { map:'aanbellen' },   // media_dirs-naam uit packages/voordeur.yaml
   lat: 38.08, lon: -0.73,           // Rojales, voor de zonnestand
   netwerk: { thuis:'binary_sensor.iemand_thuis', camOnline:'sensor.camera_s_online',
