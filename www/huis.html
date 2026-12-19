@@ -825,7 +825,7 @@ function demo(){
     R.items.forEach(r=>{ const p=+S.ents[r.id].attributes.current_position; S.ents[r.id].state=p===0?'closed':'open'; });
     R.groepen.forEach(g=>{ const m=R.items.filter(r=>g.id==='cover.alle_rolluiken'||r.g===g.id).map(r=>+S.ents[r.id].attributes.current_position);
       const p=Math.round(m.reduce((a,b)=>a+b,0)/m.length); set(g.id,p===0?'closed':'open',{friendly_name:g.name,current_position:p}); }); }
-  if(!S.live){ const b=new Date(Date.now()-3.4*864e5); set('sensor.system_monitor_processor_use',7,{unit_of_measurement:'%',friendly_name:'System Monitor Processor use'}); set('sensor.system_monitor_processor_temperature',46,{unit_of_measurement:'°C',device_class:'temperature',friendly_name:'System Monitor Processor temperature'}); set('sensor.system_monitor_memory_usage',31,{unit_of_measurement:'%',friendly_name:'System Monitor Memory usage'}); set('sensor.system_monitor_disk_usage',18,{unit_of_measurement:'%',friendly_name:'System Monitor Disk usage /'}); set('sensor.system_monitor_last_boot',b.toISOString(),{device_class:'timestamp',friendly_name:'System Monitor Last boot'}); }
+  if(!S.live&&!location.pathname.startsWith('/local/')){ const b=new Date(Date.now()-3.4*864e5); /* voorbeeldwaarden alleen buiten HA */ set('sensor.system_monitor_processor_use',7,{unit_of_measurement:'%',friendly_name:'System Monitor Processor use'}); set('sensor.system_monitor_processor_temperature',46,{unit_of_measurement:'°C',device_class:'temperature',friendly_name:'System Monitor Processor temperature'}); set('sensor.system_monitor_memory_usage',31,{unit_of_measurement:'%',friendly_name:'System Monitor Memory usage'}); set('sensor.system_monitor_disk_usage',18,{unit_of_measurement:'%',friendly_name:'System Monitor Disk usage /'}); set('sensor.system_monitor_last_boot',b.toISOString(),{device_class:'timestamp',friendly_name:'System Monitor Last boot'}); }
   { const O=CONFIG.opslag, o=new Date(Date.now()-86*864e5); set(O.fotos,214); set(O.oudste,o.toISOString().slice(0,10)); set(O.db,412); }
   { const N=CONFIG.netwerk; set(N.camOnline,6); set(N.qStatus,'good'); set(N.qTemp,41); set(N.qVol,62); }
   { const b=new Date(); b.setHours(3,12,0,0); if(b>new Date()) b.setDate(b.getDate()-1); set('sensor.backup_last_successful_automatic_backup',b.toISOString()); }
@@ -1345,7 +1345,7 @@ function tips(pe,pw,by,tot){
 }
 
 /* ---------- Mini-pc (Systeemmonitor). Entiteiten worden gezocht op sensor.system_monitor_* ---------- */
-function sysmon(){ const L=Object.keys(S.ents).filter(k=>k.startsWith('sensor.system_monitor_'));
+function sysmon(){ const L=Object.keys(S.ents).filter(k=>k.startsWith('sensor.')&&(k.startsWith('sensor.system_monitor_')||/^(system ?monitor|systeemmonitor)/i.test(st(k).attributes?.friendly_name||'')));
   const t=k=>(k+' '+(st(k).attributes?.friendly_name||'')).toLowerCase(), u=k=>st(k).attributes?.unit_of_measurement||'', dc=k=>st(k).attributes?.device_class||'';
   const f=fn=>L.find(fn);
   return { cpu:f(k=>u(k)==='%'&&/processor|cpu/.test(t(k))&&!/temp/.test(t(k))),
@@ -1365,7 +1365,7 @@ function diag(){ const el=$('diag'); if(!el) return; const M=sysmon(), v=k=>k?pa
     card('Geheugen', mem==null||isNaN(mem)?'–':num(mem,0)+'%', mem>90?'Bijna vol':'van 16 GB', mem>90),
     card('Schijf', dk==null||isNaN(dk)?'–':num(dk,0)+'%', dk>85?'Bijna vol':'van 256 GB', dk>85),
     card('Draait sinds', bt&&!isNaN(bt)?(sinds<1?'vandaag':sinds+' dag'+(sinds===1?'':'en')):'–', bt&&!isNaN(bt)?bt.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'laatste herstart', false)
-  ].join('')+(any?'':'<div class="mute" style="font-size:14px;grid-column:1/-1">Voeg in Home Assistant de integratie Systeemmonitor toe en zet daarin de sensoren voor processor, temperatuur, geheugen, schijf en laatste opstart aan.</div>'); }
+  ].join(''); }
 function opslag(){ const O=CONFIG.opslag, el=$('opslag'); if(!el||!O) return;
   const n=val(O.fotos), od=st(O.oudste)?.state, db=val(O.db), odd=od&&/^\d{4}-\d{2}-\d{2}$/.test(od)?new Date(od+'T12:00'):null;
   const card=(l,v,sub,warn)=>`<div class="nc${warn?' warn':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
