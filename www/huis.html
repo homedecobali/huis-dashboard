@@ -248,7 +248,7 @@ html.dark .rdet summary{color:color-mix(in srgb,var(--pc) 75%,#fff)}
 <section class="wrap vt"><h2>Mini-pc</h2><p class=mute>De GMKtec waar Home Assistant op draait (integratie Systeemmonitor).</p></section>
 <section class="wrap pnl p-sys">
   <div class="pt"><span class="ti"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 10h4v4h-4zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><h2>Gezondheid</h2><span class="sub" id="diagSub"></span></div>
-  <div class="net" id="diag" style="margin-top:0"></div>
+  <div class="net diag" id="diag" style="margin-top:0"></div>
 </section>
 </div>
 <div class="view" id="v-config">
@@ -402,6 +402,7 @@ html.dark .al.aan:not(.on){background:#2a2e1c;color:#b9c48a;border-color:#4f5a33
 .cam .ph{display:grid;place-items:center;color:var(--mute);font-size:14px}
 .cam div.n{padding:8px 12px;font-size:14px}
 .net{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.net.diag{grid-template-columns:repeat(6,minmax(0,1fr))} @media(max-width:1000px){.net.diag{grid-template-columns:repeat(3,minmax(0,1fr))}} @media(max-width:600px){.net.diag{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* Mini-pc: 6 vakjes, één rij */
 .nc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .nc .l{font-size:13px;color:var(--mute)} .nc .v{font:800 24px 'Bricolage Grotesque';margin-top:2px} .nc .s{font-size:13px;color:var(--mute)}
 .nc.warn{border-color:var(--punta)} .nc.warn .v{color:var(--punta)}
@@ -825,7 +826,7 @@ function demo(){
     R.items.forEach(r=>{ const p=+S.ents[r.id].attributes.current_position; S.ents[r.id].state=p===0?'closed':'open'; });
     R.groepen.forEach(g=>{ const m=R.items.filter(r=>g.id==='cover.alle_rolluiken'||r.g===g.id).map(r=>+S.ents[r.id].attributes.current_position);
       const p=Math.round(m.reduce((a,b)=>a+b,0)/m.length); set(g.id,p===0?'closed':'open',{friendly_name:g.name,current_position:p}); }); }
-  if(!S.live&&!location.pathname.startsWith('/local/')){ const b=new Date(Date.now()-3.4*864e5); /* voorbeeldwaarden alleen buiten HA */ set('sensor.system_monitor_processor_use',7,{unit_of_measurement:'%',friendly_name:'System Monitor Processor use'}); set('sensor.system_monitor_processor_temperature',46,{unit_of_measurement:'°C',device_class:'temperature',friendly_name:'System Monitor Processor temperature'}); set('sensor.system_monitor_memory_usage',31,{unit_of_measurement:'%',friendly_name:'System Monitor Memory usage'}); set('sensor.system_monitor_disk_usage',18,{unit_of_measurement:'%',friendly_name:'System Monitor Disk usage /'}); set('sensor.system_monitor_last_boot',b.toISOString(),{device_class:'timestamp',friendly_name:'System Monitor Last boot'}); }
+  if(!S.live&&!location.pathname.startsWith('/local/')){ const b=new Date(Date.now()-3.4*864e5); /* voorbeeldwaarden alleen buiten HA */ set('sensor.system_monitor_processor_use',7,{unit_of_measurement:'%',friendly_name:'System Monitor Processor use'}); set('sensor.system_monitor_processor_temperature',46,{unit_of_measurement:'°C',device_class:'temperature',friendly_name:'System Monitor Processor temperature'}); set('sensor.system_monitor_memory_usage',31,{unit_of_measurement:'%',friendly_name:'System Monitor Memory usage'}); set('sensor.system_monitor_load_15m',0.42,{friendly_name:'System Monitor Load (15 min)'}); set('sensor.system_monitor_disk_usage',18,{unit_of_measurement:'%',friendly_name:'System Monitor Disk usage /'}); set('sensor.system_monitor_last_boot',b.toISOString(),{device_class:'timestamp',friendly_name:'System Monitor Last boot'}); }
   { const O=CONFIG.opslag, o=new Date(Date.now()-86*864e5); set(O.fotos,214); set(O.oudste,o.toISOString().slice(0,10)); set(O.db,412); }
   { const N=CONFIG.netwerk; set(N.camOnline,6); set(N.qStatus,'good'); set(N.qTemp,41); set(N.qVol,62); }
   { const b=new Date(); b.setHours(3,12,0,0); if(b>new Date()) b.setDate(b.getDate()-1); set('sensor.backup_last_successful_automatic_backup',b.toISOString()); }
@@ -1352,13 +1353,14 @@ function sysmon(){ const L=Object.keys(S.ents).filter(k=>k.startsWith('sensor.')
     temp:f(k=>dc(k)==='temperature'||/temperat/.test(t(k))),
     mem:f(k=>u(k)==='%'&&/memory|geheugen/.test(t(k))&&!/swap/.test(t(k))),
     disk:f(k=>u(k)==='%'&&/disk|schijf/.test(t(k))),
+    load:f(k=>/load/.test(t(k))&&/15/.test(t(k))),
     boot:f(k=>dc(k)==='timestamp'&&/boot|opstart|start/.test(t(k)))
       || L.find(k=>/uptime/.test(t(k))) || Object.keys(S.ents).find(k=>k.startsWith('sensor.')&&/uptime/i.test(k)) }; }   // 19 dec: geen Last boot bij Rick → integratie Uptime (sensor.uptime)
 function diag(){ const el=$('diag'); if(!el) return; const M=sysmon(), v=k=>k?parseFloat(st(k).state):null;
   const card=(l,val,sub,warn)=>`<div class="nc${warn?' warn':''}"><div class="l">${l}</div><div class="v">${val}</div><div class="s">${sub}</div></div>`;
   const any=Object.values(M).some(Boolean);
   $('diagSub').textContent= any?'':'Systeemmonitor nog niet gekoppeld';
-  const cpu=v(M.cpu), tp=v(M.temp), mem=v(M.mem), dk=v(M.disk), bt=M.boot?(()=>{ const e=st(M.boot), n=parseFloat(e.state), u=(e.attributes?.unit_of_measurement||'').toLowerCase();
+  const ld=v(M.load), cpu=v(M.cpu), tp=v(M.temp), mem=v(M.mem), dk=v(M.disk), bt=M.boot?(()=>{ const e=st(M.boot), n=parseFloat(e.state), u=(e.attributes?.unit_of_measurement||'').toLowerCase();
     if(isNaN(n)||/[-:T]/.test(e.state)) return new Date(e.state);   // tijdstip
     const f=u.startsWith('d')?864e5:u.startsWith('h')||u==='u'?36e5:u.startsWith('min')?6e4:1e3; return new Date(Date.now()-n*f); })():null;   // of een duur (s/min/h/d)
   const sinds=bt&&!isNaN(bt)?Math.floor((Date.now()-bt)/864e5):null;
@@ -1366,6 +1368,7 @@ function diag(){ const el=$('diag'); if(!el) return; const M=sysmon(), v=k=>k?pa
     card('Processor', cpu==null||isNaN(cpu)?'–':num(cpu,0)+'%', cpu>85?'Erg druk':'gebruik nu', cpu>85),
     card('Temperatuur processor', tp==null||isNaN(tp)?'–':num(tp,0)+' °C', tp>80?'Te warm!':'onder 80 °C is goed', tp>80),
     card('Geheugen', mem==null||isNaN(mem)?'–':num(mem,0)+'%', mem>90?'Bijna vol':'van 16 GB', mem>90),
+    card('Belasting', ld==null||isNaN(ld)?'–':num(ld,2), ld>4?'Te hoog (4 kernen)':'gemiddeld over 15 min', ld>4),
     card('Schijf', dk==null||isNaN(dk)?'–':num(dk,0)+'%', dk>85?'Bijna vol':'van 256 GB', dk>85),
     card('Draait sinds', bt&&!isNaN(bt)?(sinds<1?'vandaag':sinds+' dag'+(sinds===1?'':'en')):'–', bt&&!isNaN(bt)?bt.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'laatste herstart', false)
   ].join(''); }
